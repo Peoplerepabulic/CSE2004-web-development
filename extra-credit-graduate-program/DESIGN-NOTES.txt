@@ -1,0 +1,55 @@
+WashU MS in Computer Science — Graduate Program Redesign
+Research and content checked November 20, 2026
+
+Original page
+https://cse.washu.edu/academics/graduate/MS-in-Computer-Science.html
+
+The original has valuable academic detail, but mixes prospective-student decisions with policies for enrolled students. The redesign moves program fit, degree choices, research, costs, and application planning ahead of procedural detail. Detailed academic rules remain linked to the authoritative page.
+
+Peer review
+
+Cornell — Master of Engineering in Computer Science
+https://www.cs.cornell.edu/masters-engineering-computer-science
+Useful: clear curriculum grouping, visible application links, and concrete project information. Adaptation: compare WashU's paths in one place. Cornell's degree is an M.Eng.; its requirements are not WashU requirements.
+
+Stanford — MS specializations
+https://www.cs.stanford.edu/masters-specializations
+Useful: makes academic interests explorable and encourages connections to faculty. Limitation: a long specialization list takes effort to scan. Adaptation: a concise selection of WashU research links plus an all-research route. These are not presented as formal WashU specializations.
+
+Carnegie Mellon — MS in Computer Science
+https://www.csd.cmu.edu/academics/masters/ms-in-computer-science
+Useful: directly answers background and duration questions. Limitation: dense requirements still demand close reading. Adaptation: applicant questions in expandable sections. WashU duration is not guessed; visitors can ask the program team.
+
+Visual decisions — gpt-taste revision
+The revision follows the explicitly requested gpt-taste skill, now maintained at:
+https://github.com/Leonxlnx/taste-skill-classics/tree/main/skills/gpt-tasteskill
+
+A wide centered program title and documentary classroom photograph replace the earlier split hero. Generic marketing slogans and decorative circles were removed. Degree information uses a restrained table-like comparison, research uses expanding horizontal panels, campus life includes genuine WashU photography, and the page ends with a direct red application section. This creates distinct section rhythms without changing academic claims.
+
+WashU's official red (#BA0C2F), green (#215732), and dark green (#13322B) establish identity. Georgia and Calibri remain the documented system-font alternatives. The assignment's brand and factual-content rules take priority over the skill's randomized font and stock-photo suggestions.
+
+GSAP and ScrollTrigger add progressive word reveal and image movement on desktop. The research strip can be paused. Reduced-motion preferences disable the animations, and phone layouts use static imagery. No synthetic campus pictures or invented student quotes are used.
+
+Brand and asset sources:
+https://marcomm.washu.edu/brand-color-palette/
+https://marcomm.washu.edu/typography/
+https://engineering.washu.edu/_files/images/WashU-RGB.svg
+https://cse.washu.edu/images/MS-Computer-Science.jpg
+https://engineering.washu.edu/images/Jubel-evening.jpg
+https://engineering.washu.edu/images/Brookings-Hall.jpg
+https://gsap.com/docs/v3/GSAP/gsap.matchMedia()/
+https://gsap.com/docs/v3/Plugins/ScrollTrigger/
+
+Content sources
+Program and paths: original page above.
+Admissions: https://engineering.washu.edu/academics/graduate-admissions/application-checklist.html
+Dates: https://engineering.washu.edu/academics/graduate-admissions/deadlines.html
+Funding: https://engineering.washu.edu/academics/graduate-admissions/tuition-financial-assistance/index.html
+Research: https://cse.washu.edu/faculty-research/
+City: https://engineering.washu.edu/about/St-Louis.html
+
+Missing information
+Employment outcomes are labeled as a data placeholder, both visibly and in an HTML comment. The comment specifies the evidence needed before adding numbers. No program completion time is asserted. Full-time deadlines are clearly separated from part-time dates by linking the complete deadline schedule.
+
+Implementation
+One page, plain HTML/CSS/JavaScript. Locally bundled logo and photo. Responsive stacked layouts, horizontally scrollable section navigation, semantic headings, a skip link, visible keyboard focus, keyboard-operated tabs, native details/summary FAQs, a native modal dialog, and reduced-motion support. Application links go directly to WashU; no applicant information is collected by this redesign.
