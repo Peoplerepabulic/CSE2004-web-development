@@ -1,0 +1,1249 @@
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import type { ReactNode } from "react";
+import type { GardenPlan, SpeciesId, Sun, Moisture } from "./types";
+import { PLANTS, getSpecies } from "./plants";
+import {
+  DEFAULT_PLAN,
+  loadPlan,
+  savePlan,
+  clampPosition,
+  getBloomCoverage,
+  getMismatches,
+  buildPlantingNotes,
+} from "./model";
+import { fetchObservations } from "./observations";
+import type { ObservationResult } from "./observations";
+import { Icon, PlantArt } from "./icons";
+import { WorkshopCrest, WorkshopMark, HangingHerbs } from "./WorkshopOrnaments";
+const GardenScene = lazy(() => import("./GardenScene"));
+const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+const FULL_MONTHS = [
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+];
+const SLOTS = [
+  [-1.35, -0.55],
+  [-0.25, -0.75],
+  [1, -0.6],
+  [-0.85, 0.45],
+  [0.4, 0.3],
+  [1.4, 0.4],
+  [-1.8, 0.2],
+  [0.2, 1],
+  [-0.3, -1.15],
+  [1.7, -0.3],
+  [-1.1, -1],
+  [0.9, 0.9],
+  [-0.5, 0.9],
+  [1.85, 0.25],
+  [0.7, -1],
+  [-1.7, -0.6],
+  [0, 0],
+  [-1.5, 0.8],
+];
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setReduced(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  return reduced;
+}
+class SceneBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+function Modal({
+  title,
+  onClose,
+  children,
+  wide = false,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    const previous = document.activeElement as HTMLElement;
+    element?.showModal();
+    return () => {
+      element?.close();
+      previous?.focus();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={`dialog ${wide ? "wide" : ""}`}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+      aria-labelledby="modal-title"
+    >
+      <div className="dialog-heading">
+        <h2 id="modal-title">{title}</h2>
+        <button
+          className="icon-button"
+          aria-label="Close dialog"
+          onClick={onClose}
+        >
+          <Icon name="close" />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+function FieldRecords({ species }: { species: SpeciesId }) {
+  const plant = getSpecies(species);
+  const [result, setResult] = useState<ObservationResult | null>(null);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setResult(null);
+    setError("");
+    fetchObservations(plant.scientificName, controller.signal)
+      .then(setResult)
+      .catch((e) => {
+        if (e.name !== "AbortError") setError(e.message);
+      });
+    return () => controller.abort();
+  }, [plant.scientificName, retry]);
+  return (
+    <div className="records">
+      <span className="eyebrow">REAL WORLD, REAL ROOTS</span>
+      <h3>{plant.name} in Missouri</h3>
+      <p>
+        Public occurrence records from GBIF, including observations and
+        collected specimens. These are records, not a count of living plants.
+      </p>
+      {!result && !error && (
+        <p role="status" className="loading-line">
+          Looking through the field records…
+        </p>
+      )}
+      {error && (
+        <div className="api-error" role="alert">
+          <p>{error}</p>
+          <p>Your garden is still here and ready to edit.</p>
+          <button
+            className="button small"
+            onClick={() => setRetry((n) => n + 1)}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {result && (
+        <>
+          <p className="record-count">
+            {result.total.toLocaleString()} matching records{" "}
+            <span>· showing {result.records.length}</span>
+          </p>
+          {!result.records.length ? (
+            <p>
+              No matching records were returned for this search. That does not
+              mean the plant is absent.
+            </p>
+          ) : (
+            <ul className="record-list">
+              {result.records.map((r) => (
+                <li key={r.id}>
+                  <a href={r.url} target="_blank" rel="noreferrer">
+                    <span>
+                      <strong>{r.locality}</strong>
+                      <small>
+                        {r.date} · {r.publisher}
+                      </small>
+                    </span>
+                    <Icon name="external" size={16} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="fine-print">
+            Retrieved {new Date(result.fetchedAt).toLocaleString("en-US")}.
+            Records are a sample of this search, not ordered as the newest
+            sightings.
+          </p>
+        </>
+      )}
+      <a
+        className="text-link"
+        href="https://www.gbif.org/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Explore GBIF <Icon name="external" size={14} />
+      </a>
+    </div>
+  );
+}
+function MiniPlan({ plan }: { plan: GardenPlan }) {
+  return (
+    <>
+      <div
+        className="mini-plan"
+        aria-label={`${plan.plants.length} planting groups`}
+      >
+        {plan.plants.map((p) => (
+          <PlantArt
+            key={p.id}
+            species={p.species}
+            style={{ left: `${45 + p.x * 14}%`, top: `${15 + p.z * 12}%` }}
+          />
+        ))}
+      </div>
+      <p className="compare-meta">
+        {plan.plants.length} planting groups ·{" "}
+        {new Set(plan.plants.map((p) => p.species)).size} species
+      </p>
+      <div className="mini-coverage">
+        {getBloomCoverage(plan).map((m, i) => (
+          <span key={m.month} className={m.count ? "covered" : ""}>
+            {MONTHS[i]}
+          </span>
+        ))}
+      </div>
+      <p>
+        {getMismatches(plan).length
+          ? `${getMismatches(plan).length} planting groups need a conditions check.`
+          : "Plant choices match the selected light and moisture."}
+      </p>
+    </>
+  );
+}
+export default function App() {
+  const [initial] = useState(() => loadPlan());
+  const [history, setHistory] = useState<{
+    past: GardenPlan[];
+    present: GardenPlan;
+    future: GardenPlan[];
+  }>({
+    past: [],
+    present: initial ?? structuredClone(DEFAULT_PLAN),
+    future: [],
+  });
+  const plan = history.present;
+  const [saved, setSaved] = useState<GardenPlan | null>(initial);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    plan.plants[0]?.id ?? null,
+  );
+  const [activeSpecies, setActiveSpecies] = useState<SpeciesId | null>(null);
+  const [mode, setMode] = useState<"plant" | "view">("view");
+  const [month, setMonth] = useState(7);
+  const [resetKey, setResetKey] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [pageVisible, setPageVisible] = useState(!document.hidden);
+  const reduced = useReducedMotion();
+  const [notice, setNotice] = useState("");
+  const [modal, setModal] = useState<
+    "notes" | "records" | "compare" | "export" | null
+  >(null);
+  const [exporting, setExporting] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    if (selectedId && !plan.plants.some((p) => p.id === selectedId)) {
+      setSelectedId(plan.plants[0]?.id ?? null);
+    }
+  }, [plan.plants, selectedId]);
+  const selected = plan.plants.find((p) => p.id === selectedId);
+  const species = getSpecies(
+    activeSpecies ?? selected?.species ?? "coneflower",
+  );
+  const coverage = getBloomCoverage(plan);
+  const mismatch = getMismatches(plan).find((m) => m.id === selected?.id);
+  const flowering = plan.plants.filter((p) =>
+    getSpecies(p.species).bloom.includes(month),
+  ).length;
+  const dirty = JSON.stringify(plan) !== JSON.stringify(saved);
+  const commit = useCallback(
+    (change: (p: GardenPlan) => GardenPlan) =>
+      setHistory((h) => {
+        const next = change(h.present);
+        return JSON.stringify(next) === JSON.stringify(h.present)
+          ? h
+          : {
+              past: [...h.past, h.present].slice(-40),
+              present: next,
+              future: [],
+            };
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(""), 5500);
+    return () => clearTimeout(id);
+  }, [notice]);
+  useEffect(() => {
+    const change = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", change);
+    if (!("IntersectionObserver" in window))
+      return () => document.removeEventListener("visibilitychange", change);
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    if (sceneRef.current) observer.observe(sceneRef.current);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", change);
+    };
+  }, []);
+  function undo() {
+    setHistory((h) =>
+      h.past.length
+        ? {
+            past: h.past.slice(0, -1),
+            present: h.past.at(-1)!,
+            future: [h.present, ...h.future],
+          }
+        : h,
+    );
+    setActiveSpecies(null);
+    setNotice("Last change undone.");
+  }
+  function redo() {
+    setHistory((h) =>
+      h.future.length
+        ? {
+            past: [...h.past, h.present],
+            present: h.future[0],
+            future: h.future.slice(1),
+          }
+        : h,
+    );
+    setNotice("Change restored.");
+  }
+  function addPlant(id: SpeciesId, x?: number, z?: number) {
+    if (plan.plants.length >= 18) {
+      setNotice(
+        "This small patch has room for 18 planting groups. Remove one to make space.",
+      );
+      return;
+    }
+    const slot =
+      SLOTS.find(
+        ([sx, sz]) =>
+          !plan.plants.some((p) => Math.hypot(p.x - sx, p.z - sz) < 0.3),
+      ) ?? SLOTS[plan.plants.length % SLOTS.length];
+    const pos = clampPosition(x ?? slot[0], z ?? slot[1]);
+    const uid = crypto.randomUUID();
+    commit((p) => ({
+      ...p,
+      plants: [...p.plants, { id: uid, species: id, ...pos, rotation: 0 }],
+    }));
+    setSelectedId(uid);
+    setActiveSpecies(null);
+    setMode("plant");
+    setNotice(
+      `${getSpecies(id).name} planted. Drag it or use the position controls to make it at home.`,
+    );
+  }
+  function movePlant(id: string, x: number, z: number) {
+    const pos = clampPosition(x, z);
+    commit((p) => ({
+      ...p,
+      plants: p.plants.map((item) =>
+        item.id === id ? { ...item, ...pos } : item,
+      ),
+    }));
+  }
+  function removePlant() {
+    if (!selected) return;
+    const name = getSpecies(selected.species).name;
+    commit((p) => ({
+      ...p,
+      plants: p.plants.filter((item) => item.id !== selected.id),
+    }));
+    setSelectedId(plan.plants.find((p) => p.id !== selected.id)?.id ?? null);
+    setNotice(`${name} removed. You can undo this change.`);
+  }
+  function save() {
+    if (!plan.name.trim()) {
+      setNotice("Give your patch a name before saving.");
+      return;
+    }
+    if (savePlan(plan)) {
+      setSaved(structuredClone(plan));
+      setNotice("Your patch is saved in this browser.");
+    } else
+      setNotice(
+        "Browser storage is unavailable. Your patch still works; download a planting card to keep it.",
+      );
+  }
+  function download(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function exportCard() {
+    setExporting(true);
+    try {
+      const source = canvasRef.current;
+      if (!source)
+        throw new Error(
+          "The 3D view is unavailable. You can still download your plant list.",
+        );
+      await document.fonts.ready;
+      const image = new Image();
+      image.src = source.toDataURL("image/png");
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1400;
+      canvas.height = 1100;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "#101c18";
+      ctx.fillRect(0, 0, 1400, 1100);
+      ctx.strokeStyle = "#8e7954";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(22, 22, 1356, 1056);
+      ctx.fillStyle = "#eee5cc";
+      ctx.font = "42px Lora";
+      ctx.fillText("A Small Patch", 60, 75);
+      ctx.font = '20px "DM Sans"';
+      ctx.fillText(plan.name, 60, 115);
+      ctx.fillText(
+        `${FULL_MONTHS[month - 4]} · ${plan.sun === "full" ? "Full sun" : "Part sun"} · ${plan.moisture} soil · Missouri`,
+        60,
+        148,
+      );
+      const ratio = Math.min(1280 / image.width, 590 / image.height);
+      ctx.drawImage(
+        image,
+        700 - (image.width * ratio) / 2,
+        170,
+        image.width * ratio,
+        image.height * ratio,
+      );
+      ctx.strokeStyle = "#8e7954";
+      ctx.beginPath();
+      ctx.moveTo(60, 785);
+      ctx.lineTo(1340, 785);
+      ctx.stroke();
+      ctx.font = "24px Lora";
+      ctx.fillText("Your planting notes", 60, 830);
+      ctx.font = '18px "DM Sans"';
+      PLANTS.forEach((s, i) => {
+        const count = plan.plants.filter((p) => p.species === s.id).length;
+        ctx.fillText(
+          `${count} × ${s.name} — ${s.scientificName}`,
+          60,
+          870 + i * 34,
+        );
+      });
+      ctx.fillStyle = "#b3bfad";
+      ctx.font = '16px "DM Sans"';
+      ctx.fillText(
+        "Illustrative planting groups, not a scale plan. Confirm mature spread and site suitability.",
+        60,
+        1005,
+      );
+      ctx.fillText(
+        "Plant guidance: Missouri Botanical Garden · Occurrence records: GBIF · A Small Patch garden study",
+        60,
+        1038,
+      );
+      const blob = await new Promise<Blob | null>((r) =>
+        canvas.toBlob(r, "image/png"),
+      );
+      if (!blob)
+        throw new Error(
+          "The card could not be created. Please download the plant list instead.",
+        );
+      download(blob, "a-small-patch.png");
+      setNotice("Your planting card is ready.");
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Could not create the card. Try the plant list instead.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+  const fallback = (
+    <div className="scene-fallback">
+      <MiniPlan plan={plan} />
+      <p>
+        The 3D view is unavailable on this device. Plant selection, position
+        controls, seasons and saving still work.
+      </p>
+    </div>
+  );
+  return (
+    <>
+      <a className="skip-link" href="#studio">
+        Skip to garden studio
+      </a>
+      <header className="site-header">
+        <a className="brand" href="#studio" aria-label="A Small Patch home">
+          <span className="brand-sprig">
+            <WorkshopMark />
+          </span>
+          <span>
+            A Small Patch<small>MAKE ROOM FOR SOMETHING WILD</small>
+          </span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a className="nav-current" href="#studio">
+            The garden
+          </a>
+          <button onClick={() => setModal("notes")}>Field notes</button>
+        </nav>
+        <div className="header-save">
+          <span className="save-state">
+            {saved
+              ? dirty
+                ? "A little change to save"
+                : "Saved in this browser"
+              : "Yours to grow & keep"}
+          </span>
+          <button className="button primary" onClick={save}>
+            <Icon name="save" size={17} />
+            Save my patch
+          </button>
+        </div>
+      </header>
+      <main id="studio">
+        <section className="intro" aria-labelledby="garden-title">
+          <div>
+            <p className="eyebrow">A SMALL GARDEN. A WORLD OF POSSIBILITY.</p>
+            <h1 id="garden-title">
+              Grow a little <em>wonder.</em>
+            </h1>
+            <p>
+              Choose a wildflower. Find its place. Watch the seasons unfold.
+            </p>
+          </div>
+          <div className="edition">
+            <span className="edition-flower">
+              <WorkshopCrest />
+            </span>
+            <div>
+              THE MISSOURI COLLECTION
+              <small>Three native wildflowers to begin with</small>
+            </div>
+          </div>
+        </section>
+        <div className="studio-grid">
+          <aside className="plant-library" aria-labelledby="library-title">
+            <div className="panel-title">
+              <h2 id="library-title">Plant library</h2>
+              <Icon name="leaf" size={18} />
+            </div>
+            <p className="panel-intro">A few good roots to start with.</p>
+            <div className="plant-cards">
+              {PLANTS.map((p) => (
+                <button
+                  key={p.id}
+                  className={`plant-card ${activeSpecies === p.id ? "active" : ""}`}
+                  aria-pressed={activeSpecies === p.id}
+                  aria-label={`Choose ${p.name} to plant`}
+                  onClick={() => {
+                    setActiveSpecies(p.id);
+                    setMode("plant");
+                    setNotice(
+                      `Choose a spot in the soil for ${p.name}, or use Add to an open spot.`,
+                    );
+                  }}
+                >
+                  <PlantArt species={p.id} />
+                  <span className="plant-card-copy">
+                    <strong>{p.name}</strong>
+                    <small>{p.scientificName}</small>
+                    <span className="plant-season">
+                      {p.bloom.map((m) => MONTHS[m - 4]).join(" · ")}
+                    </span>
+                  </span>
+                  <span className="add-circle">
+                    <Icon
+                      name={activeSpecies === p.id ? "check" : "plus"}
+                      size={18}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="library-note">
+              <div className="workshop-herbs">
+                <HangingHerbs />
+              </div>
+              <p>
+                Little choices,
+                <br />
+                <em>lasting seasons.</em>
+              </p>
+              <span>
+                Start with a small patch. Leave a little room to grow.
+              </span>
+            </div>
+            <button
+              className="text-button collection-link"
+              onClick={() => setModal("notes")}
+            >
+              About this collection <Icon name="info" size={15} />
+            </button>
+          </aside>
+          <section className="garden-workspace" aria-labelledby="patch-title">
+            <div className="garden-top">
+              <div className="patch-label">
+                <span className="eyebrow">YOUR LIVING CANVAS</span>
+                <input
+                  id="patch-title"
+                  className="patch-name"
+                  aria-label="Name your patch"
+                  value={plan.name}
+                  maxLength={48}
+                  onChange={(e) =>
+                    commit((p) => ({ ...p, name: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="conditions">
+                <label>
+                  <Icon name="sun" size={17} />
+                  <span className="sr-only">Sun exposure</span>
+                  <select
+                    value={plan.sun}
+                    onChange={(e) =>
+                      commit((p) => ({ ...p, sun: e.target.value as Sun }))
+                    }
+                  >
+                    <option value="full">Full sun</option>
+                    <option value="part">Part sun</option>
+                  </select>
+                </label>
+                <label>
+                  <Icon name="drop" size={17} />
+                  <span className="sr-only">Soil moisture</span>
+                  <select
+                    value={plan.moisture}
+                    onChange={(e) =>
+                      commit((p) => ({
+                        ...p,
+                        moisture: e.target.value as Moisture,
+                      }))
+                    }
+                  >
+                    <option value="dry">Dry soil</option>
+                    <option value="medium">Medium soil</option>
+                    <option value="moist">Moist soil</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div className="scene-frame" ref={sceneRef}>
+              <div className="scene-top-tools">
+                <div
+                  className="mode-switch"
+                  role="group"
+                  aria-label="Garden interaction"
+                >
+                  <button
+                    aria-pressed={mode === "view"}
+                    onClick={() => {
+                      setMode("view");
+                      setActiveSpecies(null);
+                    }}
+                  >
+                    <Icon name="rotate" size={16} />
+                    Look around
+                  </button>
+                  <button
+                    aria-pressed={mode === "plant"}
+                    onClick={() => setMode("plant")}
+                  >
+                    <Icon name="move" size={16} />
+                    Arrange
+                  </button>
+                </div>
+                <div className="scene-history">
+                  <button
+                    className="icon-button"
+                    aria-label="Undo last change"
+                    disabled={!history.past.length}
+                    onClick={undo}
+                  >
+                    <Icon name="undo" size={17} />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label="Redo change"
+                    disabled={!history.future.length}
+                    onClick={redo}
+                  >
+                    <Icon name="redo" size={17} />
+                  </button>
+                </div>
+              </div>
+              <div
+                className="scene-canvas"
+                role="group"
+                aria-label="Three-dimensional garden preview"
+              >
+                <SceneBoundary fallback={fallback}>
+                  <Suspense
+                    fallback={
+                      <div className="scene-loading">
+                        <Icon name="leaf" size={34} />
+                        <span>Making a little room for nature…</span>
+                      </div>
+                    }
+                  >
+                    <GardenScene
+                      plants={plan.plants}
+                      month={month}
+                      selectedId={selectedId}
+                      activeSpecies={activeSpecies}
+                      mode={mode}
+                      motion={!paused && !reduced && visible && pageVisible}
+                      resetKey={resetKey}
+                      onSelect={(id) => {
+                        setSelectedId(id);
+                        setActiveSpecies(null);
+                      }}
+                      onPlace={(x, z) => {
+                        if (activeSpecies) addPlant(activeSpecies, x, z);
+                      }}
+                      onMove={movePlant}
+                      onCanvasReady={(canvas) => {
+                        canvasRef.current = canvas;
+                      }}
+                    />
+                  </Suspense>
+                </SceneBoundary>
+              </div>
+              {activeSpecies && (
+                <div className="planting-prompt">
+                  <span>
+                    Choose a place for <strong>{species.name}</strong>
+                  </span>
+                  <button
+                    className="button small primary"
+                    onClick={() => addPlant(activeSpecies)}
+                  >
+                    Add to an open spot
+                  </button>
+                  <button
+                    className="icon-button"
+                    onClick={() => setActiveSpecies(null)}
+                    aria-label="Cancel planting"
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                </div>
+              )}
+              {!plan.plants.length && !activeSpecies && (
+                <div className="empty-garden">
+                  <h3>A little room for possibility.</h3>
+                  <p>Choose your first wildflower from the plant library.</p>
+                </div>
+              )}
+              <div className="scene-bottom-tools">
+                <span className="scene-caption">
+                  <span className="three-badge">3D</span>
+                  {mode === "view"
+                    ? "Drag gently to explore your garden"
+                    : "Drag a plant to find its place"}
+                </span>
+                <div>
+                  <button
+                    className="icon-button"
+                    aria-label="Reset garden view"
+                    onClick={() => setResetKey((n) => n + 1)}
+                  >
+                    <Icon name="rotate" size={17} />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label={
+                      paused ? "Resume garden breeze" : "Pause garden breeze"
+                    }
+                    aria-pressed={paused || reduced}
+                    onClick={() => setPaused((p) => !p)}
+                    disabled={reduced}
+                  >
+                    <Icon
+                      name={paused || reduced ? "play" : "pause"}
+                      size={17}
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="season-panel">
+              <div className="season-heading">
+                <div>
+                  <span className="eyebrow">A TURN OF THE SEASON</span>
+                  <h2>{FULL_MONTHS[month - 4]} in your patch</h2>
+                </div>
+                <span className="bloom-count">
+                  {flowering
+                    ? `${flowering} ${flowering === 1 ? "group" : "groups"} in bloom`
+                    : "A quieter month"}
+                </span>
+              </div>
+              <div
+                className="month-strip"
+                role="group"
+                aria-label="Preview a month"
+              >
+                {coverage.map((m, i) => (
+                  <button
+                    key={m.month}
+                    onClick={() => setMonth(m.month)}
+                    aria-pressed={month === m.month}
+                    className={month === m.month ? "selected" : ""}
+                  >
+                    <span>{MONTHS[i]}</span>
+                    <span className="bloom-marks" aria-hidden="true">
+                      {PLANTS.map((p) => (
+                        <i
+                          key={p.id}
+                          style={{
+                            backgroundColor:
+                              plan.plants.some(
+                                (item) => item.species === p.id,
+                              ) && p.bloom.includes(m.month)
+                                ? p.color
+                                : "transparent",
+                          }}
+                        />
+                      ))}
+                    </span>
+                    <span className="sr-only">
+                      {m.count} planting groups in bloom
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="season-footnote">
+                <Icon name="info" size={14} />
+                Typical flowering months. An illustration of the seasons, not a
+                growth forecast.
+              </p>
+            </div>
+            <div className="workspace-footer">
+              <span>
+                {plan.plants.length} planting groups{" "}
+                <span className="divider">/</span>{" "}
+                {new Set(plan.plants.map((p) => p.species)).size} species
+              </span>
+              <button
+                className="text-button"
+                onClick={() => setModal("compare")}
+              >
+                <Icon name="compare" size={16} />
+                Compare with saved patch
+              </button>
+            </div>
+          </section>
+          <aside className="plant-detail" aria-labelledby="detail-title">
+            <div className="panel-title">
+              <h2 id="detail-title">
+                {activeSpecies
+                  ? "Meet your next plant"
+                  : selected
+                    ? "In your patch"
+                    : "Plant portrait"}
+              </h2>
+              <Icon name="leaf" size={18} />
+            </div>
+            <div className="detail-illustration">
+              <PlantArt species={species.id} />
+              <span className="botanical-caption">NATIVE TO MISSOURI</span>
+            </div>
+            <h3>{species.name}</h3>
+            <p className="latin-name">{species.scientificName}</p>
+            <p className="plant-description">{species.description}</p>
+            <dl className="plant-facts">
+              <div>
+                <dt>In flower</dt>
+                <dd>
+                  {MONTHS[species.bloom[0] - 4]}–
+                  {MONTHS[species.bloom.at(-1)! - 4]}
+                </dd>
+              </div>
+              <div>
+                <dt>Mature height</dt>
+                <dd>{species.height}</dd>
+              </div>
+              <div>
+                <dt>Mature spread</dt>
+                <dd>{species.spacing.replace(" mature spread", "")}</dd>
+              </div>
+            </dl>
+            {mismatch && !activeSpecies && (
+              <p className="condition-warning" role="status">
+                {mismatch.reasons.join(" ")}
+              </p>
+            )}
+            {selected && !activeSpecies && (
+              <details className="position-details">
+                <summary>
+                  Adjust this planting <Icon name="move" size={14} />
+                </summary>
+                <label>
+                  Left / right
+                  <input
+                    type="range"
+                    min="-2.2"
+                    max="2.2"
+                    step="0.1"
+                    value={selected.x}
+                    onChange={(e) =>
+                      movePlant(selected.id, Number(e.target.value), selected.z)
+                    }
+                  />
+                </label>
+                <label>
+                  Front / back
+                  <input
+                    type="range"
+                    min="-1.35"
+                    max="1.35"
+                    step="0.1"
+                    value={selected.z}
+                    onChange={(e) =>
+                      movePlant(selected.id, selected.x, Number(e.target.value))
+                    }
+                  />
+                </label>
+                <button
+                  className="text-button"
+                  onClick={() =>
+                    commit((p) => ({
+                      ...p,
+                      plants: p.plants.map((item) =>
+                        item.id === selected.id
+                          ? {
+                              ...item,
+                              rotation:
+                                (item.rotation + Math.PI / 6) % (Math.PI * 2),
+                            }
+                          : item,
+                      ),
+                    }))
+                  }
+                >
+                  <Icon name="rotate" size={14} />
+                  Turn plant
+                </button>
+                <button className="text-button remove" onClick={removePlant}>
+                  <Icon name="trash" size={14} />
+                  Remove plant
+                </button>
+              </details>
+            )}
+            <button
+              className="records-button"
+              onClick={() => setModal("records")}
+            >
+              <span>
+                <Icon name="book" size={18} />
+                Seen in the wild
+              </span>
+              <Icon name="chevron" size={15} />
+            </button>
+            <p className="record-helper">
+              Explore real Missouri records from GBIF.
+            </p>
+            <a
+              className="botanical-source"
+              href={species.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Plant care & source <Icon name="external" size={13} />
+            </a>
+          </aside>
+        </div>
+        <section className="take-away" aria-label="Keep your garden">
+          <div className="take-away-copy">
+            <span className="small-seal">
+              <Icon name="leaf" size={25} />
+            </span>
+            <div>
+              <h2>A little garden, all your own.</h2>
+              <p>
+                Keep a picture of your patch and a list of what you planted.
+              </p>
+            </div>
+          </div>
+          <button className="button primary" onClick={() => setModal("export")}>
+            <Icon name="download" size={18} />
+            Download planting card
+          </button>
+        </section>
+        <details className="planted-list">
+          <summary>
+            All plants in your patch <span>{plan.plants.length}</span>
+          </summary>
+          <div>
+            {plan.plants.map((p, i) => (
+              <button
+                key={p.id}
+                className={selectedId === p.id ? "selected" : ""}
+                aria-label={`Select ${getSpecies(p.species).name} planting ${i + 1}`}
+                onClick={() => {
+                  setSelectedId(p.id);
+                  setActiveSpecies(null);
+                }}
+              >
+                <span
+                  style={{ backgroundColor: getSpecies(p.species).color }}
+                />
+                {getSpecies(p.species).name}
+                <small>Planting {i + 1}</small>
+              </button>
+            ))}
+          </div>
+        </details>
+      </main>
+      <footer className="site-footer">
+        <span>
+          A Small Patch <em>·</em> Made for a slower kind of growing.
+        </span>
+        <span>
+          Illustrative garden · Not to scale{" "}
+          <button className="text-button" onClick={() => setModal("notes")}>
+            Sources & field notes
+          </button>
+        </span>
+      </footer>
+      <div
+        className={`toast ${notice ? "visible" : ""}`}
+        role="status"
+        aria-live="polite"
+      >
+        {notice && (
+          <>
+            <Icon name="leaf" size={18} />
+            <span>{notice}</span>
+            <button aria-label="Dismiss message" onClick={() => setNotice("")}>
+              <Icon name="close" size={16} />
+            </button>
+          </>
+        )}
+      </div>
+      {modal === "records" && (
+        <Modal title="Out in the world" onClose={() => setModal(null)}>
+          <FieldRecords species={species.id} />
+        </Modal>
+      )}
+      {modal === "notes" && (
+        <Modal title="A few field notes" onClose={() => setModal(null)}>
+          <div className="field-notes">
+            <p className="lead">Small beginnings. Thoughtful roots.</p>
+            <p>
+              This first garden study brings together three Missouri native
+              wildflowers. Choose a plant, give it a place, then explore how a
+              growing season might look.
+            </p>
+            <h3>How to make it yours</h3>
+            <p>
+              <strong>Look around:</strong> drag the garden to turn the camera.{" "}
+              <strong>Arrange:</strong> select and drag a planting group, or use
+              its position sliders. Pick a plant in the library, then click the
+              soil or choose “Add to an open spot”. Undo is always nearby.
+            </p>
+            <h3>Beauty, with a little context</h3>
+            <p>
+              Planting groups and scenery are artistic interpretations, not a
+              measured planting plan. Flowers represent typical bloom windows,
+              not a prediction. Check mature spread, site conditions and local
+              guidance before planting. The first collection focuses on summer
+              flowers; it does not cover every season.
+            </p>
+            <h3>Plant knowledge</h3>
+            <ul>
+              {PLANTS.map((p) => (
+                <li key={p.id}>
+                  <a href={p.sourceUrl} target="_blank" rel="noreferrer">
+                    {p.name} · Missouri Botanical Garden
+                  </a>
+                  <p>{p.note}</p>
+                </li>
+              ))}
+            </ul>
+            <h3>Real-world records</h3>
+            <p>
+              “Seen in the wild” requests public Missouri occurrence records
+              from{" "}
+              <a href="https://www.gbif.org/" target="_blank" rel="noreferrer">
+                GBIF
+              </a>
+              . Records include specimens and observations. Their number
+              reflects recorded data, not population size or proof of
+              suitability.
+            </p>
+            <h3>Yours, in this browser</h3>
+            <p>
+              Save stores your garden on this device. No account, email or
+              location is needed. Clearing browser data removes it. GBIF
+              receives a request for the selected species and Missouri, plus
+              normal connection information. Your garden is not sent.
+            </p>
+            <h3>About this project</h3>
+            <p>
+              An independent student project, built with React and Three.js.
+              Original procedural 3D plants and botanical interface drawings
+              were developed with AI coding assistance. Plant information is
+              linked to its sources. The garden is a growing design study, not a
+              professional landscape plan.
+            </p>
+          </div>
+        </Modal>
+      )}
+      {modal === "compare" && (
+        <Modal
+          title="A little before & after"
+          wide
+          onClose={() => setModal(null)}
+        >
+          {saved ? (
+            <>
+              <p>
+                Compare your current arrangement with the last version saved in
+                this browser.
+              </p>
+              <div className="compare-grid">
+                <article>
+                  <span className="eyebrow">SAVED PATCH</span>
+                  <h3>{saved.name}</h3>
+                  <MiniPlan plan={saved} />
+                  <button
+                    className="button"
+                    onClick={() => {
+                      commit(() => structuredClone(saved));
+                      setSelectedId(saved.plants[0]?.id ?? null);
+                      setActiveSpecies(null);
+                      setModal(null);
+                      setNotice(
+                        "Saved version restored. Undo returns to your previous arrangement.",
+                      );
+                    }}
+                  >
+                    Restore saved version
+                  </button>
+                </article>
+                <article>
+                  <span className="eyebrow">CURRENT PATCH</span>
+                  <h3>{plan.name}</h3>
+                  <MiniPlan plan={plan} />
+                  <button
+                    className="button primary"
+                    onClick={() => {
+                      save();
+                      setModal(null);
+                    }}
+                  >
+                    Save this version
+                  </button>
+                </article>
+              </div>
+            </>
+          ) : (
+            <div className="empty-comparison">
+              <Icon name="compare" size={38} />
+              <h3>Give this version a little bookmark.</h3>
+              <p>
+                Save your patch, make a change, then return to compare
+                arrangements and flower coverage.
+              </p>
+              <button
+                className="button primary"
+                onClick={() => {
+                  save();
+                  setModal(null);
+                }}
+              >
+                Save my first version
+              </button>
+            </div>
+          )}
+        </Modal>
+      )}
+      {modal === "export" && (
+        <Modal
+          title="Take a little nature with you"
+          onClose={() => setModal(null)}
+        >
+          <p>
+            A planting card captures the current view and month. The text notes
+            include plant care and source links.
+          </p>
+          <div className="export-options">
+            <button
+              className="button primary"
+              disabled={exporting}
+              onClick={exportCard}
+            >
+              <Icon name="download" size={18} />
+              {exporting ? "Painting your card…" : "Download image card"}
+            </button>
+            <button
+              className="button"
+              onClick={() =>
+                download(
+                  new Blob([buildPlantingNotes(plan)], {
+                    type: "text/plain;charset=utf-8",
+                  }),
+                  "a-small-patch-notes.txt",
+                )
+              }
+            >
+              <Icon name="book" size={18} />
+              Download plant notes
+            </button>
+          </div>
+          <p className="fine-print">
+            Files are created on your device. The illustrated garden is not to
+            scale.
+          </p>
+        </Modal>
+      )}
+    </>
+  );
+}
