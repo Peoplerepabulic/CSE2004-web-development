@@ -432,13 +432,13 @@ export default function App() {
       canvas.width = 1400;
       canvas.height = 1100;
       const ctx = canvas.getContext("2d")!;
-      ctx.fillStyle = "#101c18";
+      ctx.fillStyle = "#101b21";
       ctx.fillRect(0, 0, 1400, 1100);
       ctx.strokeStyle = "#8e7954";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(22, 22, 1356, 1056);
       ctx.fillStyle = "#eee5cc";
-      ctx.font = "42px Lora";
+      ctx.font = '42px "IM Fell English"';
       ctx.fillText("A Small Patch", 60, 75);
       ctx.font = '20px "DM Sans"';
       ctx.fillText(plan.name, 60, 115);
@@ -460,7 +460,7 @@ export default function App() {
       ctx.moveTo(60, 785);
       ctx.lineTo(1340, 785);
       ctx.stroke();
-      ctx.font = "24px Lora";
+      ctx.font = '28px "IM Fell English"';
       ctx.fillText("Your planting notes", 60, 830);
       ctx.font = '18px "DM Sans"';
       PLANTS.forEach((s, i) => {

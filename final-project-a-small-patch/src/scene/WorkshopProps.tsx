@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { addAOCoordinates, useSurfaceMaps } from "./useSurfaceMaps";
 
 const NO_RAYCAST = () => undefined;
 const GOLD = "#b69a5d";
 const ELLIPSE = 1.58 / 2.52;
+const FLAME_GLOW = new THREE.Color().setRGB(3.8, 1.5, 0.32);
+const FLAME_CORE = new THREE.Color().setRGB(5.5, 3.4, 1.0);
 
 function EllipticalBand({
   radius,
@@ -90,6 +93,7 @@ function CultivatingVessel() {
 }
 
 function WoodenStand() {
+  const maps = useSurfaceMaps("wood", 3.2, 1.8);
   return (
     <group>
       <mesh
@@ -99,8 +103,18 @@ function WoodenStand() {
         castShadow
         raycast={NO_RAYCAST}
       >
-        <cylinderGeometry args={[2.86, 2.82, 0.11, 80]} />
-        <meshStandardMaterial color="#62442e" roughness={0.95} />
+        <cylinderGeometry
+          args={[2.86, 2.82, 0.11, 80]}
+          onUpdate={addAOCoordinates}
+        />
+        <meshStandardMaterial
+          {...maps}
+          color={maps.map ? "#d7c3a6" : "#62442e"}
+          roughness={0.95}
+          normalScale={[0.75, 0.75]}
+          aoMapIntensity={0.75}
+          metalness={maps.metalnessMap ? 1 : 0}
+        />
       </mesh>
       <mesh
         position={[0, -0.514, 0]}
@@ -108,8 +122,18 @@ function WoodenStand() {
         castShadow
         raycast={NO_RAYCAST}
       >
-        <cylinderGeometry args={[2.79, 2.77, 0.035, 80]} />
-        <meshStandardMaterial color="#392d23" roughness={0.9} />
+        <cylinderGeometry
+          args={[2.79, 2.77, 0.035, 80]}
+          onUpdate={addAOCoordinates}
+        />
+        <meshStandardMaterial
+          {...maps}
+          color={maps.map ? "#a28a6b" : "#392d23"}
+          roughness={0.95}
+          normalScale={[0.6, 0.6]}
+          aoMapIntensity={0.75}
+          metalness={maps.metalnessMap ? 1 : 0}
+        />
       </mesh>
       {[2.7, 2.76, 2.82].map((radius, index) => (
         <mesh
@@ -172,7 +196,7 @@ function Candle({
     flame.current.scale.y = 1 + Math.sin(phase + 0.6) * 0.035;
   });
   return (
-    <group position={[x, -0.395, z]}>
+    <group position={[x, -0.395, z]} rotation={[0, 0, x < 0 ? -0.025 : 0.035]}>
       <mesh castShadow raycast={NO_RAYCAST}>
         <cylinderGeometry args={[0.105, 0.13, 0.04, 20]} />
         <meshStandardMaterial
@@ -224,7 +248,7 @@ function Candle({
         >
           <sphereGeometry args={[1, 10, 10]} />
           <meshBasicMaterial
-            color="#f6b657"
+            color={FLAME_GLOW}
             toneMapped={false}
             transparent
             opacity={0.86}
@@ -237,13 +261,13 @@ function Candle({
           raycast={NO_RAYCAST}
         >
           <sphereGeometry args={[1, 8, 8]} />
-          <meshBasicMaterial color="#ffe4a1" toneMapped={false} />
+          <meshBasicMaterial color={FLAME_CORE} toneMapped={false} />
         </mesh>
       </group>
       <pointLight
         position={[0, tip + 0.06, 0]}
-        intensity={0.55}
-        distance={1.7}
+        intensity={1.3}
+        distance={2.4}
         decay={2}
         color="#ffb75b"
       />
@@ -279,7 +303,11 @@ function HerbBottle({
     [],
   );
   return (
-    <group position={[x, -0.395, z]} scale={scale}>
+    <group
+      position={[x, -0.395, z]}
+      scale={scale}
+      rotation={[0.015, x * 0.12, x < 0 ? -0.045 : 0.025]}
+    >
       <mesh castShadow receiveShadow raycast={NO_RAYCAST}>
         <latheGeometry args={[profile, 20]} />
         <meshStandardMaterial color={color} roughness={0.38} metalness={0.12} />
@@ -328,51 +356,68 @@ function HerbBottle({
   );
 }
 
-function GoldenMotes({ motion }: { motion: boolean }) {
-  const particles = useRef<THREE.Points>(null);
-  const origins = useMemo(
-    () =>
-      new Float32Array([
-        -1.75, 0.72, 0.15, -0.8, 1.28, -0.55, 0.22, 1.48, -0.25, 1.55, 0.66,
-        -0.55, 0.85, 0.96, 0.9, -0.3, 0.48, 1.15,
-      ]),
-    [],
-  );
-  const geometry = useMemo(() => {
-    const result = new THREE.BufferGeometry();
-    result.setAttribute(
-      "position",
-      new THREE.BufferAttribute(origins.slice(), 3),
-    );
-    return result;
-  }, [origins]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  useFrame(({ clock }) => {
-    if (!motion || !particles.current) return;
-    const positions = geometry.getAttribute(
-      "position",
-    ) as THREE.BufferAttribute;
-    for (let index = 0; index < 6; index++) {
-      const phase = clock.elapsedTime * 0.26 + index * 1.7;
-      positions.setXYZ(
-        index,
-        origins[index * 3] + Math.sin(phase) * 0.045,
-        origins[index * 3 + 1] + Math.cos(phase * 0.8) * 0.035,
-        origins[index * 3 + 2],
-      );
-    }
-    positions.needsUpdate = true;
-  });
+function Lantern() {
   return (
-    <points ref={particles} geometry={geometry} raycast={NO_RAYCAST}>
-      <shaderMaterial
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        vertexShader={`void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = 5.0; }`}
-        fragmentShader={`void main() { float d = length(gl_PointCoord - vec2(0.5)); float glow = 1.0 - smoothstep(0.0, 0.5, d); gl_FragColor = vec4(1.0, 0.72, 0.31, glow * glow * 0.64); }`}
+    <group position={[-2.43, -0.395, 0.48]} rotation={[0, 0.25, -0.045]}>
+      <mesh position={[0, 0.025, 0]} castShadow raycast={NO_RAYCAST}>
+        <cylinderGeometry args={[0.135, 0.16, 0.05, 6]} />
+        <meshStandardMaterial
+          color="#504631"
+          roughness={0.72}
+          metalness={0.55}
+        />
+      </mesh>
+      <mesh position={[0, 0.235, 0]} raycast={NO_RAYCAST}>
+        <cylinderGeometry args={[0.075, 0.085, 0.3, 6]} />
+        <meshBasicMaterial
+          color={FLAME_GLOW}
+          toneMapped={false}
+          transparent
+          opacity={0.82}
+        />
+      </mesh>
+      {[0, 1, 2, 3].map((index) => {
+        const angle = (index * Math.PI) / 2 + Math.PI / 4;
+        return (
+          <mesh
+            key={index}
+            position={[Math.cos(angle) * 0.115, 0.25, Math.sin(angle) * 0.115]}
+            castShadow
+            raycast={NO_RAYCAST}
+          >
+            <cylinderGeometry args={[0.009, 0.012, 0.4, 5]} />
+            <meshStandardMaterial
+              color="#726044"
+              roughness={0.65}
+              metalness={0.6}
+            />
+          </mesh>
+        );
+      })}
+      <mesh position={[0, 0.46, 0]} castShadow raycast={NO_RAYCAST}>
+        <coneGeometry args={[0.16, 0.13, 6]} />
+        <meshStandardMaterial
+          color="#665339"
+          roughness={0.67}
+          metalness={0.55}
+        />
+      </mesh>
+      <mesh position={[0, 0.565, 0]} raycast={NO_RAYCAST}>
+        <torusGeometry args={[0.045, 0.008, 5, 12]} />
+        <meshStandardMaterial
+          color="#9c8152"
+          roughness={0.62}
+          metalness={0.55}
+        />
+      </mesh>
+      <pointLight
+        position={[0, 0.29, 0.06]}
+        color="#ffb25f"
+        intensity={2.1}
+        distance={3.4}
+        decay={2}
       />
-    </points>
+    </group>
   );
 }
 
@@ -385,7 +430,8 @@ export default function WorkshopProps({ motion }: { motion: boolean }) {
       <Candle x={2.5} z={0.7} height={0.26} motion={motion} />
       <HerbBottle x={1.75} z={-1.4} color="#36564a" scale={1.13} />
       <HerbBottle x={-1.6} z={-1.45} color="#775132" scale={0.95} />
-      <GoldenMotes motion={motion} />
+      <HerbBottle x={1.38} z={-1.6} color="#5c454e" scale={0.72} />
+      <Lantern />
     </group>
   );
 }

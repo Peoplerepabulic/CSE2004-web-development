@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { SpeciesId } from "../types";
+import { botanicalSurface } from "./BotanicalSurface";
 
 interface BotanicalPlantProps {
   species: SpeciesId;
@@ -15,6 +16,7 @@ class BotanicalMesh {
   positions: number[] = [];
   normals: number[] = [];
   colors: number[] = [];
+  uvs: number[] = [];
 
   add(
     geometry: THREE.BufferGeometry,
@@ -27,6 +29,9 @@ class BotanicalMesh {
     if (!part.getAttribute("normal")) part.computeVertexNormals();
     const positions = part.getAttribute("position");
     const normals = part.getAttribute("normal");
+    const uv = part.getAttribute("uv");
+    const surface = geometry.userData.botanicalSurface;
+    const slot = surface === "leaf" ? 0 : surface === "petal" ? 1 : 2;
     const base = new THREE.Color(color);
     for (let i = 0; i < positions.count; i++) {
       this.positions.push(
@@ -35,10 +40,14 @@ class BotanicalMesh {
         positions.getZ(i),
       );
       this.normals.push(normals.getX(i), normals.getY(i), normals.getZ(i));
-      // A restrained wash variation gives the geometry a softer botanical finish.
+      const u = uv ? THREE.MathUtils.clamp(uv.getX(i), 0, 1) : 0.5;
+      const v = uv ? THREE.MathUtils.clamp(uv.getY(i), 0, 1) : 0.5;
+      this.uvs.push((slot + 0.04 + u * 0.92) / 4, 0.02 + v * 0.96);
+      // Continuous variation avoids a different flat colour on every triangle.
       const wash =
         1 +
-        Math.sin(Math.floor(i / 3) * 2.399 + positions.getY(i) * 19) *
+        Math.sin(positions.getX(i) * 31 + positions.getZ(i) * 27) *
+          Math.cos(positions.getY(i) * 19) *
           variation;
       this.colors.push(base.r * wash, base.g * wash, base.b * wash);
     }
@@ -60,6 +69,7 @@ class BotanicalMesh {
       "color",
       new THREE.Float32BufferAttribute(this.colors, 3),
     );
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(this.uvs, 2));
     geometry.computeBoundingSphere();
     return geometry;
   }
@@ -102,19 +112,23 @@ function ribbon(
   width: (t: number) => number,
   center: (t: number) => Point,
   crease: number,
+  surface: "leaf" | "petal" = "petal",
 ) {
   const positions: number[] = [];
   const indices: number[] = [];
+  const uv: number[] = [];
   for (let row = 0; row <= rows; row++) {
     const t = row / rows;
     const middle = center(t);
     for (let column = 0; column < 3; column++) {
       const side = column - 1;
       positions.push(
-        middle[0] + side * width(t),
+        middle[0] +
+          side * width(t) * (1 + Math.sin(t * 17 + side * 1.7) * 0.055),
         middle[1] - Math.abs(side) * crease * Math.sin(Math.PI * t),
         middle[2],
       );
+      uv.push(column / 2, t);
     }
   }
   for (let row = 0; row < rows; row++) {
@@ -128,6 +142,8 @@ function ribbon(
     "position",
     new THREE.Float32BufferAttribute(positions, 3),
   );
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.userData.botanicalSurface = surface;
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
@@ -159,6 +175,7 @@ function leaf(
       length * t,
     ],
     0.014,
+    "leaf",
   );
   builder.add(shape, color, transform(position, rotation), 0.055);
   const tip = new THREE.Vector3(0, lift, length * 0.88)
@@ -563,7 +580,9 @@ export default function BotanicalPlant({
     <mesh geometry={geometry} castShadow receiveShadow>
       <meshStandardMaterial
         vertexColors
-        roughness={1}
+        {...botanicalSurface}
+        bumpScale={0.0022}
+        roughness={0.98}
         metalness={0}
         side={THREE.DoubleSide}
       />

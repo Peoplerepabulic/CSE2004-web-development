@@ -7,6 +7,9 @@ import type { OrbitControls as OrbitControlsInstance } from "three-stdlib";
 import type { GardenSceneProps, PlantInstance } from "./types";
 import BotanicalPlant from "./scene/BotanicalPlant";
 import WorkshopProps from "./scene/WorkshopProps";
+import HedgeBackdrop from "./scene/HedgeBackdrop";
+import { DuskCompositor, Fireflies } from "./scene/DuskEffects";
+import { addAOCoordinates, useSurfaceMaps } from "./scene/useSurfaceMaps";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const GROUND = new THREE.Plane(UP, 0);
@@ -39,6 +42,7 @@ function createBedGeometry() {
   const segments = 80;
   const positions: number[] = [];
   const colors: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
   const rng = random(928);
   const soil = new THREE.Color();
@@ -56,11 +60,10 @@ function createBedGeometry() {
       const angle = (i / segments) * Math.PI * 2;
       const wobble =
         1 + 0.014 * Math.sin(angle * 7 + 1) + 0.009 * Math.sin(angle * 11);
-      positions.push(
-        Math.cos(angle) * 2.52 * ring.radius * wobble,
-        ring.height,
-        Math.sin(angle) * 1.58 * ring.radius * wobble,
-      );
+      const x = Math.cos(angle) * 2.52 * ring.radius * wobble;
+      const z = Math.sin(angle) * 1.58 * ring.radius * wobble;
+      positions.push(x, ring.height, z);
+      uvs.push(x / 5.04 + 0.5, z / 3.16 + 0.5);
       soil
         .set(ring.color)
         .offsetHSL(
@@ -84,6 +87,8 @@ function createBedGeometry() {
     new THREE.Float32BufferAttribute(positions, 3),
   );
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  addAOCoordinates(geometry);
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
@@ -146,6 +151,7 @@ function createGrassGeometry() {
 }
 
 function Stones() {
+  const maps = useSurfaceMaps("stone");
   const mesh = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     if (!mesh.current) return;
@@ -182,8 +188,15 @@ function Stones() {
       receiveShadow
       raycast={NO_RAYCAST}
     >
-      <dodecahedronGeometry args={[1, 0]} />
-      <meshStandardMaterial roughness={1} flatShading />
+      <dodecahedronGeometry args={[1, 0]} onUpdate={addAOCoordinates} />
+      <meshStandardMaterial
+        {...maps}
+        roughness={1}
+        normalScale={[0.55, 0.55]}
+        aoMapIntensity={0.65}
+        metalness={maps.metalnessMap ? 1 : 0}
+        flatShading
+      />
     </instancedMesh>
   );
 }
@@ -248,6 +261,7 @@ function GardenBed({
 }: {
   onClick: (event: ThreeEvent<MouseEvent>) => void;
 }) {
+  const maps = useSurfaceMaps("soil", 3.8, 2.5);
   const bed = useMemo(createBedGeometry, []);
   const grass = useMemo(createGrassGeometry, []);
   useEffect(
@@ -261,8 +275,13 @@ function GardenBed({
     <group>
       <mesh geometry={bed} receiveShadow castShadow onClick={onClick}>
         <meshStandardMaterial
-          vertexColors
-          roughness={1}
+          {...maps}
+          vertexColors={!maps.map}
+          color={maps.map ? "#e5dfcf" : "#ffffff"}
+          normalScale={[0.85, 0.85]}
+          aoMapIntensity={0.8}
+          metalness={maps.metalnessMap ? 1 : 0}
+          roughness={0.98}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -527,12 +546,14 @@ function SceneContents(props: GardenSceneProps) {
 
   return (
     <>
-      <ambientLight intensity={0.75} color="#e6ddbd" />
-      <hemisphereLight args={["#c3d6df", "#364238", 0.9]} />
+      <color attach="background" args={["#101b21"]} />
+      <fogExp2 attach="fog" args={["#101b21", 0.047]} />
+      <ambientLight intensity={0.18} color="#b8c8d9" />
+      <hemisphereLight args={["#829eb9", "#223327", 0.22]} />
       <directionalLight
-        position={[-3, 7, 5]}
-        intensity={2.05}
-        color="#ffddb0"
+        position={[-3, 6, -4]}
+        intensity={2.15}
+        color="#9cbbec"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-4}
@@ -545,7 +566,7 @@ function SceneContents(props: GardenSceneProps) {
         shadow-bias={-0.0001}
         shadow-radius={4}
       />
-      <directionalLight position={[4, 2, -3]} intensity={0.7} color="#a5c3d8" />
+      <directionalLight position={[4, 3, 6]} intensity={0.85} color="#9cbbd2" />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, -0.665, 0]}
@@ -553,10 +574,12 @@ function SceneContents(props: GardenSceneProps) {
         raycast={NO_RAYCAST}
       >
         <planeGeometry args={[200, 200]} />
-        <shadowMaterial color="#050e0b" transparent opacity={0.35} />
+        <meshStandardMaterial color="#182723" roughness={1} />
       </mesh>
       <GardenBed onClick={place} />
       <WorkshopProps motion={props.motion} />
+      <HedgeBackdrop />
+      <Fireflies motion={props.motion} />
       {props.plants.map((plant) => (
         <Specimen
           key={plant.id}
@@ -585,6 +608,7 @@ function SceneContents(props: GardenSceneProps) {
         maxAzimuthAngle={1.35}
         target={[0, 0.5, 0]}
       />
+      <DuskCompositor />
     </>
   );
 }
@@ -603,7 +627,10 @@ export default function GardenScene(props: GardenSceneProps) {
         powerPreference: "low-power",
       }}
       onCreated={({ gl }) => {
-        gl.setClearColor("#101c19", 0);
+        gl.setClearColor("#101b21", 1);
+        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.05;
         props.onCanvasReady?.(gl.domElement);
       }}
       style={{
