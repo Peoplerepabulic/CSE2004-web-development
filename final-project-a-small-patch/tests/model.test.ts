@@ -75,8 +75,11 @@ test("clamps positions to the ellipse, including extreme inputs", () => {
   );
 });
 
-test("counts actual placements through April–October and identifies site mismatches", () => {
+test("counts actual placements across twelve months and identifies site mismatches", () => {
   assert.deepEqual(getBloomCoverage(DEFAULT_PLAN), [
+    { month: 1, count: 0 },
+    { month: 2, count: 0 },
+    { month: 3, count: 0 },
     { month: 4, count: 0 },
     { month: 5, count: 0 },
     { month: 6, count: 5 },
@@ -84,6 +87,8 @@ test("counts actual placements through April–October and identifies site misma
     { month: 8, count: 7 },
     { month: 9, count: 2 },
     { month: 10, count: 0 },
+    { month: 11, count: 0 },
+    { month: 12, count: 0 },
   ]);
   assert.deepEqual(getMismatches(DEFAULT_PLAN), []);
   assert.deepEqual(

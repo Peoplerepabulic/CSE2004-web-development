@@ -4,19 +4,29 @@ An independent 3D native-plant garden studio set beside a hedge witch's apotheca
 
 ## Current scope
 
-The Missouri collection contains three researched species: purple coneflower, wild bergamot, and butterfly milkweed. Seven editable planting groups open the scene; up to eighteen are supported. Each group contains original procedural 3D stems, leaves and flowers. This is real Three.js geometry, not a flat screenshot or pre-rendered video.
+The Missouri collection contains six curated, source-linked species: purple coneflower, wild bergamot, butterfly milkweed, eastern red columbine, New England aster and little bluestem. Seven editable planting groups from the original three species still open the scene; up to eighteen groups are supported. Each group contains original procedural 3D stems, leaves and flowers or grass forms. This is real Three.js geometry, not a flat screenshot or pre-rendered video.
 
 - Rotate the camera in Look around mode; select and move groups in Arrange mode.
 - Choose a species and click the bed, or use Add to an open spot.
 - Use DOM position sliders and the full plant list as alternatives to precise canvas interaction.
 - Undo/redo, rename, delete and turn a planting group.
-- Preview April–October and see typical flowering coverage.
-- Check light/moisture compatibility without inventing ecological scores.
+- Preview all twelve months, inspect flowering gaps and choose a compatible plant to extend the plan's season.
+- Review light/moisture conflicts with a plain-language cause, affected-group count and botanical source.
 - Save locally; compare the current design with the saved version; restore it with undo available.
-- Download a scene card or attributed text notes.
+- Keep the same coverage/conflict summary in the save confirmation, saved-version comparison, PNG scene card and attributed text notes.
 - Load public species-specific Missouri records from the GBIF external API, with loading, empty, cancellation, timeout and retry/error states.
 
-## Entry flow — Phase 2
+## Seasonal workbench — Phase 3
+
+The core loop is **inspect a month → understand its flowers or gap → choose a suitable species → place it → review the changed plan**. Each month button shows which planted species typically flower then. Gap suggestions include only species not already planted that flower in that month and match the selected light and soil moisture. Choosing a suggestion prepares it for placement; it does not add a group automatically. Months with no documented option stay honest gaps.
+
+The planning aim is at least one flowering month in each of spring (March–May), summer (June–August) and autumn (September–November), with zero light or moisture conflicts. This is a design checklist, not an ecological score. **Twelve flowering months is not the target; winter can rest.** Coverage counts the union of typical flowering months, so repeated groups cannot increase the number of covered months. The current six-species collection can represent April–September flowering.
+
+Conflicts count each distinct **species × condition** pair once. Two milkweed groups in part sun create one light conflict affecting two groups; a species with unsuitable light and moisture creates two conflicts. Each explanation names the selected condition and the source-backed requirement, links to the Missouri Botanical Garden profile and offers a way to review an affected group.
+
+The seed-packet library keeps common and scientific names, twelve small bloom marks, mature height and a consistent botanical illustration. The plant journal retains researched traits and source links. The [Phase 3 wireframe](docs/phase3-wireframe.svg) is a self-contained static design proposal, not an exact screenshot of the finished interface.
+
+## Entry flow — retained from Phase 2
 
 Visitors arrive through a short CSS moon-and-title intro, a procedural 3D cottage, and then the existing garden. The intro still waits for both readiness and a 3.5-second minimum before fading out over 600ms. Clicking the cover or its real Skip button removes the minimum wait. A failed preview or a 12-second loading ceiling leads directly to the garden with a status message.
 
@@ -48,7 +58,11 @@ Vite uses relative production asset paths. `dist/` is a static site that can be 
 
 ## Data and interpretation
 
-Plant traits and links are documented in [BOTANICAL-SOURCES.md](docs/BOTANICAL-SOURCES.md). The dusk restyle preserves the three species, their researched traits, bloom windows, saved-plan schema and GBIF behavior. Mature spread is a species trait, not a prescribed center-to-center planting distance. Scene proportions, ornamental grasses and seasonal forms are illustrations, not a scale plan or a growth/survival forecast. The initial three species concentrate on summer; expanded spring/autumn coverage is future work. Bottles, dried herbs and fireflies are decorative and add no medicinal claims or ecological predictions.
+Plant traits and links are documented in [BOTANICAL-SOURCES.md](docs/BOTANICAL-SOURCES.md). Phase 3 preserves the original three profiles and adds three researched species without changing the saved-plan fields or the `small-patch:plan:v1` storage key. Existing saved gardens remain readable. GBIF still uses the selected scientific name with the same request, cancellation and error handling.
+
+New England aster uses the cited species profile's August–September flowering window; October dates from named cultivars are not transferred to it. Little bluestem uses August flower onset conservatively and lists seed heads and seasonal structure separately through winter. Those winter forms do not count as flowers or establish nectar availability. All dates describe typical source windows, not a flowering forecast.
+
+Mature spread is a species trait, not a prescribed center-to-center planting distance. Scene proportions, grass forms and seasonal states are illustrations, not a scale plan or a growth/survival forecast. Bottles, dried herbs and fireflies are decorative and add no medicinal claims or ecological predictions.
 
 GBIF requests contain the scientific name and fixed Missouri/US filters, never the visitor's precise location or garden. Normal connection metadata can reach the provider. Occurrence counts include observations and specimens and are not abundance or current sightings. No photo scraping, fabricated records, precise sensitive-species map or hidden geolocation.
 
@@ -60,7 +74,28 @@ The canvas renders on demand, with a 24fps invalidation timer while motion is en
 
 ## Verification status
 
-### Current Phase 2 revision — 30 November 2026
+### Current Phase 3 revision — 1 December 2026
+
+Final verification limit: a browser-tool timeout prevented a fresh production-preview screenshot after the last two CSS adjustments (a 44px minimum planting-action height and a separate tablet grid position for the bluestem note). Those adjustments passed the final build and source review; the desktop/mobile interaction and image-generation evidence below predates those two small changes. Physical touch and native download delivery remain unverified.
+
+| Check | Observed result |
+| --- | --- |
+| Build and tests | Production build and TypeScript passed; all **32 tests** passed, including eight new seasonal-review cases alongside the 24 existing model/API and entry-path cases |
+| Flowering gap workflow — desktop | At 1440px width, following the spring-gap suggestion and placing columbine increased coverage from 4/12 to 6/12 months; month readings and source links were exercised |
+| Explainable conflicts — desktop | Changing soil to dry produced one conflict; changing light to part sun produced two. Undo cleared the changes and their conflicts |
+| Expanded collection — desktop | All six species were represented in a ten-group plan; January retained winter structure while counting zero flowers |
+| Live GBIF — desktop | Little bluestem returned 563 matching Missouri records and a six-record sample at the time of the check |
+| Mobile layout | At 390×844, document width remained 390px with no horizontal overflow. Twelve month buttons formed a 6×2 grid at about 50.3×59.4px each; the six packets used two 157.4px columns with consistent 68×88 illustrations |
+| Reduced motion — simulated initial preference | An isolated browser fixture on port 4181 went directly to the garden with no entry sequence and a disabled breeze control |
+| PNG generation — intercepted download | A 1400×1200 garden PNG was generated and visually inspected; all six common/scientific names and the 6/12-month, zero-conflict summary fit |
+
+The mobile packet and export-card inspection images are retained in `../a-small-patch-qa/phase3/`. Download interception verifies image generation and appearance, not native operating-system file delivery. The download-listener tool timed out; no application console errors were observed in that check. Physical touch/camera gestures and native operating-system motion preferences were not tested in this Phase 3 pass.
+
+Source review confirms the retained persistent Canvas entry, motion preferences, existing editing controls and v1 save format. Text notes include the seasonal summary, the checklist result, species sources and cited condition causes; automated tests cover these contents. No new runtime dependencies or external visual assets were added. Phase 3 bundle sizes have not been measured here; the Phase 2 measurements below are historical.
+
+### Prior Phase 2 revision — 30 November 2026
+
+The following observations and bundle sizes describe the Phase 2 revision, before the six-species seasonal workbench:
 
 | Check | Observed result |
 | --- | --- |
@@ -76,9 +111,9 @@ The canvas renders on demand, with a 24fps invalidation timer while motion is en
 | PNG generation — intercepted download | An actual 1400×1100 garden PNG was generated, captured and visually inspected; operating-system file delivery was not verified |
 | Forced WebGL context loss | The browser's `WEBGL_lose_context` extension unmounted the Canvas and showed a readable fallback. Image export reported unavailability and produced no PNG; text-note download handoff still generated successfully |
 
-Current JavaScript totals **361,948 gzip bytes**, compared with **361,176** for Phase 1: **+772 bytes**. The static entry plus React vendor totals **87,624 bytes**, compared with **87,361**: **+263 bytes**. The lazy cottage chunk is **7,871 bytes**. These measurements use gzip level 6 on genuine JavaScript files, excluding macOS `._` metadata files. Phase 2 adds no asset files or runtime dependencies.
+At that revision, JavaScript totaled **361,948 gzip bytes**, compared with **361,176** for Phase 1: **+772 bytes**. The static entry plus React vendor totaled **87,624 bytes**, compared with **87,361**: **+263 bytes**. The lazy cottage chunk was **7,871 bytes**. These measurements use gzip level 6 on genuine JavaScript files, excluding macOS `._` metadata files. Phase 2 added no asset files or runtime dependencies.
 
-Visibility and reduced-motion checks used explicit browser fixtures. They verify the application's branches, not actual background-tab lifecycle or native operating-system preferences. Physical touch/camera gestures and operating-system download delivery remain unverified. The earlier revision results below remain historical evidence, separate from these current checks.
+Visibility and reduced-motion checks used explicit browser fixtures. They verify the application's branches, not actual background-tab lifecycle or native operating-system preferences. Physical touch/camera gestures and operating-system download delivery remained unverified in that pass. All revision-specific results below are also historical evidence.
 
 ### Earlier asset inspection — 28 November 2026
 
@@ -128,6 +163,6 @@ Screenshots are retained beside the project in `../a-small-patch-qa/`. A stale V
 
 ## Next iterations
 
-Complete the release checks above, then expand the researched collection to roughly twelve species and improve spring/autumn coverage. Further work includes broader browser and accessibility testing and a public no-login submission with genuine GitHub commit history before December 16. Do not backdate commits.
+Strengthen the six-species planning loop through broader browser and accessibility testing, including physical touch and native download delivery. The release still needs verified public no-login access and genuine GitHub commit history before December 16. Keep any future species expansion source-led; more plants or longer bloom claims are not substitutes for a clear, working prototype. Do not backdate commits.
 
 AI assisted implementation, original procedural art, debugging and tests. The user chose the concept, dusk apothecary direction and 3D requirement. Poly Haven contributors supplied the CC0 surface materials. Sources stay visible in the product and in this repository.

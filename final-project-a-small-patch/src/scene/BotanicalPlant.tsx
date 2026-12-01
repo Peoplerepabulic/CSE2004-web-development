@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { SpeciesId } from "../types";
+import { getSpecies } from "../plants";
 import { botanicalSurface } from "./BotanicalSurface";
 
 interface BotanicalPlantProps {
@@ -442,15 +443,505 @@ function milkweed(
   }
 }
 
-function makePlant(species: SpeciesId, month: number, seed: number) {
+function trifoliateLeaf(
+  builder: BotanicalMesh,
+  origin: THREE.Vector3,
+  angle: number,
+  size: number,
+  color: string,
+) {
+  const rotate = new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    angle,
+  );
+  const branch = new THREE.Vector3(0, size * 0.3, size * 0.62)
+    .applyQuaternion(rotate)
+    .add(origin);
+  tube(
+    builder,
+    [origin, origin.clone().lerp(branch, 0.6), branch],
+    0.0025,
+    "#718964",
+    3,
+  );
+  for (let lobe = -1; lobe <= 1; lobe++) {
+    const direction = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      angle + lobe * 0.92,
+    );
+    const length = size * (lobe === 0 ? 0.83 : 0.68);
+    // Broad, scalloped leaflets form a three-part fan, unlike the lance leaves
+    // on the summer flowers. The folded surface carries the shared vein map.
+    const shape = ribbon(
+      9,
+      (t) =>
+        Math.pow(Math.sin(Math.PI * t), 0.6) *
+        size *
+        0.36 *
+        (1 + Math.sin(t * Math.PI * 6) * 0.24),
+      (t) => [0, Math.sin(t * Math.PI) * size * 0.18, length * t],
+      size * 0.055,
+      "leaf",
+    );
+    builder.add(shape, color, transform(branch, direction), 0.045);
+  }
+}
+
+function columbineBell(
+  builder: BotanicalMesh,
+  at: THREE.Vector3,
+  angle: number,
+) {
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let part = 0; part < 5; part++) {
+    const theta = angle + part * Math.PI * 0.4;
+    const rotation = new THREE.Quaternion().setFromAxisAngle(up, theta);
+    const radial = (radius: number, height: number) =>
+      new THREE.Vector3(
+        Math.sin(theta) * radius,
+        height,
+        Math.cos(theta) * radius,
+      ).add(at);
+    // The five long, backward-pointing nectar spurs are real curved geometry.
+    tube(
+      builder,
+      [radial(0.027, -0.016), radial(0.043, 0.037), radial(0.031, 0.105)],
+      0.0068,
+      part % 2 ? "#bf5247" : "#d8624c",
+      5,
+    );
+    builder.add(
+      ribbon(
+        5,
+        (t) => Math.sin(Math.PI * t) * 0.022,
+        (t) => [0, 0.005 - t * 0.057 + t * t * 0.024, 0.012 + t * 0.075],
+        0.005,
+      ),
+      part % 2 ? "#d86650" : "#c45145",
+      transform(at, rotation),
+      0.035,
+    );
+    builder.add(
+      ribbon(
+        6,
+        (t) => Math.pow(Math.sin(Math.PI * t), 0.65) * 0.017,
+        (t) => [
+          0,
+          -0.009 - t * 0.077,
+          0.015 + Math.sin(t * Math.PI * 0.7) * 0.022,
+        ],
+        0.004,
+      ),
+      part % 2 ? "#edc269" : "#e5aa50",
+      transform(at, rotation),
+      0.025,
+    );
+    for (let filament = 0; filament < 2; filament++) {
+      const origin = radial(0.009 + filament * 0.007, -0.026);
+      const tip = radial(0.016 + filament * 0.005, -0.11 - filament * 0.008);
+      tube(
+        builder,
+        [origin, origin.clone().lerp(tip, 0.5), tip],
+        0.0018,
+        "#e7ca83",
+        2,
+      );
+      builder.add(
+        new THREE.IcosahedronGeometry(0.004, 0),
+        "#e9b84f",
+        transform(tip),
+      );
+    }
+  }
+}
+
+function makeColumbine(month: number, seed: number, bloom: boolean) {
+  const builder = new BotanicalMesh();
+  const dormant = month <= 2 || month >= 11;
+  const spring = month === 3;
+  const autumn = month >= 9;
+  const heightScale = spring ? 0.52 : 1;
+  const leafColors = autumn
+    ? ["#9c8b61", "#948c63", "#7c8c60"]
+    : ["#6f987d", "#82a58c", "#648d72"];
+  for (let stem = 0; stem < 3; stem++) {
+    const rng = randomFrom(seed ^ Math.imul(stem + 1, 0x9e3779b9));
+    const angle = stem * 2.399963 + rng() * 0.3;
+    const height = (0.68 + rng() * 0.16) * heightScale;
+    const root = new THREE.Vector3(
+      Math.sin(angle) * 0.026,
+      0.008,
+      Math.cos(angle) * 0.026,
+    );
+    const top = new THREE.Vector3(
+      Math.sin(angle) * 0.1,
+      height,
+      Math.cos(angle) * 0.1,
+    );
+    tube(
+      builder,
+      [root, root.clone().lerp(top, 0.45), top],
+      0.0045,
+      dormant ? "#a29272" : "#7e8c65",
+      7,
+    );
+    if (!dormant) {
+      for (let i = 0; i < 3; i++)
+        trifoliateLeaf(
+          builder,
+          root.clone().lerp(top, 0.12 + i * 0.19),
+          angle + i * 2.3,
+          (0.18 - i * 0.025) * (spring ? 0.8 : 1),
+          leafColors[(stem + i) % 3],
+        );
+    }
+    if (spring) continue;
+    for (let flower = 0; flower < 2; flower++) {
+      const direction = angle + (flower ? 1.7 : -0.35);
+      const joint = root.clone().lerp(top, flower ? 0.71 : 0.92);
+      const end = top
+        .clone()
+        .add(
+          new THREE.Vector3(
+            Math.sin(direction) * 0.12,
+            flower ? -0.12 : 0.015,
+            Math.cos(direction) * 0.12,
+          ),
+        );
+      const arch = joint
+        .clone()
+        .lerp(end, 0.62)
+        .add(new THREE.Vector3(0, 0.11, 0));
+      tube(
+        builder,
+        [joint, arch, end],
+        0.0033,
+        dormant ? "#a29272" : "#8b9670",
+        6,
+      );
+      if (bloom) columbineBell(builder, end, direction);
+      else if (month >= 6 || dormant) {
+        // Upright dry follicles persist after the red/yellow flowers have gone.
+        for (let pod = 0; pod < 5; pod++) {
+          const theta = pod * Math.PI * 0.4;
+          const at = end
+            .clone()
+            .add(
+              new THREE.Vector3(
+                Math.sin(theta) * 0.015,
+                0.028,
+                Math.cos(theta) * 0.015,
+              ),
+            );
+          builder.add(
+            new THREE.ConeGeometry(0.008, 0.07, 5),
+            dormant ? "#a89979" : "#9a9c68",
+            transform(at),
+          );
+        }
+      }
+    }
+  }
+  if (!dormant) {
+    for (let leafIndex = 0; leafIndex < 5; leafIndex++)
+      trifoliateLeaf(
+        builder,
+        new THREE.Vector3(0, 0.025, 0),
+        leafIndex * Math.PI * 0.4,
+        spring ? 0.18 : 0.23,
+        leafColors[leafIndex % 3],
+      );
+  }
+  return builder.finish();
+}
+
+function asterFlower(
+  builder: BotanicalMesh,
+  top: THREE.Vector3,
+  angle: number,
+  bloom: boolean,
+  seedhead: boolean,
+) {
+  if (bloom) {
+    for (let petal = 0; petal < 19; petal++) {
+      const rotation = new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        angle + (petal * Math.PI * 2) / 19,
+      );
+      builder.add(
+        ribbon(
+          4,
+          (t) => Math.pow(Math.sin(Math.PI * t), 0.65) * 0.008,
+          (t) => [
+            0,
+            Math.sin(t * Math.PI) * 0.013 - t * 0.008,
+            0.016 + t * 0.081,
+          ],
+          0.0025,
+        ),
+        petal % 3 === 0 ? "#b69ed0" : petal % 2 ? "#9273bd" : "#a183c8",
+        transform(top, rotation),
+        0.03,
+      );
+    }
+    builder.add(
+      new THREE.CylinderGeometry(0.024, 0.028, 0.016, 12),
+      "#d5ad45",
+      transform(top.clone().add(new THREE.Vector3(0, 0.01, 0))),
+    );
+    for (let disc = 0; disc < 8; disc++) {
+      const theta = disc * 2.399963;
+      const r = Math.sqrt(disc / 8) * 0.018;
+      builder.add(
+        new THREE.ConeGeometry(0.003, 0.009, 4),
+        "#e4c568",
+        transform(
+          top
+            .clone()
+            .add(
+              new THREE.Vector3(
+                Math.sin(theta) * r,
+                0.022,
+                Math.cos(theta) * r,
+              ),
+            ),
+        ),
+      );
+    }
+  } else if (seedhead) {
+    // Open pale pappus rather than a coloured flower outside the bloom period.
+    for (let ray = 0; ray < 10; ray++) {
+      const rotation = new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        ray * Math.PI * 0.2,
+      );
+      builder.add(
+        ribbon(
+          2,
+          (t) => (1 - t) * 0.0025,
+          (t) => [0, t * 0.031, t * 0.042],
+          0,
+          "leaf",
+        ),
+        "#b8b39a",
+        transform(top, rotation),
+      );
+    }
+  } else {
+    builder.add(
+      new THREE.IcosahedronGeometry(0.019, 1),
+      "#81956b",
+      transform(top, undefined, new THREE.Vector3(0.8, 1.2, 0.8)),
+    );
+  }
+}
+
+function makeAster(month: number, seed: number, bloom: boolean) {
+  const builder = new BotanicalMesh();
+  const dormant = month <= 3 || month === 12;
+  const autumn = month >= 10;
+  const growth =
+    month === 4 ? 0.35 : month === 5 ? 0.58 : month === 6 ? 0.79 : 1;
+  const foliage = autumn
+    ? ["#929168", "#a39569", "#8b8860"]
+    : ["#6f895c", "#82956b", "#648454"];
+  for (let stem = 0; stem < 4; stem++) {
+    const rng = randomFrom(seed ^ Math.imul(stem + 1, 0x9e3779b9));
+    const angle = stem * 2.399963 + rng() * 0.35;
+    const height = (0.78 + rng() * 0.24) * growth;
+    const root = new THREE.Vector3(
+      Math.sin(angle) * 0.035,
+      0.008,
+      Math.cos(angle) * 0.035,
+    );
+    const top = new THREE.Vector3(
+      Math.sin(angle) * 0.14,
+      height,
+      Math.cos(angle) * 0.14,
+    );
+    tube(
+      builder,
+      [root, root.clone().lerp(top, 0.5), top],
+      0.0055,
+      dormant ? "#98896e" : "#77845d",
+      7,
+    );
+    if (!dormant) {
+      for (let index = 0; index < 8; index++) {
+        const t = 0.12 + index * 0.09;
+        leaf(
+          builder,
+          root.clone().lerp(top, t),
+          angle + index * 2.4,
+          (0.18 - t * 0.065) * growth,
+          0.022,
+          foliage[(stem + index) % 3],
+          false,
+          0.025,
+        );
+      }
+    }
+    for (let branch = 0; branch < 3; branch++) {
+      const direction = angle + (branch - 1) * 1.8;
+      const origin = root.clone().lerp(top, 0.59 + branch * 0.12);
+      const end = top
+        .clone()
+        .add(
+          new THREE.Vector3(
+            Math.sin(direction) * 0.17 * growth,
+            (branch - 1) * 0.07 * growth,
+            Math.cos(direction) * 0.17 * growth,
+          ),
+        );
+      tube(
+        builder,
+        [origin, origin.clone().lerp(end, 0.6), end],
+        0.003,
+        dormant ? "#a19276" : "#80936c",
+        4,
+      );
+      if (month >= 7 || dormant)
+        asterFlower(builder, end, direction, bloom, autumn || dormant);
+    }
+  }
+  return builder.finish();
+}
+
+function makeBluestem(month: number, seed: number, bloom: boolean) {
+  const builder = new BotanicalMesh();
+  const cold = month <= 3 || month >= 10;
+  const bronze = month >= 9 || month <= 3;
+  const seedhead = month >= 9 || month <= 2;
+  const growth =
+    month === 4 ? 0.43 : month === 5 ? 0.68 : month === 6 ? 0.87 : 1;
+  const colors = cold
+    ? ["#b49b70", "#a98863", "#c2af84", "#936c53"]
+    : bronze
+      ? ["#a28460", "#ac8c63", "#8d9974", "#bb956b"]
+      : ["#6c9290", "#79a09a", "#65897d", "#8aa495"];
+  for (let blade = 0; blade < 43; blade++) {
+    const rng = randomFrom(seed ^ Math.imul(blade + 1, 0x9e3779b9));
+    const angle = blade * 2.399963;
+    const height = (0.3 + rng() * 0.63) * growth;
+    const lean = (0.11 + rng() * 0.19) * growth;
+    const radius = rng() * 0.08;
+    const root = new THREE.Vector3(
+      Math.sin(angle) * radius,
+      0.006,
+      Math.cos(angle) * radius,
+    );
+    const rotation = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      angle,
+    );
+    const width = 0.007 + rng() * 0.006;
+    builder.add(
+      ribbon(
+        7,
+        (t) => width * Math.pow(1 - t, 0.75),
+        (t) => [
+          Math.sin(t * Math.PI) * 0.012,
+          height * (t - Math.pow(t, 4) * 0.12),
+          lean * t * t,
+        ],
+        0.006,
+        "leaf",
+      ),
+      colors[blade % colors.length],
+      transform(root, rotation),
+      0.045,
+    );
+  }
+  for (let culm = 0; culm < 7; culm++) {
+    const rng = randomFrom(seed ^ Math.imul(culm + 61, 0x9e3779b9));
+    const angle = culm * 2.399963;
+    const height = (0.88 + rng() * 0.24) * growth;
+    const top = new THREE.Vector3(
+      Math.sin(angle) * 0.19,
+      height,
+      Math.cos(angle) * 0.19,
+    );
+    const origin = new THREE.Vector3(
+      Math.sin(angle) * 0.025,
+      0.008,
+      Math.cos(angle) * 0.025,
+    );
+    tube(
+      builder,
+      [origin, origin.clone().lerp(top, 0.58), top],
+      0.0035,
+      bronze ? "#ad8762" : "#84988a",
+      6,
+    );
+    // Inconspicuous August inflorescences become silver-haired seeds in fall
+    // and winter. Spring/early summer have blades and bare developing culms.
+    if (!bloom && !seedhead) continue;
+    for (let node = 0; node < 4; node++) {
+      const at = origin.clone().lerp(top, 0.66 + node * 0.1);
+      const direction = angle + (node % 2 ? 0.85 : -0.85);
+      const end = at
+        .clone()
+        .add(
+          new THREE.Vector3(
+            Math.sin(direction) * 0.044,
+            0.095,
+            Math.cos(direction) * 0.044,
+          ),
+        );
+      tube(
+        builder,
+        [at, at.clone().lerp(end, 0.5), end],
+        0.002,
+        bronze ? "#ba9b73" : "#9f896e",
+        2,
+      );
+      if (bloom) {
+        for (let floret = 0; floret < 3; floret++) {
+          const point = at.clone().lerp(end, 0.3 + floret * 0.28);
+          builder.add(
+            new THREE.ConeGeometry(0.005, 0.023, 4),
+            "#b89aa4",
+            transform(point),
+          );
+        }
+      } else {
+        for (let hair = 0; hair < 5; hair++) {
+          const rotation = new THREE.Quaternion().setFromAxisAngle(
+            new THREE.Vector3(0, 1, 0),
+            direction + hair * 1.25,
+          );
+          builder.add(
+            ribbon(
+              3,
+              (t) => Math.sin(Math.PI * t) * 0.0025,
+              (t) => [0, t * 0.063, t * 0.025],
+              0,
+              "leaf",
+            ),
+            hair % 2 ? "#d6d2b9" : "#c3c2ac",
+            transform(at.clone().lerp(end, 0.4), rotation),
+          );
+        }
+      }
+    }
+  }
+  return builder.finish();
+}
+
+export function createBotanicalGeometry(
+  species: SpeciesId,
+  month: number,
+  seed: number,
+) {
+  const months = getSpecies(species).bloom;
+  const bloom = months.includes(month);
+  if (species === "columbine") return makeColumbine(month, seed, bloom);
+  if (species === "aster") return makeAster(month, seed, bloom);
+  if (species === "bluestem") return makeBluestem(month, seed, bloom);
   const builder = new BotanicalMesh();
   const random = randomFrom(seed);
   const dormant = month <= 3 || month === 12;
-  const bloom =
-    species === "bergamot"
-      ? month >= 7 && month <= 9
-      : month >= 6 && month <= 8;
-  const seedhead = month >= (species === "bergamot" ? 10 : 9) || dormant;
+  const seedhead = month > Math.max(...months) || dormant;
   const autumn = month >= 10;
   const stemColor = dormant ? "#a2906d" : autumn ? "#8e8b57" : "#70894e";
   const foliage = autumn
@@ -572,7 +1063,7 @@ export default function BotanicalPlant({
   seed,
 }: BotanicalPlantProps) {
   const geometry = useMemo(
-    () => makePlant(species, month, seed),
+    () => createBotanicalGeometry(species, month, seed),
     [species, month, seed],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);

@@ -10,7 +10,7 @@ import type {
 const STORAGE_KEY = "small-patch:plan:v1";
 const MAX_PLANTS = 18;
 const TAU = Math.PI * 2;
-const MONTHS = [
+export const MONTHS = [
   "January",
   "February",
   "March",
@@ -108,8 +108,8 @@ export function sanitizePlan(value: unknown): GardenPlan | null {
 export function getBloomCoverage(
   plan: GardenPlan,
 ): { month: number; count: number }[] {
-  return Array.from({ length: 7 }, (_, index) => {
-    const month = index + 4;
+  return Array.from({ length: 12 }, (_, index) => {
+    const month = index + 1;
     return {
       month,
       count: plan.plants.filter((plant) =>
@@ -119,20 +119,86 @@ export function getBloomCoverage(
   });
 }
 
+export interface ConditionConflict {
+  species: SpeciesId;
+  condition: "sun" | "moisture";
+  plantIds: string[];
+  reason: string;
+  sourceUrl: string;
+}
+
+/** One conflict per species and condition, regardless of duplicate placements. */
+export function getConditionConflicts(plan: GardenPlan): ConditionConflict[] {
+  return PLANTS.flatMap((species) => {
+    const plantIds = plan.plants
+      .filter((p) => p.species === species.id)
+      .map((p) => p.id);
+    if (!plantIds.length) return [];
+    const conflicts: ConditionConflict[] = [];
+    if (!species.sun.includes(plan.sun)) {
+      conflicts.push({
+        species: species.id,
+        condition: "sun",
+        plantIds,
+        reason: `${species.name} needs ${species.sun.map((sun) => SUN_LABELS[sun].toLowerCase()).join(" or ")}; your patch is set to ${SUN_LABELS[plan.sun].toLowerCase()}.`,
+        sourceUrl: species.sourceUrl,
+      });
+    }
+    if (!species.moisture.includes(plan.moisture)) {
+      conflicts.push({
+        species: species.id,
+        condition: "moisture",
+        plantIds,
+        reason: `${species.name} prefers ${species.moisture.map((moisture) => MOISTURE_LABELS[moisture].toLowerCase()).join(" or ")} soil moisture; your patch is set to ${MOISTURE_LABELS[plan.moisture].toLowerCase()} soil.`,
+        sourceUrl: species.sourceUrl,
+      });
+    }
+    return conflicts;
+  });
+}
+
+export function getGardenReview(plan: GardenPlan) {
+  const coverage = getBloomCoverage(plan);
+  const conflicts = getConditionConflicts(plan);
+  const coveredMonths = coverage.filter((m) => m.count > 0).map((m) => m.month);
+  const seasons = [
+    { name: "Spring", months: [3, 4, 5] },
+    { name: "Summer", months: [6, 7, 8] },
+    { name: "Autumn", months: [9, 10, 11] },
+  ].map((season) => ({
+    ...season,
+    covered: season.months.some((month) => coveredMonths.includes(month)),
+  }));
+  return {
+    coverage,
+    coveredMonths,
+    conflicts,
+    seasons,
+    goalMet:
+      seasons.every((season) => season.covered) && conflicts.length === 0,
+    summary: `Flowering coverage ${coveredMonths.length}/12 months · ${conflicts.length} condition ${conflicts.length === 1 ? "conflict" : "conflicts"}`,
+  };
+}
+
+/** Suggestions never claim a bloom window or suitability outside the source data. */
+export function getMonthSuggestions(plan: GardenPlan, month: number) {
+  return PLANTS.filter(
+    (species) =>
+      species.bloom.includes(month) &&
+      species.sun.includes(plan.sun) &&
+      species.moisture.includes(plan.moisture) &&
+      !plan.plants.some((plant) => plant.species === species.id),
+  );
+}
+
 export function getMismatches(
   plan: GardenPlan,
 ): { id: string; reasons: string[] }[] {
+  const conflicts = getConditionConflicts(plan);
   return plan.plants.flatMap((plant) => {
-    const species = getSpecies(plant.species);
-    const reasons: string[] = [];
-    if (!species.sun.includes(plan.sun))
-      reasons.push(
-        `${species.name} needs ${species.sun.map((sun) => SUN_LABELS[sun].toLowerCase()).join(" or ")}.`,
-      );
-    if (!species.moisture.includes(plan.moisture))
-      reasons.push(
-        `${species.name} prefers ${species.moisture.map((moisture) => MOISTURE_LABELS[moisture].toLowerCase()).join(" or ")} soil moisture.`,
-      );
+    const reasons = conflicts
+      .filter((conflict) => conflict.plantIds.includes(plant.id))
+      .map((conflict) => conflict.reason);
     return reasons.length ? [{ id: plant.id, reasons }] : [];
   });
 }
@@ -144,6 +210,13 @@ export function buildPlantingNotes(plan: GardenPlan): string {
     "",
     `Conditions: ${SUN_LABELS[plan.sun]} · ${MOISTURE_LABELS[plan.moisture]} soil moisture`,
     `Planned plants: ${plan.plants.length}`,
+    getGardenReview(plan).summary,
+    `Planning aim: ${getGardenReview(plan).goalMet ? "met" : "still growing"} — flowering represented in spring, summer and autumn, with no light or moisture conflicts. This is a design checklist, not an ecological score.`,
+    `Months with flowers: ${
+      getGardenReview(plan)
+        .coveredMonths.map((month) => MONTHS[month - 1])
+        .join(", ") || "None yet"
+    }`,
     "",
   ];
   for (const species of PLANTS) {
@@ -154,6 +227,7 @@ export function buildPlantingNotes(plan: GardenPlan): string {
     lines.push(
       `${count} × ${species.name} (${species.scientificName})`,
       `Typical bloom: ${species.bloom.map((month) => MONTHS[month - 1]).join(", ")}`,
+      ...(species.bloomNote ? [species.bloomNote] : []),
       `Mature height: ${species.height}; ${species.spacing}.`,
       species.note,
       `Source: Missouri Botanical Garden — ${species.sourceUrl}`,
@@ -161,16 +235,18 @@ export function buildPlantingNotes(plan: GardenPlan): string {
     );
   }
   if (!plan.plants.length) lines.push("No plants added yet.", "");
-  const warnings = [
-    ...new Set(getMismatches(plan).flatMap(({ reasons }) => reasons)),
-  ];
+  const warnings = getConditionConflicts(plan);
   if (warnings.length)
     lines.push(
       "Conditions to review:",
-      ...warnings.map((reason) => `• ${reason}`),
+      ...warnings.map(
+        (conflict) =>
+          `• ${conflict.reason}\n  Source: Missouri Botanical Garden — ${conflict.sourceUrl}`,
+      ),
       "",
     );
   lines.push(
+    "Flowering coverage is the union of typical flower months for the selected species, not a prediction. Seed heads and winter structure are not counted as flowers. Conflicts count each species/condition pair once, not each planted group. Winter bloom gaps are expected in this collection.",
     "This scene is conceptual and not to scale. Illustrated stems do not represent additional plants. Mature spread describes a species at maturity; it is not a spacing guarantee. Confirm planting distances for your actual site. Bloom timing varies with local conditions.",
   );
   return lines.join("\n");

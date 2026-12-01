@@ -4,7 +4,23 @@ A Small Patch keeps its native-plant garden planner inside a quiet outdoor apoth
 
 The scene is a botanical illustration with working controls. Its magic comes from material, light and composition. The props do not supply medicinal guidance, change plant requirements or forecast wildlife visits.
 
-## Entry flow — Phase 2
+## Seasonal workbench — Phase 3
+
+The workbench turns the apothecary setting into a clear planning activity: inspect a month, identify a flowering gap or a site conflict, choose a suitable plant, place it and read the changed plan. Six curated Missouri-native profiles now supply both the original procedural plants and the seed-packet library: purple coneflower, wild bergamot, butterfly milkweed, eastern red columbine, New England aster and little bluestem. The original seven-group default is retained.
+
+`GardenReview.tsx` puts a twelve-month flowering strip and monthly reading beneath the same editable 3D preview. Colored marks identify planted species in their typical flowering window; dashes identify gaps. Gap actions only suggest an absent species that flowers then and matches both selected site conditions. The action selects the packet for placement, leaving the user in control of adding the group. A month without a documented option remains a gap.
+
+Coverage is the union of flowering months, not the number of groups, and **12/12 is not a win target**. The checklist requires at least one flowering month in spring (March–May), summer (June–August) and autumn (September–November), with zero light or moisture conflicts. It is a design checklist, not a habitat or ecological score. Winter can rest.
+
+The condition review counts distinct species × condition pairs. Duplicate groups increase the affected-group count without inflating the conflict total. Each cause compares a source-backed plant requirement with the selected setting, links to its Missouri Botanical Garden profile and opens an affected group for review. The save confirmation, saved-version comparison, export dialog, PNG card and text notes share the same coverage/conflict summary. Text notes also retain sources and the individual condition explanations.
+
+`workbench.css` applies a dark seed-packet treatment to the library, with IM Fell English common names, italic scientific names, 68×88 botanical illustrations, twelve bloom marks and mature height. Six packets stay in the document flow; narrow screens use two columns. The journal keeps its readable source-backed facts and the special grass note. `garden-review.css` keeps the seasonal controls distinct from the decorative packet styling. Existing focus indicators, motion controls and reduced-motion behavior remain available.
+
+New England aster uses August–September flowering from the cited species profile. Little bluestem uses August flower onset, while later seed heads and winter structure remain separate from flower coverage; winter stems do not imply flowers or nectar. The six-species collection consequently represents April–September flowering without inventing October–March coverage. See [BOTANICAL-SOURCES.md](BOTANICAL-SOURCES.md) for the research decisions.
+
+The [Phase 3 wireframe](phase3-wireframe.svg) is a self-contained static proposal used to discuss the desktop layout, decision loop and narrow-screen stacking. Its exact arrangement and example counts are illustrative, not a pixel-for-pixel record of the implemented interface. Phase 3 adds procedural plant/icon code and CSS rather than external visual assets or runtime dependencies.
+
+## Entry flow — retained from Phase 2
 
 The arrival sequence remains `intro → cottage → garden`. `IntroOverlay.tsx` uses CSS for a rising moon, printed title and drifting dots. The cover waits for scene readiness plus a 3,500ms minimum display time. Skip, a click on the cover, or Escape removes that minimum wait. Once ready, only the intro cover fades for 600ms. A failed entry preview or a 12-second loading ceiling opens the garden directly with a status message.
 
@@ -66,13 +82,29 @@ The existing demand-rendered loop invalidates at 24fps while motion is enabled. 
 
 ## Preserved behavior and interpretation
 
-The restyle preserves scientific names, plant requirements, bloom windows, GBIF records, saved-plan schema, editing controls and export actions. Month changes illustrate typical flowering periods rather than real-time growth. Scene dimensions and mature spread values remain distinct from a planting-distance guarantee.
+Phase 3 preserves the original profiles and adds three source-linked species, while retaining editing controls, GBIF request behavior, the persistent entry Canvas and the `small-patch:plan:v1` saved-plan fields. The added seasonal-interest and bloom-note fields belong to species metadata, not new required save fields. Existing saved gardens remain readable. Month changes illustrate typical flowering periods rather than real-time growth. Scene dimensions and mature spread values remain distinct from a planting-distance guarantee.
 
 Decorations are excluded from raycasting so they do not intercept placement or dragging. DOM controls continue to provide alternatives to precise canvas interaction. Missing texture maps, unavailable bloom and a full WebGL failure have separate fallback paths; without WebGL, the plant list, editing, seasons, saving and text export remain available, while a 3D image export is unavailable.
 
 ## Verification status
 
-### Current Phase 2 revision — 30 November 2026
+### Current Phase 3 revision — 1 December 2026
+
+Final verification limit: a browser-tool timeout prevented a fresh production-preview screenshot after the last two CSS adjustments (a 44px minimum planting-action height and a separate tablet grid position for the bluestem note). Those adjustments passed the final build and source review; the desktop/mobile interaction and image-generation evidence below predates those two small changes. Physical touch and native download delivery remain unverified.
+
+The production build and TypeScript passed, along with all **32 tests**. Eight new seasonal-review cases cover duplicate placements, source-linked condition causes, empty plans, the three-season aim, seed heads versus flowers, condition-compatible gap suggestions, old/new saves and text-note summaries. The 24 existing model/API and entry-path cases remain included.
+
+Desktop functional checks at 1440px width increased flowering coverage from 4/12 to 6/12 months by following the spring-gap workflow; month readings and source links were exercised. Dry soil produced one condition conflict, then part sun produced two; undo cleared the changes and their warnings. A ten-group plan contained all six species. January displayed seasonal structure but counted zero flowers. A live little bluestem GBIF request returned 563 Missouri records and a six-record sample at the time of testing; those counts are observations of that response, not fixed application data.
+
+At 390×844, the document remained 390px wide with no horizontal overflow. The twelve month buttons formed a 6×2 grid, each approximately 50.3×59.4px. All six packets used two 157.4px columns and 68×88 botanical illustrations. An isolated port-4181 fixture simulated an initial reduced-motion preference and verified direct garden entry, no entry sequence and a disabled breeze control. This verifies the preference branch, not a native operating-system setting or physical touch interaction.
+
+Intercepting the native download anchor captured an actual 1400×1200 PNG for visual inspection. All six common and scientific names fit alongside the 6/12-month, zero-conflict summary. Inspection images are retained in `../a-small-patch-qa/phase3/`, including `export-card-verified.jpg` and the mobile packet capture. Native operating-system file delivery is not verified: the download-listener tool timed out, with no application console errors observed in that check. Automated tests also cover the text-note summary, species sources and cited condition causes.
+
+No new runtime dependencies or external visual assets were added. Current bundle sizes have not been measured here. The Phase 2 performance and browser results below are dated historical evidence, not measurements of this new revision.
+
+### Prior Phase 2 revision — 30 November 2026
+
+These checks describe the persistent-entry revision before the Phase 3 seasonal workbench:
 
 The production build and TypeScript passed, along with all **24 tests**: the 17 existing model/API cases and seven entry-path cases. Those new cases cover the captured starting pose, clearance through both door openings, continuous finite travel, coordinate rebasing, pause/resume, invalid deltas and terminal completion.
 
@@ -100,4 +132,4 @@ Two checks used explicit browser fixtures: overriding `matchMedia` verified the 
 
 That earlier entry revision added 46,451 source bytes, with no new assets or dependencies. Total JavaScript grew from 350,518 to 361,176 gzip bytes (+10,658); static entry plus React vendor grew from 85,833 to 87,361 (+1,528). The increase remains within the approximately 80 KB gzip allowance.
 
-In Phase 1, App tracked visible elapsed time so door-transition timers could pause in a hidden tab and resume their remaining delays on return. That earlier timer path was source-reviewed, but was not exercised in a background-tab browser check; Phase 2 replaces it with the shared camera/door timeline. At that revision, forced loading/graphics failures, native reduced-motion settings, physical touch/camera gestures and operating-system download delivery remained unverified. The current Phase 2 checks above supersede only the cases explicitly exercised again.
+In Phase 1, App tracked visible elapsed time so door-transition timers could pause in a hidden tab and resume their remaining delays on return. That earlier timer path was source-reviewed, but was not exercised in a background-tab browser check; Phase 2 replaces it with the shared camera/door timeline. At that revision, forced loading/graphics failures, native reduced-motion settings, physical touch/camera gestures and operating-system download delivery remained unverified. The historical Phase 2 checks above superseded only the cases explicitly exercised again.

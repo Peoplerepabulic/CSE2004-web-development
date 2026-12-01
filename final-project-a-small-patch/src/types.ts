@@ -1,4 +1,10 @@
-export type SpeciesId = "coneflower" | "bergamot" | "milkweed";
+export type SpeciesId =
+  | "coneflower"
+  | "bergamot"
+  | "milkweed"
+  | "columbine"
+  | "aster"
+  | "bluestem";
 export type Sun = "full" | "part";
 export type Moisture = "dry" | "medium" | "moist";
 export interface PlantInstance {
@@ -21,6 +27,8 @@ export interface Species {
   color: string;
   description: string;
   bloom: number[];
+  seasonalInterest?: number[];
+  bloomNote?: string;
   sun: Sun[];
   moisture: Moisture[];
   height: string;

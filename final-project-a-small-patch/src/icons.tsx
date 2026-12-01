@@ -113,6 +113,217 @@ export function PlantArt({
   className?: string;
   style?: CSSProperties;
 }) {
+  if (
+    species === "columbine" ||
+    species === "aster" ||
+    species === "bluestem"
+  ) {
+    return (
+      <svg
+        className={className}
+        style={style}
+        viewBox="0 0 130 150"
+        fill="none"
+        aria-hidden="true"
+      >
+        {species === "columbine" ? (
+          <>
+            <path
+              d="M62 145C60 109 72 80 68 46Q66 20 53 30M65 90C35 73 25 49 33 40M65 77C93 66 104 40 99 34"
+              stroke="#7b9068"
+              strokeWidth="2.1"
+            />
+            {[
+              { x: 60, y: 132, r: -48, s: 1.1 },
+              { x: 64, y: 115, r: 60, s: 1 },
+              { x: 60, y: 98, r: -53, s: 0.9 },
+              { x: 72, y: 78, r: 64, s: 0.74 },
+            ].map((leaf, index) => (
+              <g
+                key={index}
+                transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.r}) scale(${leaf.s})`}
+              >
+                <path
+                  d="M0 0 0-13M0-12-12-23M0-12 12-23M0-12 0-29"
+                  stroke="#718d6f"
+                  strokeWidth="1.1"
+                />
+                {[-1, 0, 1].map((lobe) => (
+                  <g
+                    key={lobe}
+                    transform={`translate(${lobe * 11} ${lobe ? -20 : -28}) rotate(${lobe * 40})`}
+                  >
+                    <path
+                      d="M0 8C-12 9-15 1-10-4-15-10-8-17-3-13 0-21 9-17 8-10 16-12 18-2 10 1 12 8 5 13 0 8Z"
+                      fill={index % 2 ? "#82a38a" : "#6e967a"}
+                    />
+                    <path
+                      d="M0 8 0-11M0 0-8-6M0 0 8-5"
+                      stroke="#517c60"
+                      strokeWidth=".6"
+                    />
+                  </g>
+                ))}
+              </g>
+            ))}
+            {[
+              { x: 53, y: 39, s: 1.02, r: 9 },
+              { x: 32, y: 49, s: 0.78, r: -18 },
+              { x: 99, y: 42, s: 0.86, r: 15 },
+            ].map((flower, index) => (
+              <g
+                key={index}
+                transform={`translate(${flower.x} ${flower.y}) rotate(${flower.r}) scale(${flower.s})`}
+              >
+                <path
+                  d="M-10 6C-15-2-14-17-8-22L-4 4M-3 5C-6-5-5-22 0-27L3 5M5 5C7-9 13-21 14-17L12 8"
+                  stroke="#c15c4c"
+                  strokeWidth="4.1"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M0-3C-8-3-13 2-18 12L-7 10 0 17 7 10 18 12C12 1 8-3 0-3Z"
+                  fill="#cf6852"
+                />
+                <path
+                  d="M-10 8Q-11 19-7 24L-1 18 4 24 11 20 9 8Z"
+                  fill="#edbd67"
+                />
+                <path
+                  d="M-6 18-6 31M-2 18 0 33M4 18 6 30"
+                  stroke="#d8ae55"
+                  strokeWidth="1"
+                />
+                <path
+                  d="M-7 31h3M-1 33h3M5 30h3"
+                  stroke="#e9ca7f"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </g>
+            ))}
+          </>
+        ) : species === "aster" ? (
+          <>
+            <path
+              d="M60 145 65 43M62 120 31 76 24 55M63 106 99 70 105 45M64 84 43 58 43 28M65 67 82 44 85 22"
+              stroke="#758961"
+              strokeWidth="2.3"
+            />
+            {[
+              { x: 61, y: 135, r: -40 },
+              { x: 64, y: 116, r: 48 },
+              { x: 49, y: 107, r: -61 },
+              { x: 65, y: 98, r: -34 },
+              { x: 81, y: 89, r: 56 },
+              { x: 42, y: 89, r: 35 },
+              { x: 64, y: 77, r: 43 },
+            ].map((leaf, index) => (
+              <g
+                key={index}
+                transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.r})`}
+              >
+                <path
+                  d="M0 0C-9-8-9-22-4-30 3-22 5-8 0 0Z"
+                  fill={index % 2 ? "#8fa078" : "#728b60"}
+                />
+                <path d="M0 0-3-24" stroke="#5e7a54" strokeWidth=".65" />
+              </g>
+            ))}
+            {[
+              { x: 65, y: 44, s: 1.1 },
+              { x: 24, y: 55, s: 0.84 },
+              { x: 44, y: 29, s: 0.87 },
+              { x: 85, y: 22, s: 0.8 },
+              { x: 105, y: 46, s: 0.86 },
+              { x: 91, y: 73, s: 0.75 },
+            ].map((flower, index) => (
+              <g
+                key={index}
+                transform={`translate(${flower.x} ${flower.y}) scale(${flower.s})`}
+              >
+                {Array.from({ length: 17 }, (_, petal) => (
+                  <path
+                    key={petal}
+                    d="M-1.8-3Q-4-12 0-20 4-12 1.8-3Z"
+                    fill={
+                      petal % 3 === 0
+                        ? "#b7a1cf"
+                        : petal % 2
+                          ? "#997bbd"
+                          : "#a88bc8"
+                    }
+                    transform={`rotate(${(petal * 360) / 17})`}
+                  />
+                ))}
+                <circle r="5.2" fill="#d6b153" />
+                <circle cx="-1.1" cy="-1.4" r="3.1" fill="#e6c76e" />
+                <path
+                  d="M-3 1h1M1 2h1M1-2h1"
+                  stroke="#b98c37"
+                  strokeWidth=".9"
+                />
+              </g>
+            ))}
+          </>
+        ) : (
+          <>
+            {Array.from({ length: 23 }, (_, blade) => {
+              const offset = Math.sin(blade * 2.4) * 44;
+              const top = 35 + ((blade * 17) % 54);
+              const base = 65 + Math.sin(blade * 1.8) * 8;
+              return (
+                <path
+                  key={blade}
+                  d={`M${base} 146Q${60 + offset * 0.42} ${top + 38} ${65 + offset} ${top}Q${64 + offset * 0.61} ${top + 53} ${base + 2.2} 146Z`}
+                  fill={
+                    blade % 3 === 0
+                      ? "#91aaa1"
+                      : blade % 2
+                        ? "#72968d"
+                        : "#628781"
+                  }
+                />
+              );
+            })}
+            {[
+              { x: 42, y: 31, bend: -7 },
+              { x: 66, y: 17, bend: 2 },
+              { x: 86, y: 37, bend: 9 },
+              { x: 55, y: 48, bend: -3 },
+              { x: 102, y: 55, bend: 8 },
+            ].map((stem, index) => (
+              <g key={index}>
+                <path
+                  d={`M${62 + index * 2} 146Q${stem.x - stem.bend} 81 ${stem.x} ${stem.y}`}
+                  stroke={index % 2 ? "#9d916e" : "#a58b68"}
+                  strokeWidth="1.5"
+                />
+                {[0, 1, 2].map((node) => (
+                  <g
+                    key={node}
+                    transform={`translate(${stem.x - stem.bend * node * 0.12} ${stem.y + node * 13}) rotate(${index % 2 ? 20 : -16})`}
+                  >
+                    <path
+                      d="M0 9 3-6M0 7-4-1"
+                      stroke="#b29a72"
+                      strokeWidth=".9"
+                    />
+                    <path
+                      d="M1 4-3-7M2 1 1-11M2 1 6-10M0 6-7-2M1 4 8-5"
+                      stroke={index % 2 ? "#d0cbb0" : "#c4c5b1"}
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                ))}
+              </g>
+            ))}
+          </>
+        )}
+      </svg>
+    );
+  }
   const color =
     species === "coneflower"
       ? "#bd7696"

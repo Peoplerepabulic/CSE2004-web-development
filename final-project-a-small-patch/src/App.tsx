@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { GardenPlan, SpeciesId, Sun, Moisture } from "./types";
 import { PLANTS, getSpecies } from "./plants";
 import {
@@ -19,24 +19,18 @@ import {
   getBloomCoverage,
   getMismatches,
   buildPlantingNotes,
+  getGardenReview,
+  MONTHS as FULL_MONTHS,
 } from "./model";
 import { fetchObservations } from "./observations";
 import type { ObservationResult } from "./observations";
 import { Icon, PlantArt } from "./icons";
 import { WorkshopCrest, WorkshopMark, HangingHerbs } from "./WorkshopOrnaments";
 import IntroOverlay from "./IntroOverlay";
+import GardenReview from "./GardenReview";
 const GardenScene = lazy(() => import("./GardenScene"));
 type EntryStage = "intro" | "cottage" | "garden";
-const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-const FULL_MONTHS = [
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-];
+const MONTHS = FULL_MONTHS.map((month) => month.slice(0, 3));
 const SLOTS = [
   [-1.35, -0.55],
   [-0.25, -0.75],
@@ -218,6 +212,7 @@ function FieldRecords({ species }: { species: SpeciesId }) {
   );
 }
 function MiniPlan({ plan }: { plan: GardenPlan }) {
+  const review = getGardenReview(plan);
   return (
     <>
       <div
@@ -243,11 +238,8 @@ function MiniPlan({ plan }: { plan: GardenPlan }) {
           </span>
         ))}
       </div>
-      <p>
-        {getMismatches(plan).length
-          ? `${getMismatches(plan).length} planting groups need a conditions check.`
-          : "Plant choices match the selected light and moisture."}
-      </p>
+      <p className="review-summary">{review.summary}</p>
+      {!plan.plants.length && <p>No plants added yet.</p>}
     </>
   );
 }
@@ -422,11 +414,8 @@ export default function App() {
   const species = getSpecies(
     activeSpecies ?? selected?.species ?? "coneflower",
   );
-  const coverage = getBloomCoverage(plan);
+  const review = getGardenReview(plan);
   const mismatch = getMismatches(plan).find((m) => m.id === selected?.id);
-  const flowering = plan.plants.filter((p) =>
-    getSpecies(p.species).bloom.includes(month),
-  ).length;
   const dirty = JSON.stringify(plan) !== JSON.stringify(saved);
   const commit = useCallback(
     (change: (p: GardenPlan) => GardenPlan) =>
@@ -516,6 +505,32 @@ export default function App() {
       `${getSpecies(id).name} planted. Drag it or use the position controls to make it at home.`,
     );
   }
+  function chooseSpecies(id: SpeciesId) {
+    setActiveSpecies(id);
+    setMode("plant");
+    setNotice(
+      `Choose a spot in the soil for ${getSpecies(id).name}, or use Add to an open spot.`,
+    );
+  }
+  function revealPlantingChoice(id: SpeciesId) {
+    chooseSpecies(id);
+    // The button exists after the state update; retain a clear keyboard route
+    // from a gap recommendation to the existing placement action.
+    requestAnimationFrame(() => {
+      const action = document.getElementById("add-open-spot");
+      action?.scrollIntoView({ block: "center", behavior: "instant" });
+      action?.focus({ preventScroll: true });
+    });
+  }
+  function inspectConflict(id: string) {
+    setSelectedId(id);
+    setActiveSpecies(null);
+    requestAnimationFrame(() => {
+      const detail = document.getElementById("detail-title");
+      detail?.scrollIntoView({ block: "start", behavior: "instant" });
+      detail?.focus({ preventScroll: true });
+    });
+  }
   function movePlant(id: string, x: number, z: number) {
     const pos = clampPosition(x, z);
     commit((p) => ({
@@ -542,7 +557,7 @@ export default function App() {
     }
     if (savePlan(plan)) {
       setSaved(structuredClone(plan));
-      setNotice("Your patch is saved in this browser.");
+      setNotice(`Your patch is saved in this browser. ${review.summary}.`);
     } else
       setNotice(
         "Browser storage is unavailable. Your patch still works; download a planting card to keep it.",
@@ -572,20 +587,20 @@ export default function App() {
       await image.decode();
       const canvas = document.createElement("canvas");
       canvas.width = 1400;
-      canvas.height = 1100;
+      canvas.height = 1200;
       const ctx = canvas.getContext("2d")!;
       ctx.fillStyle = "#101b21";
-      ctx.fillRect(0, 0, 1400, 1100);
+      ctx.fillRect(0, 0, 1400, 1200);
       ctx.strokeStyle = "#8e7954";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(22, 22, 1356, 1056);
+      ctx.strokeRect(22, 22, 1356, 1156);
       ctx.fillStyle = "#eee5cc";
       ctx.font = '42px "IM Fell English"';
       ctx.fillText("A Small Patch", 60, 75);
       ctx.font = '20px "DM Sans"';
       ctx.fillText(plan.name, 60, 115);
       ctx.fillText(
-        `${FULL_MONTHS[month - 4]} · ${plan.sun === "full" ? "Full sun" : "Part sun"} · ${plan.moisture} soil · Missouri`,
+        `${FULL_MONTHS[month - 1]} · ${plan.sun === "full" ? "Full sun" : "Part sun"} · ${plan.moisture} soil · Missouri`,
         60,
         148,
       );
@@ -605,25 +620,31 @@ export default function App() {
       ctx.font = '28px "IM Fell English"';
       ctx.fillText("Your planting notes", 60, 830);
       ctx.font = '18px "DM Sans"';
-      PLANTS.forEach((s, i) => {
+      ctx.fillText(review.summary, 60, 864);
+      const plantedSpecies = PLANTS.filter((s) =>
+        plan.plants.some((p) => p.species === s.id),
+      );
+      plantedSpecies.forEach((s, i) => {
         const count = plan.plants.filter((p) => p.species === s.id).length;
-        ctx.fillText(
-          `${count} × ${s.name} — ${s.scientificName}`,
-          60,
-          870 + i * 34,
-        );
+        const x = 60 + (i % 2) * 640;
+        const y = 910 + Math.floor(i / 2) * 62;
+        ctx.font = '18px "DM Sans"';
+        ctx.fillText(`${count} × ${s.name}`, x, y);
+        ctx.font = 'italic 18px "IM Fell English"';
+        ctx.fillText(s.scientificName, x, y + 25);
       });
+      if (!plantedSpecies.length) ctx.fillText("No plants added yet.", 60, 910);
       ctx.fillStyle = "#b3bfad";
       ctx.font = '16px "DM Sans"';
       ctx.fillText(
         "Illustrative planting groups, not a scale plan. Confirm mature spread and site suitability.",
         60,
-        1005,
+        1125,
       );
       ctx.fillText(
         "Plant guidance: Missouri Botanical Garden · Occurrence records: GBIF · A Small Patch garden study",
         60,
-        1038,
+        1158,
       );
       const blob = await new Promise<Blob | null>((r) =>
         canvas.toBlob(r, "image/png"),
@@ -688,7 +709,7 @@ export default function App() {
               <p className="fine-print" role={opening ? "status" : undefined}>
                 {opening
                   ? "Through the doorway, into your little patch."
-                  : "Three native wildflowers. A little room to grow."}
+                  : "Six native plants. A little room to grow."}
               </p>
             </div>
           </div>
@@ -747,7 +768,7 @@ export default function App() {
                 Grow a little <em>wonder.</em>
               </h1>
               <p>
-                Choose a wildflower. Find its place. Watch the seasons unfold.
+                Choose a native plant. Find its place. Watch the seasons unfold.
               </p>
             </div>
             <div className="edition">
@@ -756,7 +777,7 @@ export default function App() {
               </span>
               <div>
                 THE MISSOURI COLLECTION
-                <small>Three native wildflowers to begin with</small>
+                <small>Six native plants, from bloom to seed</small>
               </div>
             </div>
           </section>
@@ -774,20 +795,41 @@ export default function App() {
                     className={`plant-card ${activeSpecies === p.id ? "active" : ""}`}
                     aria-pressed={activeSpecies === p.id}
                     aria-label={`Choose ${p.name} to plant`}
-                    onClick={() => {
-                      setActiveSpecies(p.id);
-                      setMode("plant");
-                      setNotice(
-                        `Choose a spot in the soil for ${p.name}, or use Add to an open spot.`,
-                      );
-                    }}
+                    onClick={() => revealPlantingChoice(p.id)}
+                    style={{ "--plant-color": p.color } as CSSProperties}
                   >
                     <PlantArt species={p.id} />
                     <span className="plant-card-copy">
                       <strong>{p.name}</strong>
                       <small>{p.scientificName}</small>
                       <span className="plant-season">
-                        {p.bloom.map((m) => MONTHS[m - 4]).join(" · ")}
+                        {p.bloom.map((m) => MONTHS[m - 1]).join(" · ")}
+                        {p.id === "bluestem" ? " onset" : " bloom"}
+                      </span>
+                      <span className="packet-blooms" aria-hidden="true">
+                        {FULL_MONTHS.map((name, i) => (
+                          <i
+                            key={name}
+                            className={
+                              p.bloom.includes(i + 1) ? "is-bloom" : ""
+                            }
+                          />
+                        ))}
+                      </span>
+                      <span className="packet-height">
+                        <svg
+                          width="13"
+                          height="18"
+                          viewBox="0 0 13 18"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M6.5 2v14M3 2h7M3 16h7M4 6h5M4 10h5"
+                            stroke="currentColor"
+                          />
+                        </svg>
+                        {p.height}
                       </span>
                     </span>
                     <span className="add-circle">
@@ -972,6 +1014,7 @@ export default function App() {
                       Choose a place for <strong>{species.name}</strong>
                     </span>
                     <button
+                      id="add-open-spot"
                       className="button small primary"
                       onClick={() => addPlant(activeSpecies)}
                     >
@@ -989,7 +1032,9 @@ export default function App() {
                 {!plan.plants.length && !activeSpecies && (
                   <div className="empty-garden">
                     <h3>A little room for possibility.</h3>
-                    <p>Choose your first wildflower from the plant library.</p>
+                    <p>
+                      Choose your first native plant from the plant library.
+                    </p>
                   </div>
                 )}
                 <div className="scene-bottom-tools">
@@ -1024,58 +1069,13 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              <div className="season-panel">
-                <div className="season-heading">
-                  <div>
-                    <span className="eyebrow">A TURN OF THE SEASON</span>
-                    <h2>{FULL_MONTHS[month - 4]} in your patch</h2>
-                  </div>
-                  <span className="bloom-count">
-                    {flowering
-                      ? `${flowering} ${flowering === 1 ? "group" : "groups"} in bloom`
-                      : "A quieter month"}
-                  </span>
-                </div>
-                <div
-                  className="month-strip"
-                  role="group"
-                  aria-label="Preview a month"
-                >
-                  {coverage.map((m, i) => (
-                    <button
-                      key={m.month}
-                      onClick={() => setMonth(m.month)}
-                      aria-pressed={month === m.month}
-                      className={month === m.month ? "selected" : ""}
-                    >
-                      <span>{MONTHS[i]}</span>
-                      <span className="bloom-marks" aria-hidden="true">
-                        {PLANTS.map((p) => (
-                          <i
-                            key={p.id}
-                            style={{
-                              backgroundColor:
-                                plan.plants.some(
-                                  (item) => item.species === p.id,
-                                ) && p.bloom.includes(m.month)
-                                  ? p.color
-                                  : "transparent",
-                            }}
-                          />
-                        ))}
-                      </span>
-                      <span className="sr-only">
-                        {m.count} planting groups in bloom
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <p className="season-footnote">
-                  <Icon name="info" size={14} />
-                  Typical flowering months. An illustration of the seasons, not
-                  a growth forecast.
-                </p>
-              </div>
+              <GardenReview
+                plan={plan}
+                month={month}
+                onMonth={setMonth}
+                onChoose={revealPlantingChoice}
+                onInspect={inspectConflict}
+              />
               <div className="workspace-footer">
                 <span>
                   {plan.plants.length} planting groups{" "}
@@ -1093,7 +1093,7 @@ export default function App() {
             </section>
             <aside className="plant-detail" aria-labelledby="detail-title">
               <div className="panel-title">
-                <h2 id="detail-title">
+                <h2 id="detail-title" tabIndex={-1}>
                   {activeSpecies
                     ? "Meet your next plant"
                     : selected
@@ -1113,8 +1113,8 @@ export default function App() {
                 <div>
                   <dt>In flower</dt>
                   <dd>
-                    {MONTHS[species.bloom[0] - 4]}–
-                    {MONTHS[species.bloom.at(-1)! - 4]}
+                    {species.bloom.map((m) => MONTHS[m - 1]).join(" · ")}
+                    {species.id === "bluestem" ? " onset" : ""}
                   </dd>
                 </div>
                 <div>
@@ -1126,10 +1126,18 @@ export default function App() {
                   <dd>{species.spacing.replace(" mature spread", "")}</dd>
                 </div>
               </dl>
-              {mismatch && !activeSpecies && (
-                <p className="condition-warning" role="status">
-                  {mismatch.reasons.join(" ")}
+              {species.bloomNote && (
+                <p className="record-helper bloom-source-note">
+                  {species.bloomNote}
                 </p>
+              )}
+              {mismatch && !activeSpecies && (
+                <div className="condition-warning" role="status">
+                  <p>{mismatch.reasons.join(" ")}</p>
+                  <a href={species.sourceUrl} target="_blank" rel="noreferrer">
+                    Missouri Botanical Garden source
+                  </a>
+                </div>
               )}
               {selected && !activeSpecies && (
                 <details className="position-details">
@@ -1229,6 +1237,12 @@ export default function App() {
                 <p>
                   Keep a picture of your patch and a list of what you planted.
                 </p>
+                <p className="review-summary">{review.summary}</p>
+                {saved && (
+                  <p className="saved-summary">
+                    Last saved: {getGardenReview(saved).summary}.
+                  </p>
+                )}
               </div>
             </div>
             <button
@@ -1303,9 +1317,9 @@ export default function App() {
             <div className="field-notes">
               <p className="lead">Small beginnings. Thoughtful roots.</p>
               <p>
-                This first garden study brings together three Missouri native
-                wildflowers. Choose a plant, give it a place, then explore how a
-                growing season might look.
+                This garden study brings together six Missouri native plants.
+                Choose a plant, give it a place, then explore how a year might
+                look.
               </p>
               <h3>How to make it yours</h3>
               <p>
@@ -1320,8 +1334,13 @@ export default function App() {
                 Planting groups and scenery are artistic interpretations, not a
                 measured planting plan. Flowers represent typical bloom windows,
                 not a prediction. Check mature spread, site conditions and local
-                guidance before planting. The first collection focuses on summer
-                flowers; it does not cover every season.
+                guidance before planting. The planning aim is to represent
+                flowering in spring, summer and autumn with no light or moisture
+                conflicts. Coverage counts typical months, not flower abundance.
+                Each species and condition is counted once in conflicts. Winter
+                seed heads add structure but do not count as flowers. The
+                collection does not cover every month; the aim is a design
+                checklist, not an ecological score.
               </p>
               <h3>Plant knowledge</h3>
               <ul>
@@ -1445,6 +1464,7 @@ export default function App() {
               A planting card captures the current view and month. The text
               notes include plant care and source links.
             </p>
+            <p className="review-summary">{review.summary}</p>
             <div className="export-options">
               <button
                 className="button primary"

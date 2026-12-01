@@ -1,0 +1,237 @@
+.garden-review {
+  border-top: 1px solid var(--brass);
+}
+.garden-review .season-heading {
+  align-items: flex-start;
+  gap: 16px;
+}
+.garden-review .season-heading h2 {
+  font-size: 1.65rem;
+  margin-top: 5px;
+}
+.coverage-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.coverage-total strong {
+  color: var(--accent);
+  font:
+    2.7rem/1 "IM Fell English",
+    Georgia,
+    serif;
+}
+.coverage-total small {
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+.review-aim {
+  margin-top: 14px;
+  color: var(--muted);
+}
+.season-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  gap: 8px 18px;
+  margin: 16px 0 20px;
+}
+.season-checklist li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.season-checklist li.is-met {
+  color: #c6d6a8;
+}
+.garden-review .annual-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0;
+}
+.annual-months button {
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 1px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: #101b17;
+  font-size: 0.875rem;
+}
+.annual-months button.has-bloom {
+  background: #233125;
+}
+.annual-months button.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+  background: #344030;
+  color: #f3e3bc;
+}
+.annual-months .bloom-marks {
+  min-height: 14px;
+  height: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 5px;
+}
+.annual-months .bloom-marks i {
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
+}
+.gap-dash {
+  color: #b3baa4;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+.timeline-key {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.month-reading {
+  margin-top: 22px;
+  padding-left: 14px;
+  border-left: 2px solid var(--brass);
+}
+.month-reading h3,
+.condition-review h3 {
+  font-size: 1.35rem;
+}
+.month-reading p,
+.gap-suggestions p,
+.condition-review > p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.month-reading .structure-note {
+  color: #c5ba99;
+}
+.gap-suggestions {
+  margin: 14px 0 0;
+}
+.gap-suggestions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.gap-suggestions .button {
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+}
+.planting-prompt .button {
+  min-height: 44px;
+}
+.next-gap {
+  margin-top: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+.condition-review {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.condition-review.needs-review {
+  padding: 16px;
+  background: #30291e;
+  border: 1px solid #786543;
+  border-radius: 3px;
+}
+.conflict-list {
+  padding: 0;
+  list-style: none;
+  margin: 14px 0 0;
+}
+.conflict-list li + li {
+  border-top: 1px solid #665b426e;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.conflict-list li > p {
+  color: #eed5a6;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.conflict-list li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 5px;
+  font-size: 0.875rem;
+}
+.conflict-list .text-button,
+.conflict-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.conflict-list li span {
+  color: var(--muted);
+}
+.review-result {
+  font-size: 0.875rem;
+  margin-top: 20px;
+  color: var(--muted);
+}
+.review-result.is-met {
+  color: #c6d6a8;
+}
+.review-summary {
+  color: var(--accent);
+  font-size: 0.875rem;
+  margin-top: 12px;
+}
+.saved-summary {
+  max-width: 32rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.mini-coverage {
+  flex-wrap: wrap;
+}
+@media (max-width: 1190px) {
+  .garden-review .annual-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+@media (max-width: 700px) {
+  .garden-review .season-heading {
+    flex-direction: row;
+  }
+  .garden-review .season-heading h2 {
+    max-width: 190px;
+    font-size: 1.55rem;
+  }
+  .coverage-total {
+    font-size: 0.8125rem;
+  }
+  .coverage-total strong {
+    font-size: 2.35rem;
+  }
+  .season-checklist {
+    gap: 8px 13px;
+  }
+  .condition-review.needs-review {
+    padding: 12px;
+  }
+  .saved-summary {
+    display: none;
+  }
+}

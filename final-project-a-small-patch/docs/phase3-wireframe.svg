@@ -1,0 +1,438 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1630" viewBox="0 0 1600 1630" role="img" aria-labelledby="title desc">
+<title id="title">A Small Patch — Phase 3 workbench wireframe</title>
+<desc id="desc">A single-page desktop proposal with six plant packets, the existing 3D garden, twelve monthly buttons, an actionable May bloom gap, a source-linked plant journal and a clear seasonal design checklist. The example has seven planting groups, four of twelve months with listed bloom and one light-condition conflict affecting two butterfly milkweed groups. A narrow-screen stacking diagram and evidence rules appear below.</desc>
+<style>
+text{fill:#e3d4ae;font-family:Arial,Helvetica,sans-serif} .display{font-family:Georgia,serif;font-size:34px} .title{font-family:Georgia,serif;font-size:26px} .section{font-family:Georgia,serif;font-size:23px} .packet{font-family:Georgia,serif;font-size:17px} .body{font-size:16px} .small{font-size:14px;fill:#afb6a4} .tiny{font-size:12px;fill:#afb6a4} .label{font-size:13px;letter-spacing:1.5px;fill:#cfb16f} .button{font-size:14px} .latin{font-family:Georgia,serif;font-size:13px;font-style:italic;fill:#afb6a4} .metric{font-family:Georgia,serif;font-size:23px} .number{font-family:Georgia,serif;font-size:34px} .link{font-size:14px;fill:#cfb16f;text-decoration:underline}
+</style>
+<rect width="1600" height="1630" fill="#0a1415"/>
+
+<text x="40" y="46" class="display" >A Small Patch / Phase 3</text>
+<text x="40" y="78" class="body" fill="#afb6a4" >A decision-first workbench. Keep the wonder; make the next useful action obvious.</text>
+<text x="1558" y="42" class="label" text-anchor="end">STATIC WIREFRAME</text>
+<text x="1558" y="70" class="small" text-anchor="end">Desktop proposal + narrow-screen order</text>
+<rect x="40" y="96" width="1520" height="36" rx="3" fill="#15231d" stroke="#3c483c" />
+<text x="58" y="120" class="body" >01  Seasons + explained conflicts     →     02  Six researched species     →     03  Seed-packet finish</text>
+<text x="1540" y="120" class="small" text-anchor="end">Implementation order</text>
+<rect x="28" y="152" width="1544" height="1134" rx="7" fill="#101b19" stroke="#81704d" />
+<text x="52" y="194" class="title" >☾  A Small Patch</text>
+<text x="353" y="194" class="body" fill="#cfb16f" >The garden</text>
+<text x="479" y="194" class="body" fill="#afb6a4" >Field notes</text>
+<text x="1240" y="194" class="small" text-anchor="end">A little change to save</text>
+<rect x="1280" y="168" width="128" height="38" rx="3" fill="#cfb16f" stroke="#cfb16f" />
+<text x="1344.0" y="193" class="button" fill="#111c18" text-anchor="middle">Save my patch</text>
+<rect x="1420" y="168" width="130" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="1485.0" y="193" class="button" fill="#e3d4ae" text-anchor="middle">Export notes</text>
+<path d="M48 218H1552" stroke="#3c483c"/>
+<text x="52" y="248" class="label" >MY LITTLE MEADOW</text>
+<text x="52" y="279" class="body" >Part sun  ▾</text>
+<text x="200" y="279" class="body" >Medium soil  ▾</text>
+<text x="486" y="250" class="small" >Flowering coverage</text>
+<text x="486" y="284" class="number" >4 / 12 months</text>
+<text x="800" y="250" class="small" >Condition check</text>
+<text x="800" y="284" class="number" >1 conflict</text>
+<text x="1084" y="250" class="small" >Current planting</text>
+<text x="1084" y="284" class="metric" >7 groups · 3 species</text>
+<text x="52" y="317" class="body" >Aim: at least one flowering month in spring, summer and autumn, with no site-condition conflicts.</text>
+<text x="52" y="344" class="small" fill="#cfb16f" >○  Spring missing</text>
+<text x="250" y="344" class="small" >✓  Summer</text>
+<text x="410" y="344" class="small" >✓  Autumn</text>
+<text x="565" y="344" class="small" fill="#cfb16f" >○  Review conditions</text>
+<text x="1546" y="344" class="small" text-anchor="end">A design checklist, not an ecological score.</text>
+<path d="M48 367H1552" stroke="#3c483c"/>
+<text x="48" y="397" class="section" >Seed packets</text>
+<text x="328" y="395" class="small" text-anchor="end">6 species</text>
+<rect x="48" y="418" width="280" height="110" rx="3" fill="#14221c" stroke="#675f43" />
+<rect x="52" y="422" width="272" height="102" rx="2" fill="none" stroke="#454b35" />
+<g transform="translate(54 427) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M35 84Q30 56 35 27M34 68Q17 55 13 40M34 59Q48 49 55 30" stroke="#8fa384" stroke-width="1.8"/>
+<path d="M33 66Q13 66 12 53Q29 50 33 66ZM35 54Q53 55 57 43Q42 39 35 54Z" fill="#8fa384" fill-opacity=".16" stroke="#8fa384" stroke-width="1.2"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(0 35 24)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(60 35 24)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(120 35 24)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(180 35 24)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(240 35 24)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(300 35 24)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<circle cx="35" cy="24" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 13 38)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 13 38)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 13 38)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 13 38)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 13 38)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 13 38)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<circle cx="13" cy="38" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 55 29)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 55 29)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 55 29)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 55 29)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 55 29)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 55 29)" fill="#b76392" fill-opacity=".3" stroke="#b76392" stroke-width=".8"/>
+<circle cx="55" cy="29" r="3" fill="#cfb16f" stroke="none"/>
+</g>
+<text x="132" y="442" class="packet" >Purple coneflower</text>
+<text x="132" y="462" class="latin" >Echinacea purpurea</text>
+<rect x="132" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="143" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="154" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="165" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="176" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="187" y="488" width="7" height="5" rx="0" fill="#b76392" stroke="#b76392" />
+<rect x="198" y="488" width="7" height="5" rx="0" fill="#b76392" stroke="#b76392" />
+<rect x="209" y="488" width="7" height="5" rx="0" fill="#b76392" stroke="#b76392" />
+<rect x="220" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="231" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="242" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="253" y="488" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<text x="132" y="517" class="tiny" >↕ 2–5 ft</text>
+<text x="310" y="517" class="tiny" fill="#cfb16f" text-anchor="end">3 groups</text>
+<rect x="48" y="540" width="280" height="110" rx="3" fill="#14221c" stroke="#675f43" />
+<rect x="52" y="544" width="272" height="102" rx="2" fill="none" stroke="#454b35" />
+<g transform="translate(54 549) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M35 84Q30 56 35 27M34 68Q17 55 13 40M34 59Q48 49 55 30" stroke="#8fa384" stroke-width="1.8"/>
+<path d="M33 66Q13 66 12 53Q29 50 33 66ZM35 54Q53 55 57 43Q42 39 35 54Z" fill="#8fa384" fill-opacity=".16" stroke="#8fa384" stroke-width="1.2"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(0 35 24)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(60 35 24)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(120 35 24)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(180 35 24)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(240 35 24)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(300 35 24)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<circle cx="35" cy="24" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 13 38)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 13 38)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 13 38)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 13 38)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 13 38)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 13 38)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<circle cx="13" cy="38" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 55 29)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 55 29)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 55 29)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 55 29)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 55 29)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 55 29)" fill="#a784c1" fill-opacity=".3" stroke="#a784c1" stroke-width=".8"/>
+<circle cx="55" cy="29" r="3" fill="#cfb16f" stroke="none"/>
+</g>
+<text x="132" y="564" class="packet" >Wild bergamot</text>
+<text x="132" y="584" class="latin" >Monarda fistulosa</text>
+<rect x="132" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="143" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="154" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="165" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="176" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="187" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="198" y="610" width="7" height="5" rx="0" fill="#a784c1" stroke="#a784c1" />
+<rect x="209" y="610" width="7" height="5" rx="0" fill="#a784c1" stroke="#a784c1" />
+<rect x="220" y="610" width="7" height="5" rx="0" fill="#a784c1" stroke="#a784c1" />
+<rect x="231" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="242" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="253" y="610" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<text x="132" y="639" class="tiny" >↕ 2–4 ft</text>
+<text x="310" y="639" class="tiny" fill="#cfb16f" text-anchor="end">2 groups</text>
+<rect x="48" y="662" width="280" height="110" rx="3" fill="#1b2a20" stroke="#cfb16f" />
+<rect x="52" y="666" width="272" height="102" rx="2" fill="none" stroke="#454b35" />
+<g transform="translate(54 671) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M35 84Q30 56 35 27M34 68Q17 55 13 40M34 59Q48 49 55 30" stroke="#8fa384" stroke-width="1.8"/>
+<path d="M33 66Q13 66 12 53Q29 50 33 66ZM35 54Q53 55 57 43Q42 39 35 54Z" fill="#8fa384" fill-opacity=".16" stroke="#8fa384" stroke-width="1.2"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(0 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(60 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(120 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(180 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(240 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(300 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<circle cx="35" cy="24" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<circle cx="13" cy="38" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<circle cx="55" cy="29" r="3" fill="#cfb16f" stroke="none"/>
+</g>
+<text x="132" y="686" class="packet" >Butterfly milkweed</text>
+<text x="132" y="706" class="latin" >Asclepias tuberosa</text>
+<rect x="132" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="143" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="154" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="165" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="176" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="187" y="732" width="7" height="5" rx="0" fill="#ed8c41" stroke="#ed8c41" />
+<rect x="198" y="732" width="7" height="5" rx="0" fill="#ed8c41" stroke="#ed8c41" />
+<rect x="209" y="732" width="7" height="5" rx="0" fill="#ed8c41" stroke="#ed8c41" />
+<rect x="220" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="231" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="242" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="253" y="732" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<text x="132" y="761" class="tiny" >↕ 1–2½ ft</text>
+<text x="310" y="761" class="tiny" fill="#cfb16f" text-anchor="end">2 groups</text>
+<rect x="48" y="784" width="280" height="110" rx="3" fill="#14221c" stroke="#675f43" />
+<rect x="52" y="788" width="272" height="102" rx="2" fill="none" stroke="#454b35" />
+<g transform="translate(54 793) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M35 84Q30 56 35 27M34 68Q17 55 13 40M34 59Q48 49 55 30" stroke="#8fa384" stroke-width="1.8"/>
+<path d="M33 66Q13 66 12 53Q29 50 33 66ZM35 54Q53 55 57 43Q42 39 35 54Z" fill="#8fa384" fill-opacity=".16" stroke="#8fa384" stroke-width="1.2"/>
+<path d="M28 24q7-10 14 0l-2 10-5-4-5 4Z" fill="#cc7158" fill-opacity=".3" stroke="#cc7158" stroke-width="1.5"/>
+<path d="M6 38q7-10 14 0l-2 10-5-4-5 4Z" fill="#cc7158" fill-opacity=".3" stroke="#cc7158" stroke-width="1.5"/>
+<path d="M48 29q7-10 14 0l-2 10-5-4-5 4Z" fill="#cc7158" fill-opacity=".3" stroke="#cc7158" stroke-width="1.5"/>
+</g>
+<text x="132" y="808" class="packet" >Eastern red columbine</text>
+<text x="132" y="828" class="latin" >Aquilegia canadensis</text>
+<rect x="132" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="143" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="154" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="165" y="854" width="7" height="5" rx="0" fill="#cc7158" stroke="#cc7158" />
+<rect x="176" y="854" width="7" height="5" rx="0" fill="#cc7158" stroke="#cc7158" />
+<rect x="187" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="198" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="209" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="220" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="231" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="242" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="253" y="854" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<text x="132" y="883" class="tiny" >↕ 2–3 ft</text>
+<text x="310" y="883" class="tiny" fill="#cfb16f" text-anchor="end">May option</text>
+<rect x="48" y="906" width="280" height="110" rx="3" fill="#14221c" stroke="#675f43" />
+<rect x="52" y="910" width="272" height="102" rx="2" fill="none" stroke="#454b35" />
+<g transform="translate(54 915) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M35 84Q30 56 35 27M34 68Q17 55 13 40M34 59Q48 49 55 30" stroke="#8fa384" stroke-width="1.8"/>
+<path d="M33 66Q13 66 12 53Q29 50 33 66ZM35 54Q53 55 57 43Q42 39 35 54Z" fill="#8fa384" fill-opacity=".16" stroke="#8fa384" stroke-width="1.2"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(0 35 24)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(60 35 24)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(120 35 24)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(180 35 24)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(240 35 24)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(300 35 24)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<circle cx="35" cy="24" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 13 38)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 13 38)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 13 38)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 13 38)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 13 38)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 13 38)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<circle cx="13" cy="38" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 55 29)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 55 29)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 55 29)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 55 29)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 55 29)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 55 29)" fill="#9871b5" fill-opacity=".3" stroke="#9871b5" stroke-width=".8"/>
+<circle cx="55" cy="29" r="3" fill="#cfb16f" stroke="none"/>
+</g>
+<text x="132" y="930" class="packet" >New England aster</text>
+<text x="132" y="950" class="latin" >Symphyotrichum</text>
+<text x="132" y="966" class="latin" >novae-angliae</text>
+<rect x="132" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="143" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="154" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="165" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="176" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="187" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="198" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="209" y="986" width="7" height="5" rx="0" fill="#9871b5" stroke="#9871b5" />
+<rect x="220" y="986" width="7" height="5" rx="0" fill="#9871b5" stroke="#9871b5" />
+<rect x="231" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="242" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="253" y="986" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<text x="132" y="1005" class="tiny" >↕ 3–6 ft</text>
+<rect x="48" y="1028" width="280" height="110" rx="3" fill="#14221c" stroke="#675f43" />
+<rect x="52" y="1032" width="272" height="102" rx="2" fill="none" stroke="#454b35" />
+<g transform="translate(54 1037) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M34 84Q17 43 9 21M34 84Q28 26 26 10M34 84Q42 33 50 16M34 84Q54 49 61 40M34 84Q12 61 5 52" stroke="#809989" stroke-width="1.8"/>
+<path d="m26 9-5 12m5-8 5 9m19-6-5 13m5-9 5 8" stroke="#cfb16f" stroke-width="1.2"/>
+</g>
+<text x="132" y="1052" class="packet" >Little bluestem</text>
+<text x="132" y="1072" class="latin" >Schizachyrium scoparium</text>
+<rect x="132" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="143" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="154" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="165" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="176" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="187" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="198" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="209" y="1098" width="7" height="5" rx="0" fill="#809989" stroke="#809989" />
+<rect x="220" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="231" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="242" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<rect x="253" y="1098" width="7" height="5" rx="0" fill="#14221c" stroke="#57604d" />
+<text x="132" y="1127" class="tiny" >↕ 2–4 ft</text>
+<text x="310" y="1127" class="tiny" fill="#cfb16f" text-anchor="end">August*</text>
+<text x="48" y="1172" class="small" >Mini strip = Jan–Dec listed bloom.</text>
+<text x="48" y="1192" class="small" >*Grass seed interest is separate.</text>
+<text x="348" y="397" class="section" >Your patch</text>
+<text x="1180" y="395" class="small" text-anchor="end">Example plan · May selected</text>
+<rect x="348" y="418" width="836" height="338" rx="4" fill="#101b21" stroke="#3c483c" />
+<rect x="366" y="435" width="144" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="438.0" y="460" class="button" fill="#e3d4ae" text-anchor="middle">Look around</text>
+<rect x="518" y="435" width="114" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="575.0" y="460" class="button" fill="#e3d4ae" text-anchor="middle">Arrange</text>
+<text x="1163" y="459" class="small" text-anchor="end">Undo   ↶     Redo   ↷</text>
+<g stroke="#718275" fill="none" stroke-width="1.2" opacity=".6"><path d="M580 663v-95l186-48 186 48v95M580 568l186 49 186-49M766 617v94"/><ellipse cx="766" cy="610" rx="210" ry="65" fill="#1c2c27"/><path d="M556 611v28c14 88 406 88 420 0v-28M572 645c69 45 312 45 388 0"/></g>
+<g transform="translate(630 497) scale(0.8)" fill="none" stroke="#8b9c7e" stroke-width="2" opacity=".8"><path d="M25 90Q19 45 27 18M24 67Q4 51 3 30M25 54Q42 40 47 25"/><path d="M23 64Q1 63 3 47Q20 48 23 64ZM25 51Q43 51 47 35Q30 35 25 51Z" fill="#6b805633"/><path d="m27 18 2-9m-2 9-5-7m25 14 3-8m-3 8-5-5"/></g>
+<g transform="translate(710 472) scale(1)" fill="none" stroke="#8b9c7e" stroke-width="2" opacity=".8"><path d="M25 90Q19 45 27 18M24 67Q4 51 3 30M25 54Q42 40 47 25"/><path d="M23 64Q1 63 3 47Q20 48 23 64ZM25 51Q43 51 47 35Q30 35 25 51Z" fill="#6b805633"/><path d="m27 18 2-9m-2 9-5-7m25 14 3-8m-3 8-5-5"/></g>
+<g transform="translate(806 488) scale(0.9)" fill="none" stroke="#8b9c7e" stroke-width="2" opacity=".8"><path d="M25 90Q19 45 27 18M24 67Q4 51 3 30M25 54Q42 40 47 25"/><path d="M23 64Q1 63 3 47Q20 48 23 64ZM25 51Q43 51 47 35Q30 35 25 51Z" fill="#6b805633"/><path d="m27 18 2-9m-2 9-5-7m25 14 3-8m-3 8-5-5"/></g>
+<g transform="translate(875 500) scale(0.8)" fill="none" stroke="#8b9c7e" stroke-width="2" opacity=".8"><path d="M25 90Q19 45 27 18M24 67Q4 51 3 30M25 54Q42 40 47 25"/><path d="M23 64Q1 63 3 47Q20 48 23 64ZM25 51Q43 51 47 35Q30 35 25 51Z" fill="#6b805633"/><path d="m27 18 2-9m-2 9-5-7m25 14 3-8m-3 8-5-5"/></g>
+<g transform="translate(753 530) scale(0.7)" fill="none" stroke="#8b9c7e" stroke-width="2" opacity=".8"><path d="M25 90Q19 45 27 18M24 67Q4 51 3 30M25 54Q42 40 47 25"/><path d="M23 64Q1 63 3 47Q20 48 23 64ZM25 51Q43 51 47 35Q30 35 25 51Z" fill="#6b805633"/><path d="m27 18 2-9m-2 9-5-7m25 14 3-8m-3 8-5-5"/></g>
+<text x="766" y="718" class="small" text-anchor="middle">Same 3D garden • illustrated seasonal state • not a scale plan</text>
+<text x="348" y="790" class="section" >A year in your patch</text>
+<text x="1180" y="790" class="small" text-anchor="end">4 months with typical bloom</text>
+<rect x="350" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="381" y="833" class="body" text-anchor="middle">Jan</text>
+<circle cx="367" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="387" y="859" class="small" text-anchor="middle">0</text>
+<rect x="419" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="450" y="833" class="body" text-anchor="middle">Feb</text>
+<circle cx="436" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="456" y="859" class="small" text-anchor="middle">0</text>
+<rect x="488" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="519" y="833" class="body" text-anchor="middle">Mar</text>
+<circle cx="505" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="525" y="859" class="small" text-anchor="middle">0</text>
+<rect x="557" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="588" y="833" class="body" text-anchor="middle">Apr</text>
+<circle cx="574" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="594" y="859" class="small" text-anchor="middle">0</text>
+<rect x="626" y="808" width="62" height="64" rx="3" fill="#293126" stroke="#cfb16f" stroke-width="2"/>
+<text x="657" y="833" class="body" text-anchor="middle">May</text>
+<circle cx="643" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="663" y="859" class="small" text-anchor="middle">0</text>
+<rect x="695" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="726" y="833" class="body" text-anchor="middle">Jun</text>
+<circle cx="710" cy="854" r="3" fill="#a8bc9b"/>
+<text x="732" y="859" class="small" text-anchor="middle">5</text>
+<rect x="764" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="795" y="833" class="body" text-anchor="middle">Jul</text>
+<circle cx="779" cy="854" r="3" fill="#a8bc9b"/>
+<text x="801" y="859" class="small" text-anchor="middle">7</text>
+<rect x="833" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="864" y="833" class="body" text-anchor="middle">Aug</text>
+<circle cx="848" cy="854" r="3" fill="#a8bc9b"/>
+<text x="870" y="859" class="small" text-anchor="middle">7</text>
+<rect x="902" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="933" y="833" class="body" text-anchor="middle">Sep</text>
+<circle cx="917" cy="854" r="3" fill="#a8bc9b"/>
+<text x="939" y="859" class="small" text-anchor="middle">2</text>
+<rect x="971" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="1002" y="833" class="body" text-anchor="middle">Oct</text>
+<circle cx="988" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="1008" y="859" class="small" text-anchor="middle">0</text>
+<rect x="1040" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="1071" y="833" class="body" text-anchor="middle">Nov</text>
+<circle cx="1057" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="1077" y="859" class="small" text-anchor="middle">0</text>
+<rect x="1109" y="808" width="62" height="64" rx="3" fill="#17251e" stroke="#5a6047" />
+<text x="1140" y="833" class="body" text-anchor="middle">Dec</text>
+<circle cx="1126" cy="854" r="3" fill="none" stroke="#8f9a85"/>
+<text x="1146" y="859" class="small" text-anchor="middle">0</text>
+<text x="350" y="896" class="small" >● Listed bloom    ○ No listed bloom    Numbers = planting groups, not stems or pollinator scores.</text>
+<rect x="348" y="916" width="836" height="168" rx="4" fill="#1c2a21" stroke="#81704d" />
+<text x="370" y="944" class="label" >MAY  /  A FLOWERING GAP</text>
+<text x="370" y="977" class="body" >None of your planted species has a listed May bloom window.</text>
+<rect x="370" y="999" width="186" height="38" rx="3" fill="#cfb16f" stroke="#cfb16f" />
+<text x="463.0" y="1024" class="button" fill="#111c18" text-anchor="middle">Find May options</text>
+<text x="578" y="1024" class="body" >Eastern red columbine · April–May</text>
+<text x="370" y="1062" class="small" >Choose a packet to add it. Typical windows vary with site conditions and year.</text>
+<rect x="348" y="1102" width="836" height="96" rx="4" fill="#2a281d" stroke="#81704d" />
+<text x="370" y="1131" class="label" >1 CONDITION CONFLICT</text>
+<text x="370" y="1157" class="body" >Butterfly milkweed needs full sun; this plan is set to part sun.</text>
+<text x="370" y="1181" class="small" fill="#cfb16f" >2 groups affected  ·  Review the plant journal →</text>
+<text x="1204" y="397" class="section" >Plant journal</text>
+<rect x="1204" y="418" width="348" height="780" rx="4" fill="#13201b" stroke="#5b5d43" />
+<text x="1224" y="445" class="label" >SELECTED IN YOUR PATCH</text>
+<g transform="translate(1318 464) scale(1.35)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M35 84Q30 56 35 27M34 68Q17 55 13 40M34 59Q48 49 55 30" stroke="#8fa384" stroke-width="1.8"/>
+<path d="M33 66Q13 66 12 53Q29 50 33 66ZM35 54Q53 55 57 43Q42 39 35 54Z" fill="#8fa384" fill-opacity=".16" stroke="#8fa384" stroke-width="1.2"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(0 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(60 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(120 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(180 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(240 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="35" cy="30.4" rx="2.8" ry="7.0" transform="rotate(300 35 24)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<circle cx="35" cy="24" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="13" cy="42.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 13 38)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<circle cx="13" cy="38" r="3" fill="#cfb16f" stroke="none"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(0 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(60 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(120 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(180 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(240 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<ellipse cx="55" cy="33.480000000000004" rx="2.8" ry="4.8999999999999995" transform="rotate(300 55 29)" fill="#ed8c41" fill-opacity=".3" stroke="#ed8c41" stroke-width=".8"/>
+<circle cx="55" cy="29" r="3" fill="#cfb16f" stroke="none"/>
+</g>
+<text x="1224" y="616" class="title" >Butterfly milkweed</text>
+<text x="1224" y="642" class="latin" style="font-size:17px">Asclepias tuberosa</text>
+<path d="M1224 663H1532" stroke="#3c483c"/>
+<text x="1224" y="691" class="small" >Typical bloom</text>
+<text x="1532" y="691" class="body" text-anchor="end">Jun–Aug</text>
+<text x="1224" y="723" class="small" >Light</text>
+<text x="1532" y="723" class="body" text-anchor="end">Full sun</text>
+<text x="1224" y="755" class="small" >Moisture</text>
+<text x="1532" y="755" class="body" text-anchor="end">Dry–medium</text>
+<text x="1224" y="787" class="small" >Mature spread</text>
+<text x="1532" y="787" class="body" text-anchor="end">1–1½ ft</text>
+<rect x="1224" y="812" width="308" height="174" rx="3" fill="#30271e" stroke="#8e7954" />
+<text x="1240" y="839" class="label" >LIGHT CONFLICT</text>
+<text x="1240" y="869" class="body" >Your site: Part sun</text>
+<text x="1240" y="894" class="body" >Species profile: Full sun</text>
+<text x="1240" y="919" class="body" >Affects 2 groups of this species.</text>
+<a href="https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=276924" target="_blank">
+<text x="1240" y="968" class="link" >Read the MBG profile ↗</text>
+</a>
+<rect x="1224" y="1004" width="308" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="1378.0" y="1029" class="button" fill="#e3d4ae" text-anchor="middle">Select affected groups</text>
+<rect x="1224" y="1053" width="308" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="1378.0" y="1078" class="button" fill="#e3d4ae" text-anchor="middle">Load Missouri field records ↗</text>
+<text x="1224" y="1117" class="small" >One conflict = one species × one</text>
+<text x="1224" y="1138" class="small" >unmet light or moisture condition.</text>
+<text x="1224" y="1159" class="small" >Repeated groups do not inflate it.</text>
+<text x="1224" y="1180" class="tiny" >Occurrence records are not suitability scores.</text>
+<path d="M48 1220H1552" stroke="#3c483c"/>
+<text x="48" y="1251" class="section" >Keep this version</text>
+<text x="280" y="1251" class="body" >7 groups · 3 species · 4/12 bloom months · 1 condition conflict</text>
+<rect x="1050" y="1232" width="145" height="38" rx="3" fill="#cfb16f" stroke="#cfb16f" />
+<text x="1122.5" y="1257" class="button" fill="#111c18" text-anchor="middle">Save patch</text>
+<rect x="1208" y="1232" width="200" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="1308.0" y="1257" class="button" fill="#e3d4ae" text-anchor="middle">Download notes</text>
+<rect x="1420" y="1232" width="132" height="38" rx="3" fill="#1b2a22" stroke="#81704d" />
+<text x="1486.0" y="1257" class="button" fill="#e3d4ae" text-anchor="middle">Scene card</text>
+<text x="40" y="1324" class="title" >Narrow-screen order</text>
+<text x="40" y="1351" class="small" >Same decisions, one column. No separate mobile feature set.</text>
+<rect x="40" y="1372" width="200" height="224" rx="12" fill="#101b19" stroke="#81704d" />
+<rect x="50" y="1384" width="180" height="23" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1399" class="tiny" text-anchor="middle">01  Conditions + summary</text>
+<rect x="50" y="1412" width="180" height="38" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1427" class="tiny" text-anchor="middle">02  3D preview</text>
+<rect x="50" y="1455" width="180" height="23" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1470" class="tiny" text-anchor="middle">03  Jan–Dec: 6 × 2</text>
+<rect x="50" y="1483" width="180" height="23" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1498" class="tiny" text-anchor="middle">04  Month detail + action</text>
+<rect x="50" y="1511" width="180" height="23" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1526" class="tiny" text-anchor="middle">05  Packets: 2 columns</text>
+<rect x="50" y="1539" width="180" height="23" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1554" class="tiny" text-anchor="middle">06  Journal + conflict</text>
+<rect x="50" y="1567" width="180" height="18" rx="2" fill="#1b2a22" stroke="#3c483c" />
+<text x="140" y="1582" class="tiny" text-anchor="middle">07  Save / export</text>
+<text x="266" y="1394" class="body" >Keep the seasonal summary before the preview.</text>
+<text x="266" y="1427" class="body" >Use 6 × 2 month buttons and two-column packets.</text>
+<text x="266" y="1460" class="body" >Move to a chosen packet after a gap action.</text>
+<text x="266" y="1493" class="body" >Keep conflict explanations and sources together.</text>
+<text x="266" y="1526" class="body" >Use the real DOM controls for keyboard and touch.</text>
+<text x="266" y="1559" class="body" >Save/export includes coverage and review notes.</text>
+<rect x="824" y="1372" width="736" height="224" rx="4" fill="#15221c" stroke="#3c483c" />
+<text x="846" y="1401" class="label" >EVIDENCE RULES</text>
+<text x="846" y="1433" class="body" >• 12/12 is not a win condition. Quiet months are allowed.</text>
+<text x="846" y="1460" class="body" >• Aster: August–September from the MBG species profile; not October.</text>
+<text x="846" y="1487" class="body" >• Bluestem: August flower onset; August–February seed interest</text>
+<text x="846" y="1514" class="body" >  stays separate from bloom and does not fill a flowering gap.</text>
+<text x="846" y="1541" class="body" >• Seasonal goal: ≥1 spring, summer and autumn bloom month,</text>
+<text x="846" y="1568" class="body" >  plus zero condition conflicts. This is a design checklist.</text>
+<text x="40" y="1620" class="small" >Example snapshot uses 3 planted species; the library holds 6. Labels and numbers are explanatory, not ecological predictions.</text>
+</svg>
