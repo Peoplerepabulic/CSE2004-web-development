@@ -23,7 +23,11 @@ import { fetchObservations } from "./observations";
 import type { ObservationResult } from "./observations";
 import { Icon, PlantArt } from "./icons";
 import { WorkshopCrest, WorkshopMark, HangingHerbs } from "./WorkshopOrnaments";
-const GardenScene = lazy(() => import("./GardenScene"));
+import IntroOverlay from "./IntroOverlay";
+const loadGardenScene = () => import("./GardenScene");
+const GardenScene = lazy(loadGardenScene);
+const CottageScene = lazy(() => import("./scene/CottageScene"));
+type EntryStage = "intro" | "cottage" | "garden";
 const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const FULL_MONTHS = [
   "April",
@@ -77,6 +81,10 @@ class SceneBoundary extends Component<
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
+}
+function EntryFailure({ onUnavailable }: { onUnavailable: () => void }) {
+  useEffect(onUnavailable, [onUnavailable]);
+  return null;
 }
 function Modal({
   title,
@@ -268,6 +276,24 @@ export default function App() {
   const [visible, setVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(!document.hidden);
   const reduced = useReducedMotion();
+  const [stage, setStage] = useState<EntryStage>(() =>
+    reduced ? "garden" : "intro",
+  );
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
+  const [cottageReady, setCottageReady] = useState(false);
+  const [introElapsed, setIntroElapsed] = useState(false);
+  const [skipRequested, setSkipRequested] = useState(false);
+  const [introLeaving, setIntroLeaving] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const openingRef = useRef(false);
+  const entryElapsed = useRef(0);
+  const [entryFading, setEntryFading] = useState(false);
+  const [gardenRevealing, setGardenRevealing] = useState(false);
+  const focusGarden = useRef(false);
+  const entrySceneRef = useRef<HTMLDivElement>(null);
+  const enterButtonRef = useRef<HTMLButtonElement>(null);
+  const gardenHeadingRef = useRef<HTMLHeadingElement>(null);
   const [notice, setNotice] = useState("");
   const [modal, setModal] = useState<
     "notes" | "records" | "compare" | "export" | null
@@ -275,6 +301,94 @@ export default function App() {
   const [exporting, setExporting] = useState(false);
   const sceneRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const arriveAtGarden = useCallback((message = "", reveal = false) => {
+    if (stageRef.current === "garden") return;
+    stageRef.current = "garden";
+    focusGarden.current = true;
+    setGardenRevealing(reveal);
+    setStage("garden");
+    if (message) setNotice(message);
+  }, []);
+  const handleCottageReady = useCallback(() => {
+    if (stageRef.current !== "garden") setCottageReady(true);
+  }, []);
+  const handleCottageUnavailable = useCallback(() => {
+    arriveAtGarden(
+      "The cottage preview couldn't load. Your garden is ready to use.",
+    );
+  }, [arriveAtGarden]);
+  const skipIntro = useCallback(() => {
+    setSkipRequested(true);
+    setIntroElapsed(true);
+  }, []);
+  const finishIntro = useCallback(() => {
+    setStage((current) => (current === "intro" ? "cottage" : current));
+  }, []);
+  const enterGarden = useCallback(() => {
+    if (stageRef.current !== "cottage" || openingRef.current) return;
+    openingRef.current = true;
+    // Preload code during the door animation; the garden Canvas mounts only
+    // after the cottage has unmounted. Its error boundary handles a failed load.
+    void loadGardenScene().catch(() => undefined);
+    setOpening(true);
+  }, []);
+  useEffect(() => {
+    if (reduced || paused) arriveAtGarden();
+  }, [reduced, paused, arriveAtGarden]);
+  useEffect(() => {
+    if (stage !== "intro") return;
+    const timer = window.setTimeout(() => setIntroElapsed(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+  useEffect(() => {
+    if (stage === "intro" && introElapsed && cottageReady)
+      setIntroLeaving(true);
+  }, [stage, introElapsed, cottageReady]);
+  useEffect(() => {
+    if (stage !== "intro" || cottageReady) return;
+    const timer = window.setTimeout(() => {
+      arriveAtGarden(
+        "The cottage is taking a little longer. You can begin in your garden.",
+      );
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [stage, cottageReady, arriveAtGarden]);
+  useEffect(() => {
+    if (stage !== "cottage" || !opening || !pageVisible || reduced || paused)
+      return;
+    // One second to open, a short pause, then fade to the garden background.
+    const started = performance.now();
+    const elapsed = entryElapsed.current;
+    const fade = window.setTimeout(
+      () => setEntryFading(true),
+      Math.max(0, 1300 - elapsed),
+    );
+    const arrive = window.setTimeout(
+      () => arriveAtGarden("", true),
+      Math.max(0, 2000 - elapsed),
+    );
+    return () => {
+      entryElapsed.current = Math.min(
+        2000,
+        elapsed + performance.now() - started,
+      );
+      window.clearTimeout(fade);
+      window.clearTimeout(arrive);
+    };
+  }, [stage, opening, pageVisible, reduced, paused, arriveAtGarden]);
+  useEffect(() => {
+    if (stage === "cottage")
+      enterButtonRef.current?.focus({ preventScroll: true });
+    if (stage === "garden" && focusGarden.current) {
+      focusGarden.current = false;
+      gardenHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [stage]);
+  useEffect(() => {
+    if (!gardenRevealing) return;
+    const timer = window.setTimeout(() => setGardenRevealing(false), 650);
+    return () => window.clearTimeout(timer);
+  }, [gardenRevealing]);
   useEffect(() => {
     if (selectedId && !plan.plants.some((p) => p.id === selectedId)) {
       setSelectedId(plan.plants[0]?.id ?? null);
@@ -312,18 +426,22 @@ export default function App() {
   useEffect(() => {
     const change = () => setPageVisible(!document.hidden);
     document.addEventListener("visibilitychange", change);
-    if (!("IntersectionObserver" in window))
-      return () => document.removeEventListener("visibilitychange", change);
+    return () => document.removeEventListener("visibilitychange", change);
+  }, []);
+  useEffect(() => {
+    // The garden wrapper mounts after entry, so observe the current stage's
+    // actual element rather than capturing an empty ref on initial load.
+    setVisible(true);
+    if (!("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
       { threshold: 0.05 },
     );
-    if (sceneRef.current) observer.observe(sceneRef.current);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", change);
-    };
-  }, []);
+    const element =
+      stage === "garden" ? sceneRef.current : entrySceneRef.current;
+    if (element) observer.observe(element);
+    return () => observer.disconnect();
+  }, [stage]);
   function undo() {
     setHistory((h) =>
       h.past.length
@@ -502,6 +620,79 @@ export default function App() {
       setExporting(false);
     }
   }
+  if (stage !== "garden") {
+    return (
+      <main className="entry-shell" aria-label="Enter A Small Patch">
+        <div
+          className="cottage-stage"
+          inert={stage === "intro"}
+          aria-hidden={stage === "intro"}
+        >
+          <div
+            className="cottage-canvas"
+            ref={entrySceneRef}
+            role="group"
+            aria-label="A moonlit cottage with a door leading to your garden"
+          >
+            <SceneBoundary
+              fallback={
+                <EntryFailure onUnavailable={handleCottageUnavailable} />
+              }
+            >
+              <Suspense fallback={null}>
+                <CottageScene
+                  motion={!paused && !reduced && visible && pageVisible}
+                  opening={opening}
+                  onReady={handleCottageReady}
+                  onEnter={enterGarden}
+                  onUnavailable={handleCottageUnavailable}
+                />
+              </Suspense>
+            </SceneBoundary>
+          </div>
+          <div className="entry-controls">
+            <header className="cottage-welcome">
+              <p className="eyebrow">A LITTLE LIGHT IN THE HEDGEROW</p>
+              <h1>A Small Patch</h1>
+              <p>A quiet place to begin something wild.</p>
+            </header>
+            <div className="cottage-actions">
+              <button
+                ref={enterButtonRef}
+                className="button primary"
+                onClick={enterGarden}
+                disabled={opening}
+              >
+                {opening ? "Opening the garden…" : "Enter the garden"}
+              </button>
+              <button
+                className="entry-motion-button"
+                onClick={() => setPaused(true)}
+              >
+                Enter without animation
+              </button>
+              <p className="fine-print">
+                Three native wildflowers. A little room to grow.
+              </p>
+            </div>
+          </div>
+        </div>
+        {stage === "intro" && (
+          <IntroOverlay
+            ready={cottageReady}
+            leaving={introLeaving}
+            waiting={skipRequested && !cottageReady}
+            onSkip={skipIntro}
+            onExited={finishIntro}
+          />
+        )}
+        <div
+          className={`entry-fade ${entryFading ? "is-entering" : ""}`}
+          aria-hidden="true"
+        />
+      </main>
+    );
+  }
   const fallback = (
     <div className="scene-fallback">
       <MiniPlan plan={plan} />
@@ -513,6 +704,9 @@ export default function App() {
   );
   return (
     <>
+      {gardenRevealing && (
+        <div className="entry-fade entry-arrival" aria-hidden="true" />
+      )}
       <a className="skip-link" href="#studio">
         Skip to garden studio
       </a>
@@ -549,7 +743,7 @@ export default function App() {
         <section className="intro" aria-labelledby="garden-title">
           <div>
             <p className="eyebrow">A SMALL GARDEN. A WORLD OF POSSIBILITY.</p>
-            <h1 id="garden-title">
+            <h1 id="garden-title" ref={gardenHeadingRef} tabIndex={-1}>
               Grow a little <em>wonder.</em>
             </h1>
             <p>

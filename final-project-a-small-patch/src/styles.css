@@ -24,7 +24,8 @@ body {
   margin: 0;
   font-size: 1rem;
   line-height: 1.6;
-  background: radial-gradient(ellipse at 78% 4%, #463a211c, transparent 38%), #0a1415;
+  background:
+    radial-gradient(ellipse at 78% 4%, #463a211c, transparent 38%), #0a1415;
 }
 
 button,
@@ -205,7 +206,7 @@ a svg {
   font-family: "IM Fell English", Georgia, serif;
   font-size: 1.8rem;
   font-weight: 400;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 .brand small {
   display: block;
@@ -213,7 +214,7 @@ a svg {
   font-weight: 400;
   margin-top: 6px;
   font-size: 0.625rem;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
   color: var(--muted);
 }
 .brand-sprig {
@@ -277,7 +278,7 @@ main {
 .intro h1 {
   font-size: clamp(2.75rem, 4.2vw, 4.5rem);
   line-height: 1.08;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
   max-width: 680px;
   margin-top: 14px;
   text-wrap: balance;
@@ -303,7 +304,7 @@ main {
   font-weight: 500;
   color: var(--accent);
   gap: 15px;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
   max-width: 360px;
   flex-shrink: 0;
   padding-bottom: 5px;
@@ -332,7 +333,9 @@ main {
   border: 1px solid var(--brass);
   border-radius: 5px 8px 4px 6px;
   background: var(--surface);
-  box-shadow: 0 24px 70px #0007, 0 0 0 3px #19241b;
+  box-shadow:
+    0 24px 70px #0007,
+    0 0 0 3px #19241b;
 }
 .plant-library,
 .plant-detail {
@@ -379,17 +382,25 @@ main {
   border: 1px solid #6b6246;
   border-radius: 2px 5px 3px 2px;
   background: #17251e;
-  box-shadow: inset 0 0 0 3px #111d18, inset 0 0 0 4px #484b344d, 0 4px 12px #0003;
+  box-shadow:
+    inset 0 0 0 3px #111d18,
+    inset 0 0 0 4px #484b344d,
+    0 4px 12px #0003;
 }
 .plant-card:hover {
   background: #203026;
   border-color: #b09b65;
-  box-shadow: inset 0 0 0 3px #15231b, inset 0 0 0 4px #84734a66, 0 5px 14px #0005;
+  box-shadow:
+    inset 0 0 0 3px #15231b,
+    inset 0 0 0 4px #84734a66,
+    0 5px 14px #0005;
 }
 .plant-card.active {
   background: #2a3223;
   border-color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 4px #75634055;
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    inset 0 0 0 4px #75634055;
 }
 .plant-card > svg {
   margin-right: 2px;
@@ -413,7 +424,7 @@ main {
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: .085em;
+  letter-spacing: 0.085em;
   text-transform: uppercase;
   max-width: 100%;
   color: var(--ink);
@@ -430,7 +441,7 @@ main {
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.5;
-  letter-spacing: .025em;
+  letter-spacing: 0.025em;
 }
 .add-circle {
   position: absolute;
@@ -826,7 +837,7 @@ main {
   right: 50%;
   transform: translateX(50%);
   white-space: nowrap;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
 .plant-detail h3 {
   font-family: "DM Sans", sans-serif;
@@ -834,7 +845,7 @@ main {
   font-weight: 500;
   line-height: 1.55;
   text-transform: uppercase;
-  letter-spacing: .09em;
+  letter-spacing: 0.09em;
 }
 .latin-name {
   color: var(--muted);
@@ -1282,7 +1293,7 @@ main {
 .intro .eyebrow {
   font-size: 0.875rem;
   color: var(--accent);
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 .edition-flower > svg {
   width: 112px;
@@ -1535,7 +1546,7 @@ main {
   }
   .brand small {
     font-size: 0.5625rem;
-    letter-spacing: .045em;
+    letter-spacing: 0.045em;
   }
   .site-header nav {
     display: none;
@@ -1557,7 +1568,7 @@ main {
   .intro .eyebrow {
     font-size: 0.875rem;
     line-height: 1.7;
-    letter-spacing: .1em;
+    letter-spacing: 0.1em;
   }
   .intro h1 {
     font-size: clamp(2.7rem, 11vw, 3.5rem);
@@ -1618,7 +1629,7 @@ main {
     max-width: 100%;
     line-height: 1.35;
     font-size: 0.875rem;
-    letter-spacing: .045em;
+    letter-spacing: 0.045em;
   }
   .plant-card small {
     display: block;
@@ -1664,7 +1675,7 @@ main {
   }
   .botanical-caption {
     font-size: 0.75rem;
-    letter-spacing: .05em;
+    letter-spacing: 0.05em;
     bottom: 7px;
   }
   .plant-detail h3 {
@@ -1899,11 +1910,26 @@ main {
   }
 }
 @media (max-width: 420px) {
-  .plant-cards { grid-template-columns: 1fr; }
-  .plant-card { flex-direction: row; min-height: 146px; padding: 15px 40px 15px 12px; text-align: left; gap: 14px; }
-  .plant-card-copy { width: auto; }
-  .plant-card strong { letter-spacing: .085em; }
-  .add-circle { right: 10px; bottom: 12px; }
+  .plant-cards {
+    grid-template-columns: 1fr;
+  }
+  .plant-card {
+    flex-direction: row;
+    min-height: 146px;
+    padding: 15px 40px 15px 12px;
+    text-align: left;
+    gap: 14px;
+  }
+  .plant-card-copy {
+    width: auto;
+  }
+  .plant-card strong {
+    letter-spacing: 0.085em;
+  }
+  .add-circle {
+    right: 10px;
+    bottom: 12px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1915,5 +1941,520 @@ main {
   }
   button:hover {
     transform: none !important;
+  }
+}
+
+/* Phase-one entry: scoped to the loading cover and cottage, never the planner. */
+.entry-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #080f12;
+  color: var(--ink);
+}
+.cottage-canvas {
+  position: absolute;
+  inset: 175px 0 130px;
+  width: 100%;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+}
+.cottage-stage {
+  position: absolute;
+  inset: 0;
+}
+.cottage-canvas canvas {
+  display: block;
+  touch-action: pan-y;
+}
+.entry-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.entry-controls[inert] {
+  pointer-events: none;
+}
+.cottage-welcome {
+  position: absolute;
+  top: clamp(28px, 5.5vh, 66px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, calc(100% - 40px));
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 16px #07100ee6;
+}
+.cottage-welcome .eyebrow {
+  font-size: 0.875rem;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+.cottage-welcome h1 {
+  margin-top: 10px;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.cottage-welcome p:not(.eyebrow) {
+  margin: 13px auto 0;
+  max-width: 470px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #c2c7b5;
+  text-wrap: balance;
+}
+.cottage-actions {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 32px));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  pointer-events: auto;
+}
+.entry-controls[inert] .cottage-actions {
+  pointer-events: none;
+}
+.cottage-actions .button.primary {
+  min-height: 48px;
+  padding: 13px 26px;
+  font-size: 1rem;
+  box-shadow: 0 5px 28px #050c0a70;
+}
+.entry-motion-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--brass);
+  border-radius: 3px;
+  background: #13201bea;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.entry-motion-button:hover:not(:disabled) {
+  background: #293126;
+  border-color: var(--accent);
+}
+.cottage-actions .fine-print,
+.cottage-actions > p {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #b9c0ac;
+  text-shadow: 0 1px 10px #07100e;
+}
+.cottage-hint {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid #a08a57;
+  border-radius: 2px 4px 2px 3px;
+  background: #17221aee;
+  color: #e3d4ae;
+  box-shadow:
+    inset 0 0 0 3px #121c1655,
+    0 4px 18px #0005;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.entry-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #101b21;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+.entry-fade.is-entering {
+  opacity: 1;
+  pointer-events: auto;
+}
+.entry-fade.entry-arrival {
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+  animation: entry-arrival 600ms ease forwards;
+}
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100%;
+  padding: clamp(24px, 5vh, 54px) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: #0e1917;
+  color: var(--ink);
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+.intro-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-main {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 760px;
+  padding: 20px 0 38px;
+  text-align: center;
+}
+.intro-moonrise {
+  position: relative;
+  width: 170px;
+  height: 128px;
+  margin: 0 auto 30px;
+  overflow: hidden;
+}
+.intro-moon {
+  position: absolute;
+  top: 22px;
+  left: 45px;
+  width: 80px;
+  height: 80px;
+  border: 1px solid #cfb16f8c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #e8d9a8, #c7b17b 65%, #a59161);
+  box-shadow: 0 0 38px #cfb16f1c;
+  animation: entry-moonrise 2400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.intro-horizon {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  width: 164px;
+  height: 25px;
+  border-top: 1px solid #8e795459;
+  border-radius: 49% 46% 0 0;
+  background: #0e1917;
+}
+.intro-overline {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  animation: entry-copy-appear 1100ms 200ms ease both;
+}
+.intro-title {
+  margin: 15px 0 0;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: clamp(3.2rem, 8vw, 6.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #e3d4ae;
+  animation: entry-title-appear 2100ms 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.intro-subtitle {
+  margin-top: 20px;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #b8c0ac;
+  animation: entry-copy-appear 1200ms 850ms ease both;
+}
+.intro-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.intro-status {
+  max-width: 30em;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #afb6a4;
+}
+.intro-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-width: 86px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #81704d;
+  border-radius: 3px;
+  background: #13201b;
+  color: #e3d4ae;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.intro-skip:hover:not(:disabled) {
+  background: #293126;
+  border-color: #cfb16f;
+}
+.intro-skip:focus-visible,
+.entry-motion-button:focus-visible,
+.cottage-actions button:focus-visible {
+  outline: 2px solid #e2c58b;
+  outline-offset: 5px;
+}
+.intro-overlay.is-waiting .intro-main > p,
+.intro-overlay.is-waiting .intro-title,
+.intro-overlay.is-waiting .intro-moon {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+.intro-overlay.is-waiting .intro-title {
+  letter-spacing: 0.01em;
+}
+.intro-fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.intro-fireflies i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #dfc880;
+  opacity: 0;
+  box-shadow: 0 0 8px 2px #cfb16f35;
+  animation: entry-firefly-drift 6s ease-in-out infinite;
+}
+.intro-fireflies i:nth-child(1) {
+  left: 15%;
+  top: 67%;
+  animation-delay: -1s;
+}
+.intro-fireflies i:nth-child(2) {
+  left: 27%;
+  top: 37%;
+  animation-delay: -3.4s;
+}
+.intro-fireflies i:nth-child(3) {
+  left: 73%;
+  top: 62%;
+  animation-delay: -2.1s;
+}
+.intro-fireflies i:nth-child(4) {
+  left: 85%;
+  top: 32%;
+  animation-delay: -4.6s;
+}
+.intro-fireflies i:nth-child(5) {
+  left: 43%;
+  top: 78%;
+  animation-delay: -0.6s;
+}
+.intro-fireflies i:nth-child(6) {
+  left: 61%;
+  top: 21%;
+  animation-delay: -5.2s;
+}
+@keyframes entry-moonrise {
+  from {
+    transform: translateY(105px);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes entry-title-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    letter-spacing: 0.065em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.01em;
+  }
+}
+@keyframes entry-copy-appear {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes entry-firefly-drift {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 10px);
+  }
+  35% {
+    opacity: 0.6;
+  }
+  65% {
+    opacity: 0.25;
+  }
+  85% {
+    opacity: 0;
+    transform: translate(15px, -22px);
+  }
+}
+@keyframes entry-arrival {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (max-width: 600px) {
+  .cottage-canvas {
+    top: 160px;
+    bottom: 170px;
+  }
+  .cottage-welcome {
+    top: 28px;
+  }
+  .cottage-welcome h1 {
+    font-size: clamp(2.1rem, 8.8vw, 3rem);
+  }
+  .cottage-welcome .eyebrow {
+    letter-spacing: 0.1em;
+  }
+  .cottage-actions {
+    gap: 10px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .cottage-actions .button.primary {
+    padding: 12px 20px;
+  }
+  .intro-overlay {
+    padding: 24px 22px max(22px, env(safe-area-inset-bottom));
+  }
+  .intro-main {
+    padding-bottom: 24px;
+  }
+  .intro-moonrise {
+    margin-bottom: 20px;
+  }
+  .intro-overline {
+    letter-spacing: 0.1em;
+  }
+  .intro-title {
+    font-size: clamp(3rem, 12vw, 4.8rem);
+  }
+  .intro-footer {
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .intro-status {
+    max-width: 190px;
+  }
+}
+@media (max-height: 560px) {
+  .cottage-canvas {
+    top: 120px;
+    bottom: 110px;
+  }
+  .cottage-welcome {
+    top: 16px;
+  }
+  .cottage-welcome h1 {
+    margin-top: 5px;
+    font-size: 2.2rem;
+  }
+  .cottage-welcome p:not(.eyebrow) {
+    margin-top: 7px;
+  }
+  .cottage-actions {
+    bottom: 15px;
+  }
+  .intro-overlay {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .intro-main {
+    padding: 0 0 8px;
+  }
+  .intro-moonrise {
+    height: 88px;
+    margin-bottom: 12px;
+  }
+  .intro-moon {
+    top: 6px;
+    width: 62px;
+    height: 62px;
+    left: 54px;
+  }
+  .intro-title {
+    margin-top: 8px;
+    font-size: 3.2rem;
+  }
+  .intro-subtitle {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay,
+  .entry-fade {
+    transition: none;
+  }
+  .intro-moon,
+  .intro-title,
+  .intro-overline,
+  .intro-subtitle {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .intro-title {
+    letter-spacing: 0.01em;
+  }
+  .intro-fireflies {
+    display: none;
+  }
+  .entry-fade.entry-arrival {
+    animation: none;
+    opacity: 0;
+    pointer-events: none;
   }
 }

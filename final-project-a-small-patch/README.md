@@ -16,6 +16,14 @@ The Missouri collection contains three researched species: purple coneflower, wi
 - Download a scene card or attributed text notes.
 - Load public species-specific Missouri records from the GBIF external API, with loading, empty, cancellation, timeout and retry/error states.
 
+## Entry flow — Phase 1
+
+Visitors arrive through a short CSS moon-and-title intro, a procedural 3D cottage, and then the existing garden. The intro waits for both the cottage's readiness signal and a 3.5-second minimum before fading out over 600ms. Clicking the overlay or its real Skip button removes the minimum wait; it still waits for readiness. A failed cottage preview or a 12-second loading ceiling leads directly to the garden with a status message.
+
+The cottage door and the real **Enter the garden** button start the same sequence: approximately one second to open the door and brighten its light, a 300ms hold, a 700ms fade, then a 600ms reveal of the garden. Only one 3D Canvas is mounted at a time. Garden code is preloaded during the door animation, while the existing garden state stays in App throughout.
+
+Reduced motion goes directly to the garden. **Enter without animation** sets the shared pause state and also enters directly, leaving garden motion paused until resumed. Focus moves from Skip to Enter and then to the garden heading; covered cottage controls are inert. The entry uses the existing fonts, textures and firefly component, with no new runtime dependencies or visual asset files. Entry-specific browser and build verification is recorded separately below.
+
 ## Technology
 
 React 19, TypeScript, Vite, Three.js, React Three Fiber and Drei. IM Fell English supplies worn, book-like titles and botanical names; DM Sans keeps controls and longer text readable. Both are bundled locally through Fontsource, with licenses in [public/licenses](public/licenses/).
@@ -55,7 +63,25 @@ Documentation and asset checks on 28 November 2026:
 - All nine delivered WebPs were opened and visually inspected; dimensions, byte counts and SHA-256 hashes match the manifest, and their combined size is below 2 MB.
 - Source inspection confirms local font imports, the 160/48 firefly budget, FogExp2 shader uniforms, motion gating, texture fallbacks and the compositor's direct-rendering fallback. This does not establish device behavior.
 
-Observed release checks on 28 November 2026:
+Observed Phase 1 entry-flow checks:
+
+| Check | Result |
+| --- | --- |
+| Build and tests | Production build passed, including TypeScript; all 17 existing tests passed |
+| Desktop and mobile presentation | Screenshots captured and inspected at 1440×1000 and 390×844 |
+| Intro and entry | Automatic intro completion, Skip, a click on the actual 3D door and keyboard entry were exercised; door hover showed “Open the door” and a pointer cursor |
+| Scene ownership and focus | One Canvas after each scene loaded; entry transferred focus to `garden-title` |
+| Enter without animation | The real button removed the entry shell, focused the garden heading and left shared motion paused; one Canvas after lazy loading and no errors or warnings in that check |
+| Garden features | Add and undo worked after entry; GBIF returned 1,033 matching records |
+| Reduced-motion branch — simulated | A browser fixture overrode `matchMedia` to request reduced motion and verified direct garden entry; the operating-system setting was not changed |
+| Local save/restore | A named plan was saved and restored on an isolated preview origin using port 4181 |
+| PNG generation — intercepted download | The application generated an actual 1400×1100 garden PNG, which was captured and visually inspected using fixture download interception; operating-system file delivery was not verified |
+
+The entry adds **46,451 bytes of source** and no new asset files or runtime dependencies. Total built JavaScript is **361,176 gzip bytes**, compared with 350,518 before entry: **+10,658 bytes**. The static entry plus React vendor is **87,361 gzip bytes**, compared with 85,833: **+1,528 bytes**. Both increases are below the approximately 80 KB gzip allowance.
+
+Hook order, transitions, timer cleanup, focus targets and retained garden state were also reviewed in source. Background-tab pause/resume, forced loading/graphics failures, native operating-system reduced-motion behavior, physical touch/camera gestures and operating-system download delivery remain outside the completed Phase 1 checks.
+
+Observed dusk-scene release checks on 28 November 2026, **before the entry-flow change**:
 
 | Check | Status |
 | --- | --- |
