@@ -4,6 +4,22 @@ A Small Patch keeps its native-plant garden planner inside a quiet outdoor apoth
 
 The scene is a botanical illustration with working controls. Its magic comes from material, light and composition. The props do not supply medicinal guidance, change plant requirements or forecast wildlife visits.
 
+## Physical workbench materials — visual pass
+
+The interface follows a physical-counterpart rule: a control or information surface should read as a paper packet, botanical sheet, wooden tray, brass tag or seal. The library holds separate seed packets; the plant portrait is a journal page; the seasonal review is a ledger resting against the garden preview; compact scene controls read as wooden or metal labels. The material pass changes only CSS presentation in `styles.css`, `workbench.css` and `garden-review.css`. It adds no features, copy, fonts or image files, and does not change plant data, saved plans, entry travel or the 3D scene.
+
+Two collection records ground the direction. [Smithsonian Gardens' Rice's Popular Flower Seeds box](https://gardens.si.edu/collections/explore/object/hac_1983.012) identifies wood, paper and metal hardware, with printed labels and wooden packet dividers. That object informs the distinction between tray, packet and label. The [1887 volume of Köhler's *Medizinal-Pflanzen* in BHL](https://www.biodiversitylibrary.org/item/10836), held by Missouri Botanical Garden's Peter H. Raven Library and listed as public domain, supplies the botanical-atlas reference for specimen pages and scientific captions. These are design interpretations of physical artifacts, not copied website layouts. No artwork from either collection is imported.
+
+`--paper-surface` is a restrained vertical gradient from `#111D18` to `#0E1915`. `--wood-surface` combines fine, low-alpha repeating lines with a dark `#111A15`–`#0B1411` gradient. Both are CSS textures. A fixed `body::after` overlay uses inline SVG `feTurbulence`, desaturated to grain, with `inset: 0`, `pointer-events: none`, `mix-blend-mode: soft-light` and opacity **0.025**. Text colors and text opacity remain unchanged; composited legibility is part of the pending visual verification.
+
+The shared `--panel-radius: 3px 7px 3px 4px` gives paper and label surfaces a restrained irregular edge. A brass border and `--pressed-edge` inset rule create the double-line impression, a warm top-edge highlight and a darker lower edge. The former uniform card shadow is removed. Soft ambient shadows are reserved for floating elements such as controls and dialogs. Thin brass dividers use an inline diamond-and-sprig rule; decorative pseudo-elements cannot receive pointer events.
+
+Candle gold is reserved as a solid background for primary actions and the keyboard skip link: the three stylesheets contain **two** literal `background: var(--accent)` declarations. Elsewhere it appears as a text or border accent, a focus outline, or a faint radial light glow. Active states retain their border, icon and pressed-state cues. Dark brass supplies rules and edges; large titles and small body text retain readable ink colors rather than turning every label gold.
+
+The main page title and seasonal heading use larger IM Fell English with oversized `::first-letter` treatment. Scientific names remain italic IM Fell, one size below their adjacent common names, wherever those names already appear. The review's existing common-name copy is unchanged. Coverage figures and other Fell-based numeric surfaces request `font-variant-numeric: oldstyle-nums`. Generic captions become untracked, italic, sentence-style lettering through CSS. Tracked uppercase is retained only on `.botanical-caption`, `.three-badge` and `.cottage-hint`; first-letter capitalization is separate from that whitelist. Selected closed leaf, drop and sun-circle shapes receive CSS fills, while functional open-stroke icons retain their paths and strokes.
+
+Three deliberate asymmetries give the workbench a placed quality: packets repeat tilts of **−1°, +0.5° and −0.4°**; the desktop seasonal ledger overlaps the preview edge by 10px after entry has settled; and unequal column spacing/margins make the control area denser than the reading area. Text baselines and interactive targets remain aligned. Packet hover or focus straightens the paper with the shared 200ms easing. Under `prefers-reduced-motion`, packet tilt and its transition are removed entirely. The existing application motion toggle and reduced-motion entry behavior are retained. No transform is added to the fixed entry Canvas's ancestors for these decorative effects.
+
 ## Seasonal workbench — Phase 3
 
 The workbench turns the apothecary setting into a clear planning activity: inspect a month, identify a flowering gap or a site conflict, choose a suitable plant, place it and read the changed plan. Six curated Missouri-native profiles now supply both the original procedural plants and the seed-packet library: purple coneflower, wild bergamot, butterfly milkweed, eastern red columbine, New England aster and little bluestem. The original seven-group default is retained.
@@ -39,11 +55,12 @@ Phase 2 adds no runtime dependencies, texture files or font files. It preserves 
 | Role | Current color |
 | --- | --- |
 | Page background | `#0A1415` |
-| Panels | `#13201B`, `#101B19` |
+| Paper surfaces | `#111D18`–`#0E1915` |
+| Wood surfaces | `#111A15`–`#0B1411`, with low-alpha line grain |
 | Primary text | `#E3D4AE` |
 | Secondary text | `#AFB6A4` |
 | Actions and focus | `#CFB16F`, hover `#E2C58B` |
-| Dividers and old brass | `#3C483C`, `#81704D` |
+| Dividers and old brass | `#3C483C`, `#8E7954` |
 | Scene background and fog | `#101B21` |
 
 IM Fell English, regular and italic, supplies the irregular printed character of headings, botanical names and the exported card. DM Sans, weights 400/500/600, supplies controls and body text. Both are served locally through Fontsource. Their notices are in [IM Fell English's license](../public/licenses/im-fell-english.txt) and [DM Sans's license](../public/licenses/dm-sans.txt).
@@ -52,6 +69,7 @@ IM Fell English, regular and italic, supplies the irregular printed character of
 
 | Asset | Source and implementation |
 | --- | --- |
+| DOM paper grain, wood lines and pressed ornamental rules | Original CSS gradients and inline SVG data URIs; no new asset files |
 | Moon-and-sprig crest, compact mark, dried-herb and bottle ornaments | Original SVG in `src/WorkshopOrnaments.tsx` |
 | Plant forms and illustrated icons | Original procedural geometry and SVG; species identity retained |
 | Leaf veins, petal fibers, stem grain and seed stipple | Shared original 256px data-texture atlas in `src/scene/BotanicalSurface.ts` |
@@ -88,7 +106,17 @@ Decorations are excluded from raycasting so they do not intercept placement or d
 
 ## Verification status
 
-### Current Phase 3 revision — 1 December 2026
+### Current material pass — 1 December 2026
+
+`npm run build` passed, including TypeScript and Vite, and all **32 tests** passed. CSS parsing and source review passed. The forbidden `0 4px 14px` shadow count is **0**; literal `background: var(--accent)` declarations total **2**, for primary actions and the skip link.
+
+Source edits are confined to the three CSS files and this visual-direction document. The 41 protected non-CSS files under `src/`, `tests/` and `public/`, together with the package files and `index.html`, retain the combined SHA-256 **`9e5cb92a562fb5c4ce5a374a17d0dd634dd64bafb52d9f7d6c42604e7ae6275a`**. The digest hashes sorted `sha256  path` lines joined with LF and no final LF. No runtime assets or dependencies were added.
+
+New browser QA is blocked: navigation still timed out after the browser tool was reset, including a baseline localhost navigation. There are no new screenshots or verified current full-flow results. Browser presentation, composited text contrast, focus appearance, packet hover/reduced-motion behavior and the complete intro → cottage → garden → plant/adjust/save/export flow remain unverified for this CSS revision. Source preservation and passing tests do not establish those browser outcomes. The dated checks below describe earlier revisions and do not substitute for verification of the new materials.
+
+### Prior Phase 3 seasonal workbench — 1 December 2026
+
+These checks precede the CSS material pass described above:
 
 Final verification limit: a browser-tool timeout prevented a fresh production-preview screenshot after the last two CSS adjustments (a 44px minimum planting-action height and a separate tablet grid position for the bluestem note). Those adjustments passed the final build and source review; the desktop/mobile interaction and image-generation evidence below predates those two small changes. Physical touch and native download delivery remain unverified.
 

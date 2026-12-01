@@ -4,6 +4,7 @@
 }
 
 .plant-card {
+  --packet-tilt: -1deg;
   display: grid;
   grid-template-columns: 68px minmax(0, 1fr);
   align-items: center;
@@ -11,42 +12,61 @@
   min-height: 148px;
   padding: 14px 11px 11px;
   text-align: left;
-  border: 1px solid #796e4d;
-  border-radius: 3px 7px 3px 4px;
-  background: #17271e;
-  box-shadow:
-    inset 0 0 0 4px #111e18,
-    inset 0 0 0 5px #4d533444,
-    0 4px 12px #03090733;
+  border: 1px solid #8e79546b;
+  border-radius: var(--panel-radius);
+  background: var(--paper-surface);
+  box-shadow: var(--pressed-edge);
+  transform: rotate(var(--packet-tilt));
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.plant-card:nth-child(3n + 2) {
+  --packet-tilt: 0.5deg;
+}
+
+.plant-card:nth-child(3n) {
+  --packet-tilt: -0.4deg;
 }
 
 .plant-card::before {
   content: "";
   position: absolute;
-  top: 6px;
+  top: 4px;
   left: 13px;
   right: 13px;
-  border-top: 1px dashed #a38c514d;
+  height: 8px;
+  background-image: var(--ornament-rule);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  opacity: 0.65;
   pointer-events: none;
 }
 
 .plant-card:hover:not(:disabled) {
-  background: #203026;
+  background:
+    radial-gradient(ellipse at 12% 0%, #cfb16f0d, transparent 68%),
+    var(--paper-surface);
   border-color: var(--accent);
-  box-shadow:
-    inset 0 0 0 4px #14231b,
-    inset 0 0 0 5px #8d7b4c66,
-    0 6px 15px #03090755;
+  box-shadow: var(--pressed-edge);
 }
 
 .plant-card.active,
 .plant-card[aria-pressed="true"] {
-  background: #293225;
+  background:
+    radial-gradient(ellipse at 0% 0%, #cfb16f12, transparent 72%),
+    var(--paper-surface);
   border-color: var(--accent);
-  box-shadow:
-    inset 3px 0 0 var(--accent),
-    inset 0 0 0 5px #8d7b4c55,
-    0 4px 12px #03090744;
+  box-shadow: var(--pressed-edge);
+}
+
+.plant-card:hover:not(:disabled),
+.plant-card:focus {
+  transform: none;
 }
 
 .plant-card:focus-visible {
@@ -62,7 +82,7 @@
   height: 88px;
   margin: 0;
   background: none;
-  filter: drop-shadow(0 3px 4px #0004);
+  filter: none;
 }
 
 .plant-card .plant-card-copy {
@@ -123,8 +143,8 @@
 }
 
 .packet-blooms i.is-bloom {
-  border-color: var(--plant-color, var(--accent));
-  background: var(--plant-color, var(--accent));
+  border-color: var(--plant-color, #a8bc9b);
+  background: var(--plant-color, #a8bc9b);
 }
 
 .plant-card .packet-height {
@@ -156,18 +176,21 @@
   width: 24px;
   height: 24px;
   border-color: #8e7954;
-  background: #101c17;
+  background: transparent;
   color: var(--accent);
 }
 
 .plant-card.active .add-circle,
 .plant-card[aria-pressed="true"] .add-circle {
-  background: var(--accent);
-  color: var(--inverse);
+  border-color: var(--accent);
+  background: radial-gradient(circle, #cfb16f24, transparent 72%);
+  color: var(--accent);
 }
 
 .plant-detail {
-  background: linear-gradient(90deg, #101c1766, transparent 20%), #13201b;
+  border-radius: var(--panel-radius);
+  background: var(--paper-surface);
+  box-shadow: var(--pressed-edge);
 }
 
 .plant-detail .panel-title h2 {
@@ -177,9 +200,10 @@
 }
 
 .plant-detail .detail-illustration {
-  border-color: #736b49;
-  background: radial-gradient(ellipse at 48% 76%, #39482d44, transparent 67%);
-  box-shadow: inset 0 0 0 4px #101b17;
+  border-color: #8e79546b;
+  border-radius: var(--panel-radius);
+  background: var(--paper-surface);
+  box-shadow: var(--pressed-edge);
 }
 
 .plant-detail h3 {
@@ -192,12 +216,14 @@
 }
 
 .plant-detail .latin-name {
+  font-family: "IM Fell English", Georgia, serif;
   font-size: 1rem;
+  font-style: italic;
   line-height: 1.4;
 }
 
 .plant-detail .plant-facts > div {
-  border-bottom: 1px dotted #68705a88;
+  border-bottom: 1px dotted #8e795466;
 }
 
 .plant-detail .bloom-source-note {
@@ -279,5 +305,12 @@
   .plant-card .add-circle {
     right: 10px;
     bottom: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-card {
+    transform: none;
+    transition: none;
   }
 }

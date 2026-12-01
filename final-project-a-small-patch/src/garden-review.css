@@ -1,13 +1,38 @@
 .garden-review {
-  border-top: 1px solid var(--brass);
+  border: 1px solid #8e795473;
+  border-radius: var(--panel-radius);
+  background: var(--paper-surface);
+  box-shadow: var(--pressed-edge);
 }
 .garden-review .season-heading {
   align-items: flex-start;
   gap: 16px;
 }
+.garden-review .season-heading > div {
+  min-width: 0;
+}
+.garden-review .season-heading .eyebrow {
+  display: block;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+.garden-review .season-heading .eyebrow::first-letter {
+  text-transform: uppercase;
+}
 .garden-review .season-heading h2 {
-  font-size: 1.65rem;
-  margin-top: 5px;
+  font-size: 2.55rem;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  margin-top: 6px;
+  color: var(--ink);
+}
+.garden-review .season-heading h2::first-letter {
+  font-size: 1.3em;
+  line-height: 0.85;
 }
 .coverage-total {
   display: flex;
@@ -18,11 +43,12 @@
   font-size: 0.875rem;
 }
 .coverage-total strong {
-  color: var(--accent);
+  color: var(--ink);
   font:
     2.7rem/1 "IM Fell English",
     Georgia,
     serif;
+  font-variant-numeric: oldstyle-nums;
 }
 .coverage-total small {
   color: var(--muted);
@@ -60,19 +86,32 @@
   min-width: 0;
   min-height: 58px;
   padding: 8px 1px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: #101b17;
-  font-size: 0.875rem;
+  border: 1px solid #8e795433;
+  border-radius: var(--panel-radius);
+  background: linear-gradient(180deg, #0e1915, #0b1512);
+  box-shadow: inset 0 1px 0 #ead6a40a;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 1.05rem;
+  font-variant-numeric: oldstyle-nums;
 }
 .annual-months button.has-bloom {
-  background: #233125;
+  background:
+    radial-gradient(ellipse at 50% 100%, #68865724, transparent 80%),
+    linear-gradient(180deg, #0e1915, #0b1512);
 }
 .annual-months button.selected {
   border-color: var(--accent);
-  box-shadow: inset 0 -2px var(--accent);
-  background: #344030;
+  box-shadow: var(--pressed-edge);
+  background:
+    radial-gradient(ellipse at 20% 0%, #cfb16f26, transparent 70%),
+    var(--paper-surface);
   color: #f3e3bc;
+}
+.garden-review :is(button, a):focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 3px;
 }
 .annual-months .bloom-marks {
   min-height: 14px;
@@ -100,7 +139,8 @@
 .month-reading {
   margin-top: 22px;
   padding-left: 14px;
-  border-left: 2px solid var(--brass);
+  border-left: 1px solid #8e79549e;
+  box-shadow: inset 2px 0 0 #8e79541c;
 }
 .month-reading h3,
 .condition-review h3 {
@@ -142,14 +182,26 @@
 }
 .condition-review {
   margin-top: 22px;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
+  border-top: 0;
+  padding-top: 4px;
+}
+.condition-review::before {
+  content: "";
+  display: block;
+  height: 16px;
+  margin-bottom: 12px;
+  background-image: var(--ornament-rule);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 16px;
+  pointer-events: none;
 }
 .condition-review.needs-review {
   padding: 16px;
-  background: #30291e;
+  background: var(--paper-surface);
   border: 1px solid #786543;
-  border-radius: 3px;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--pressed-edge);
 }
 .conflict-list {
   padding: 0;
@@ -157,9 +209,13 @@
   margin: 14px 0 0;
 }
 .conflict-list li + li {
-  border-top: 1px solid #665b426e;
-  padding-top: 14px;
+  border-top: 0;
+  padding-top: 20px;
   margin-top: 14px;
+  background-image: var(--ornament-rule);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% 8px;
 }
 .conflict-list li > p {
   color: #eed5a6;
@@ -214,10 +270,11 @@
 @media (max-width: 700px) {
   .garden-review .season-heading {
     flex-direction: row;
+    gap: 12px;
   }
   .garden-review .season-heading h2 {
     max-width: 190px;
-    font-size: 1.55rem;
+    font-size: 2rem;
   }
   .coverage-total {
     font-size: 0.8125rem;
