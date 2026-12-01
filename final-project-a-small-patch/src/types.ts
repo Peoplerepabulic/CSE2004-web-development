@@ -29,6 +29,12 @@ export interface Species {
   sourceUrl: string;
 }
 export interface GardenSceneProps {
+  entryStage?: "intro" | "cottage" | "garden";
+  entryOpening?: boolean;
+  onEntryReady?: () => void;
+  onEntryComplete?: () => void;
+  onEntryUnavailable?: () => void;
+  onEnter?: () => void;
   plants: PlantInstance[];
   month: number;
   selectedId: string | null;
@@ -39,5 +45,5 @@ export interface GardenSceneProps {
   onSelect: (id: string) => void;
   onPlace: (x: number, z: number) => void;
   onMove: (id: string, x: number, z: number) => void;
-  onCanvasReady?: (canvas: HTMLCanvasElement) => void;
+  onCanvasReady?: (canvas: HTMLCanvasElement | null) => void;
 }

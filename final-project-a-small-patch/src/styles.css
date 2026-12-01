@@ -2458,3 +2458,86 @@ main {
     pointer-events: none;
   }
 }
+
+/* A single Canvas carries the visitor through the doorway into the editor. */
+body:has(.garden-experience.is-behind-entry) {
+  background: #080f12;
+}
+.garden-experience.is-behind-entry {
+  visibility: hidden;
+}
+.garden-experience.is-behind-entry .studio-grid,
+.garden-experience.is-settling .studio-grid {
+  overflow: visible;
+}
+.garden-experience.is-behind-entry .scene-frame,
+.garden-experience.is-settling .scene-frame {
+  isolation: auto;
+}
+.scene-canvas.is-entry-canvas {
+  position: fixed;
+  inset: 175px 0 130px;
+  z-index: 60;
+  width: 100%;
+  height: auto;
+  visibility: visible;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+}
+.garden-experience.is-settling .scene-canvas {
+  position: relative;
+  z-index: 60;
+  transform-origin: top left;
+}
+.entry-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: transparent;
+  pointer-events: none;
+}
+.entry-shell .intro-overlay {
+  pointer-events: auto;
+}
+.cottage-welcome {
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.entry-shell.is-travelling .cottage-welcome {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+}
+.cottage-actions [aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.7;
+  transform: none;
+}
+@media (max-width: 600px) {
+  .scene-canvas.is-entry-canvas {
+    top: 160px;
+    bottom: 170px;
+  }
+}
+@media (max-height: 560px) {
+  .scene-canvas.is-entry-canvas {
+    top: 120px;
+    bottom: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cottage-welcome {
+    transition: none;
+  }
+}
+
+/* Resizing the fixed entry must not move the document scroll anchor. */
+html:has(.entry-shell),
+html:has(.garden-experience.is-settling) {
+  overflow-anchor: none;
+}

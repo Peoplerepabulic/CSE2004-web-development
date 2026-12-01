@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -16,6 +17,7 @@ type Triple = [number, number, number];
 export interface CottageProps {
   motion: boolean;
   opening: boolean;
+  doorProgress: RefObject<number>;
   onEnter: () => void;
 }
 
@@ -226,6 +228,7 @@ function HangingLantern() {
 function Door({
   motion,
   opening,
+  doorProgress,
   onEnter,
   geometry,
   material,
@@ -235,14 +238,12 @@ function Door({
 }) {
   const pivot = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
-  const progress = useRef(0);
   const time = useRef(0);
   const requested = useRef(false);
   const [hovered, setHovered] = useState(false);
   const { gl, invalidate } = useThree();
   useEffect(() => {
     if (!opening) {
-      progress.current = 0;
       requested.current = false;
     }
     if (opening) {
@@ -259,9 +260,7 @@ function Door({
   );
   useFrame((_, delta) => {
     if (motion) time.current += Math.min(delta, 0.1);
-    if (opening && motion)
-      progress.current = Math.min(1, progress.current + Math.min(delta, 0.1));
-    const ease = 1 - Math.pow(1 - progress.current, 3);
+    const ease = 1 - Math.pow(1 - doorProgress.current, 3);
     if (pivot.current) pivot.current.rotation.y = OPEN_ANGLE * ease;
     if (light.current) {
       const invitation =
@@ -275,11 +274,6 @@ function Door({
   });
   return (
     <>
-      {/* An actual gap in the front wall reveals a warm recess as the door turns. */}
-      <mesh position={[0.34, 0.65, 0.56]} raycast={NO_RAYCAST}>
-        <planeGeometry args={[0.77, 1.3]} />
-        <meshBasicMaterial color="#5b331a" />
-      </mesh>
       <pointLight
         ref={light}
         position={[0.34, 0.73, 1.06]}
@@ -370,7 +364,12 @@ function Door({
   );
 }
 
-export default function Cottage({ motion, opening, onEnter }: CottageProps) {
+export default function Cottage({
+  motion,
+  opening,
+  doorProgress,
+  onEnter,
+}: CottageProps) {
   const stoneMaps = useSurfaceMaps("stone", 1.4, 1.4);
   const woodMaps = useSurfaceMaps("wood", 1.2, 1.3);
   const soilMaps = useSurfaceMaps("soil", 4, 3.2);
@@ -492,11 +491,52 @@ export default function Cottage({ motion, opening, onEnter }: CottageProps) {
           scale={[0.17, 1.72, 1.72]}
         />
       ))}
+      {/* Matching rear opening makes this a traversable cottage, not a facade. */}
+      {[
+        { position: [-0.677, 0.86, -0.86], scale: [1.295, 1.72, 0.16] },
+        { position: [1.02, 0.86, -0.86], scale: [0.61, 1.72, 0.16] },
+        { position: [0.34, 1.52, -0.86], scale: [0.77, 0.4, 0.16] },
+      ].map(({ position, scale }, index) => (
+        <Block
+          key={index}
+          geometry={block}
+          material={stone}
+          position={position as Triple}
+          scale={scale as Triple}
+        />
+      ))}
       <Block
         geometry={block}
-        material={stone}
-        position={[0, 0.86, -0.86]}
-        scale={[2.65, 1.72, 0.16]}
+        material={wood}
+        position={[0, 0.025, -0.02]}
+        scale={[2.4, 0.05, 1.7]}
+      />
+      {/* Side shelves stay outside the clear central walking line. */}
+      {[-0.94, 1.04].map((x) => (
+        <group key={x}>
+          <Block
+            geometry={block}
+            material={wood}
+            position={[x, 0.48, -0.12]}
+            scale={[0.34, 0.07, 1.2]}
+          />
+          {[-0.55, 0.3].map((z) => (
+            <mesh key={z} position={[x, 0.62, z]} raycast={NO_RAYCAST}>
+              <cylinderGeometry args={[0.06, 0.09, 0.22, 8]} />
+              <meshStandardMaterial
+                color={x < 0 ? "#4b6352" : "#805f3f"}
+                roughness={0.75}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      <pointLight
+        position={[-0.75, 1.3, -0.08]}
+        color="#ffc17a"
+        intensity={1.1}
+        distance={3}
+        decay={2}
       />
       <mesh
         geometry={gable}
@@ -636,6 +676,7 @@ export default function Cottage({ motion, opening, onEnter }: CottageProps) {
       <Door
         motion={motion}
         opening={opening}
+        doorProgress={doorProgress}
         onEnter={onEnter}
         geometry={block}
         material={wood}
@@ -655,28 +696,28 @@ export default function Cottage({ motion, opening, onEnter }: CottageProps) {
           rotation={[0, Math.sin(index * 2) * 0.15, 0]}
         />
       ))}
-      {[-2.68, -2.12, -1.55, -0.96, -0.39, 0.18, 0.77, 1.34, 1.93, 2.5].map(
-        (x, index) => (
-          <Block
-            key={x}
-            geometry={block}
-            material={wood}
-            position={[x, 0.35, -1.61]}
-            scale={[0.11, 0.76 + Math.sin(index * 2.4) * 0.13, 0.11]}
-            rotation={[0.02, 0, Math.sin(index * 1.6) * 0.065]}
-          />
-        ),
-      )}
-      {[0.24, 0.53].map((y) => (
+      {[-2.68, -2.12, -1.55, -0.96, -0.39, 1.34, 1.93, 2.5].map((x, index) => (
         <Block
-          key={y}
+          key={x}
           geometry={block}
           material={wood}
-          position={[-0.08, y, -1.57]}
-          scale={[5.54, 0.085, 0.07]}
-          rotation={[0, 0, -0.012]}
+          position={[x, 0.35, -1.61]}
+          scale={[0.11, 0.76 + Math.sin(index * 2.4) * 0.13, 0.11]}
+          rotation={[0.02, 0, Math.sin(index * 1.6) * 0.065]}
         />
       ))}
+      {[0.24, 0.53].flatMap((y) =>
+        [-1.5, 1.88].map((x) => (
+          <Block
+            key={`${x}-${y}`}
+            geometry={block}
+            material={wood}
+            position={[x, y, -1.57]}
+            scale={[x < 0 ? 2.7 : 1.64, 0.085, 0.07]}
+            rotation={[0, 0, -0.012]}
+          />
+        )),
+      )}
       <group ref={herbs}>
         <group position={[-1.8, 0.01, 0.95]} scale={0.62}>
           <BotanicalPlant species="coneflower" month={8} seed={551} />

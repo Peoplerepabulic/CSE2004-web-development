@@ -4,15 +4,19 @@ A Small Patch keeps its native-plant garden planner inside a quiet outdoor apoth
 
 The scene is a botanical illustration with working controls. Its magic comes from material, light and composition. The props do not supply medicinal guidance, change plant requirements or forecast wildlife visits.
 
-## Entry flow — Phase 1
+## Entry flow — Phase 2
 
-The arrival sequence is `intro → cottage → garden`. `IntroOverlay.tsx` uses CSS for a rising moon, printed title and drifting dots on `#0E1917`; the lazy cottage scene loads behind it. The cover waits for a rendered cottage frame and settled texture loading, plus a 3,500ms minimum display time. Skip, a click on the cover, or Escape removes that minimum wait. Once ready, the cover fades for 600ms. A failed cottage scene or a 12-second loading ceiling opens the garden directly with a status message instead of leaving the visitor behind a loading cover.
+The arrival sequence remains `intro → cottage → garden`. `IntroOverlay.tsx` uses CSS for a rising moon, printed title and drifting dots. The cover waits for scene readiness plus a 3,500ms minimum display time. Skip, a click on the cover, or Escape removes that minimum wait. Once ready, only the intro cover fades for 600ms. A failed entry preview or a 12-second loading ceiling opens the garden directly with a status message.
 
-`src/scene/Cottage.tsx` supplies original procedural walls, a steep roof, a crooked chimney, warm windows, a hinged door, a path and fence. `CottageScene.tsx` reuses the existing Poly Haven maps, fog, dusk lighting, `Fireflies` and compositor. Its fixed camera has a slight motion-enabled sway and no orbit controls. The door's pointer cue and label complement a real DOM **Enter the garden** button. The normal visible-tab transition is approximately 1,000ms of door opening and light spill, a 300ms hold, a 700ms fade to the garden background, and a 600ms garden reveal.
+`GardenScene.tsx` owns one persistent Canvas, render timer and compositor for the cottage, camera journey and editable garden. The lazy `CottageScene.tsx` module supplies the cottage world and readiness signal, rather than another Canvas. `Cottage.tsx` supplies original procedural walls, roof, chimney, windows, hinged door, path and fence using the existing texture maps. The walls have actual front and rear openings with a short passage between them; camera travel does not pass through a closed facade or substitute a screenshot for the garden.
 
-The chosen reduced-motion path is **direct entry to the garden**, including a preference change during entry. **Enter without animation** sets the shared pause state and takes the same direct path; garden motion stays paused until resumed. Covered cottage controls are inert. Focus moves to the Enter button after the intro, then to the garden heading after entry; a fresh reduced-motion load keeps ordinary page focus. App retains the planner state and mounts only one Canvas at a time. The garden chunk can preload while the cottage door opens, but its Canvas mounts after the cottage is removed.
+The door's pointer cue and label complement a real DOM **Enter the garden** button. A shared 5.7-second motion timeline in `entryJourney.ts` drives the door angle, warm light spill and camera pose. The camera approaches the front opening, passes through the cottage and emerges toward the real garden. Motion-off frames preserve elapsed progress, and each resumed frame advances by at most 100ms to avoid catching up a suspended tab in one jump. The welcome heading fades during travel; no DOM black-screen fade covers the change of scene. At arrival, camera, garden and light-rig coordinates are rebased together to retain their relative positions and the planner's existing coordinate system. App receives the completion callback after the arrival frame has rendered.
 
-This phase adds no dependencies, texture files or font files. It preserves the garden controls, data, local saves, exports and GBIF behavior. Continuous camera travel through the doorway, an interior scene and sound remain outside Phase 1.
+App then uses an 800ms Web Animations layout transition to settle that same canvas into the editor preview. The fixed entry canvas remains visible while the rest of the garden interface is hidden. Narrow screens center and focus the preview; larger screens focus the garden heading unless the preview also needs centering. Canvas measurement uses untransformed layout dimensions during this transition, and scroll anchoring is disabled during entry and settling to prevent a document-position jump. The entry controls sit above the canvas and retain a keyboard/touch fallback to the door.
+
+The reduced-motion path is **direct entry to the garden**, including a preference change during entry. **Enter without animation** sets the shared pause state and takes the same direct path, leaving garden motion paused until resumed. Hidden entry controls are inert and the hidden garden interface is excluded from the accessibility tree. A fresh reduced-motion load keeps ordinary page focus.
+
+Phase 2 adds no runtime dependencies, texture files or font files. It preserves the plant data, local saves, exports and GBIF behavior. The passage is a minimal route through the cottage; a furnished interior, sound and other garden features are outside this phase.
 
 ## Palette and typography
 
@@ -37,6 +41,7 @@ IM Fell English, regular and italic, supplies the irregular printed character of
 | Leaf veins, petal fibers, stem grain and seed stipple | Shared original 256px data-texture atlas in `src/scene/BotanicalSurface.ts` |
 | Growing vessel, stand, bottles, candles and lantern | Original Three.js geometry in `src/scene/WorkshopProps.tsx` |
 | Low masonry, uneven battens, herb rail and lit window | Original Three.js geometry in `src/scene/HedgeBackdrop.tsx` |
+| Cottage, traversable doorways and short passage | Original procedural geometry in `src/scene/Cottage.tsx`; shared camera/door timeline in `src/scene/entryJourney.ts` |
 | Soil surface | [Forest Ground 04](https://polyhaven.com/a/forest_ground_04), Rob Tuytel and Rico Cilliers, CC0 |
 | Weathered timber surface | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), Rob Tuytel, CC0 |
 | Rough masonry surface | [Old Stone Wall](https://polyhaven.com/a/old_stone_wall), Charlotte Baglioni, CC0 |
@@ -67,16 +72,32 @@ Decorations are excluded from raycasting so they do not intercept placement or d
 
 ## Verification status
 
+### Current Phase 2 revision — 30 November 2026
+
+The production build and TypeScript passed, along with all **24 tests**: the 17 existing model/API cases and seven entry-path cases. Those new cases cover the captured starting pose, clearance through both door openings, continuous finite travel, coordinate rebasing, pause/resume, invalid deltas and terminal completion.
+
+At 1440×1000, clicking the actual 3D door produced a continuous flight through the passage into the real garden; keyframe screenshots documented the route. At 390×844, keyboard Enter completed the same journey with a 390px document width and no horizontal overflow. After centering, the preview was focused and fully visible at approximately y=211.8–631.8px. Add/undo changed 7 groups to 8 and back to 7; GBIF returned 1,033 matching records and a six-record sample. Normal entry checks reported no console errors or warnings.
+
+An isolated browser fixture on port 4181 used a MutationObserver to verify exactly one Canvas mount across the full journey. Simulating `document.hidden` midflight preserved identical screenshot bytes for approximately 15 seconds; restoring visibility resumed and completed the journey with that same Canvas. **Enter without animation**, invoked midflight, entered immediately with shared motion paused. Simulated `matchMedia` preferences verified both an initially reduced-motion visit and a preference change during flight. These are explicit fixture checks, not native operating-system or actual background-tab tests.
+
+A named plan was saved with keyboard activation and restored after refresh on the isolated origin. Download interception captured an actual 1400×1100 garden PNG, which was visually inspected. The browser's `WEBGL_lose_context` extension then forced context loss: the Canvas unmounted, a readable fallback appeared, image export showed its unavailable warning without producing a PNG, and text-note download handoff still generated. Operating-system file delivery was not verified.
+
+Measured with gzip level 6, genuine built JavaScript totals **361,948 bytes** versus Phase 1's **361,176** (+772). Static entry plus React vendor totals **87,624 bytes** versus **87,361** (+263); the lazy cottage chunk is **7,871 bytes**. macOS `._` metadata files are excluded. No runtime dependencies or asset files were added. Physical touch/camera gestures, native motion settings, real background-tab behavior and operating-system download delivery remain outside the completed checks.
+
+### Earlier dusk-scene and asset checks — 28 November 2026
+
 The nine converted textures have been visually inspected and checked against the recorded dimensions, sizes and hashes. The local font imports and rendering paths above have been inspected in source. These checks do not establish browser performance, touch behavior or export appearance.
 
 Before the entry-flow change, the dusk garden was inspected in the browser at 1440×1050 and 390×844 on 28 November 2026. Moonlit plants, warm light pools, local surface textures and the mobile framing rendered correctly, with no horizontal mobile overflow. Adding a planting group, undoing it, changing months, pausing motion, opening field notes and loading real GBIF records were exercised. A fresh mobile preview tab reported no console errors or warnings. Screenshots are saved in `../a-small-patch-qa/` beside the project.
 
 For that dusk-scene revision, TypeScript, the production build and all 17 model/API tests passed. Physical touch/camera gestures, reduced-motion device behavior, forced graphics/texture failures and PNG appearance were not verified in that pass. Its download-event automation timed out. The [README verification tables](../README.md#verification-status) distinguish that earlier scope from the Phase 1 results below and retain the hosting-access limitation.
 
+### Prior Phase 1 revision — 30 November 2026 (`c15cebf`)
+
 Phase 1 entry passed the production build, TypeScript and all 17 existing tests. Desktop 1440×1000 and mobile 390×844 screenshots were captured and inspected. Automatic intro completion, Skip, the actual 3D door click and keyboard entry were exercised. Door hover displayed “Open the door” with a pointer cursor. Checks found one Canvas after scene loading and focus on `garden-title` after entry. The real **Enter without animation** button also reached the garden with shared motion paused, one loaded Canvas and no errors or warnings in that check. Add/undo worked, and GBIF loaded 1,033 matching records.
 
 Two checks used explicit browser fixtures: overriding `matchMedia` verified the reduced-motion direct-entry branch, and intercepting the download captured an actual 1400×1100 garden PNG for visual inspection. These establish branch behavior and image generation; they do not verify the operating-system motion setting or delivery to the user's downloads folder. A named plan was also saved and restored on an isolated preview origin using port 4181.
 
-The new source totals 46,451 bytes, with no new assets or dependencies. Total JavaScript grew from 350,518 to 361,176 gzip bytes (+10,658); static entry plus React vendor grew from 85,833 to 87,361 (+1,528). The increase remains within the approximately 80 KB gzip allowance.
+That earlier entry revision added 46,451 source bytes, with no new assets or dependencies. Total JavaScript grew from 350,518 to 361,176 gzip bytes (+10,658); static entry plus React vendor grew from 85,833 to 87,361 (+1,528). The increase remains within the approximately 80 KB gzip allowance.
 
-App tracks visible elapsed time so door-transition timers pause in a hidden tab and resume their remaining delays on return. That path is source-reviewed but has not been exercised in a background-tab browser check. Forced loading/graphics failures, native reduced-motion settings, physical touch/camera gestures and operating-system download delivery remain unverified.
+In Phase 1, App tracked visible elapsed time so door-transition timers could pause in a hidden tab and resume their remaining delays on return. That earlier timer path was source-reviewed, but was not exercised in a background-tab browser check; Phase 2 replaces it with the shared camera/door timeline. At that revision, forced loading/graphics failures, native reduced-motion settings, physical touch/camera gestures and operating-system download delivery remained unverified. The current Phase 2 checks above supersede only the cases explicitly exercised again.

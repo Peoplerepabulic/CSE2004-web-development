@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
@@ -10,6 +21,15 @@ import WorkshopProps from "./scene/WorkshopProps";
 import HedgeBackdrop from "./scene/HedgeBackdrop";
 import { DuskCompositor, Fireflies } from "./scene/DuskEffects";
 import { addAOCoordinates, useSurfaceMaps } from "./scene/useSurfaceMaps";
+import {
+  ENTRY_GARDEN_OFFSET,
+  advanceEntryJourney,
+  rebaseEntryPosition,
+  sampleEntryJourney,
+} from "./scene/entryJourney";
+import type { EntryVector } from "./scene/entryJourney";
+
+const LazyCottage = lazy(() => import("./scene/CottageScene"));
 
 const UP = new THREE.Vector3(0, 1, 0);
 const GROUND = new THREE.Plane(UP, 0);
@@ -299,6 +319,7 @@ function GardenBed({
 }
 
 interface SpecimenProps {
+  interactive: boolean;
   plant: PlantInstance;
   month: number;
   selected: boolean;
@@ -310,6 +331,7 @@ interface SpecimenProps {
 }
 
 function Specimen({
+  interactive,
   plant,
   month,
   selected,
@@ -394,19 +416,23 @@ function Specimen({
       ref={group}
       position={[plant.x, 0.012, plant.z]}
       onClick={(event) => {
+        if (!interactive) return;
         event.stopPropagation();
         if (event.delta < 5) onSelect(plant.id);
       }}
       onPointerOver={(event) => {
+        if (!interactive) return;
         event.stopPropagation();
         gl.domElement.style.cursor =
           mode === "plant" && selected ? "grab" : "pointer";
       }}
       onPointerOut={() => {
+        if (!interactive) return;
         if (!drag.current)
           gl.domElement.style.cursor = mode === "view" ? "grab" : "crosshair";
       }}
       onPointerDown={(event) => {
+        if (!interactive) return;
         if (event.button !== 0 || mode !== "plant" || drag.current) return;
         event.stopPropagation();
         if (!event.ray.intersectPlane(GROUND, point)) return;
@@ -494,43 +520,201 @@ function Specimen({
   );
 }
 
+class EntryBoundary extends Component<
+  { children: ReactNode; onUnavailable?: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onUnavailable?.();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function SceneContents(props: GardenSceneProps) {
   const controls = useRef<OrbitControlsInstance>(null);
+  const world = useRef<THREE.Group>(null);
+  const cottage = useRef<THREE.Group>(null);
+  const lighting = useRef<THREE.Group>(null);
+  const lightTarget = useMemo(() => new THREE.Object3D(), []);
+  const savedRaycasts = useMemo(
+    () => new WeakMap<THREE.Object3D, THREE.Object3D["raycast"]>(),
+    [],
+  );
   const { camera, gl, invalidate, size } = useThree();
   const [dragging, setDragging] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const entryActive = (props.entryStage ?? "garden") !== "garden" && !arrived;
+  const doorProgress = useRef(0);
+  const idleTime = useRef(0);
+  const journey = useRef({
+    elapsed: 0,
+    started: false,
+    pending: false,
+    delivered: false,
+    startPosition: [4.9, 3.25, 7.2] as EntryVector,
+    startTarget: [0, 1, 0.12] as EntryVector,
+    startZoom: 1,
+  });
+  const fitGarden = Math.min(1, size.width / Math.max(size.height, 1) / 1.1);
+  const fitCottage = Math.min(
+    1.12,
+    size.width / Math.max(size.height, 1) / 1.12,
+  );
+
+  useLayoutEffect(() => {
+    if (entryActive) {
+      camera.position.set(4.9, 3.25, 7.2);
+      camera.lookAt(0, 1, 0.12);
+      if (camera instanceof THREE.PerspectiveCamera) camera.fov = 36;
+    } else {
+      lighting.current?.position.set(0, 0, 0);
+      camera.position.set(5, 5, 7);
+      camera.lookAt(0, 0.5, 0);
+      if (camera instanceof THREE.PerspectiveCamera) camera.fov = 31;
+      controls.current?.target.set(0, 0.5, 0);
+      controls.current?.update();
+    }
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [entryActive, camera, invalidate]);
 
   useEffect(() => {
+    if (entryActive) return;
     camera.position.set(5, 5, 7);
+    camera.lookAt(0, 0.5, 0);
     controls.current?.target.set(0, 0.5, 0);
     controls.current?.update();
     invalidate();
-  }, [props.resetKey, camera, invalidate]);
+  }, [props.resetKey, entryActive, camera, invalidate]);
 
-  useEffect(() => {
-    // Keep the camera angle while fitting the whole bed into narrow columns.
-    camera.zoom = Math.min(1, size.width / Math.max(size.height, 1) / 1.1);
+  useLayoutEffect(() => {
+    if (entryActive && props.entryOpening) return;
+    camera.zoom = entryActive ? fitCottage : fitGarden;
     camera.updateProjectionMatrix();
     invalidate();
-  }, [camera, size.width, size.height, invalidate]);
+  }, [
+    camera,
+    fitCottage,
+    fitGarden,
+    entryActive,
+    props.entryOpening,
+    invalidate,
+  ]);
+
+  useLayoutEffect(() => {
+    // The translated garden is visible through the passage but cannot receive
+    // editor events until it is rebased to its original model coordinates.
+    world.current?.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (entryActive) {
+        if (!savedRaycasts.has(object))
+          savedRaycasts.set(object, object.raycast);
+        object.raycast = NO_RAYCAST;
+      } else {
+        const original = savedRaycasts.get(object);
+        if (original) object.raycast = original;
+      }
+    });
+  }, [entryActive, props.plants, savedRaycasts]);
 
   useEffect(() => {
-    gl.domElement.style.cursor =
-      props.mode === "view"
+    gl.domElement.style.cursor = entryActive
+      ? "default"
+      : props.mode === "view"
         ? "grab"
         : props.activeSpecies
           ? "crosshair"
           : "default";
-  }, [props.mode, props.activeSpecies, gl]);
+  }, [entryActive, props.mode, props.activeSpecies, gl]);
 
   useEffect(() => {
     if (!props.motion) return;
-    // A modest 24 fps breeze. With motion off (including offscreen), the scene
-    // renders only when data or the user's camera interaction changes.
+    // One clock drives the doorway, camera, breeze, flames and fireflies.
+    // Hidden tabs / reduced motion stop invalidation rather than catching up.
     const timer = window.setInterval(invalidate, 1000 / 24);
     return () => window.clearInterval(timer);
   }, [props.motion, invalidate]);
 
+  useFrame((_, delta) => {
+    if (!entryActive || journey.current.delivered) return;
+    if (!props.entryOpening) {
+      if (props.motion) idleTime.current += Math.min(delta, 0.1);
+      const azimuth =
+        Math.atan2(4.9, 7.2) + Math.sin(idleTime.current * 0.16) * 0.02;
+      const radius = Math.hypot(4.9, 7.2);
+      camera.position.set(
+        Math.sin(azimuth) * radius,
+        3.25,
+        Math.cos(azimuth) * radius,
+      );
+      camera.lookAt(0, 1, 0.12);
+      return;
+    }
+    const state = journey.current;
+    if (!state.started) {
+      state.started = true;
+      state.startPosition = camera.position.toArray() as EntryVector;
+      state.startZoom = camera.zoom;
+    }
+    state.elapsed = advanceEntryJourney(state.elapsed, delta, props.motion);
+    const frame = sampleEntryJourney(
+      state.elapsed,
+      state.startPosition,
+      state.startTarget,
+    );
+    doorProgress.current = frame.doorProgress;
+    // Reveal the distant plot only once the cottage fills the view. It is
+    // already mounted and ready when it comes into view through the doorway.
+    if (world.current) world.current.visible = state.elapsed >= 1.8;
+    camera.position.fromArray(frame.position);
+    camera.lookAt(...frame.target);
+    const approach = THREE.MathUtils.smoothstep(state.elapsed, 0.35, 2.25);
+    const arrival = THREE.MathUtils.smoothstep(state.elapsed, 3.5, 5.7);
+    camera.zoom = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(state.startZoom, 1, approach),
+      fitGarden,
+      arrival,
+    );
+    if (camera instanceof THREE.PerspectiveCamera)
+      camera.fov = THREE.MathUtils.lerp(36, 31, arrival);
+    camera.updateProjectionMatrix();
+    lighting.current?.position.set(
+      ENTRY_GARDEN_OFFSET[0] * arrival,
+      0,
+      ENTRY_GARDEN_OFFSET[2] * arrival,
+    );
+    if (frame.complete && !state.pending) {
+      // Rebase all world-space participants together before this frame renders.
+      // The garden/camera relative transform is identical on both sides.
+      world.current?.position.set(0, 0, 0);
+      lighting.current?.position.set(0, 0, 0);
+      if (cottage.current) cottage.current.visible = false;
+      camera.position.fromArray(rebaseEntryPosition(frame.position));
+      camera.lookAt(...rebaseEntryPosition(frame.target));
+      state.pending = true;
+    }
+  }, -1);
+
+  useFrame(() => {
+    // Runs after DuskCompositor, so the parent receives an actual rendered
+    // arrival, never a wall-clock timeout or Canvas creation notification.
+    const state = journey.current;
+    if (state.pending && !state.delivered && !gl.getContext().isContextLost()) {
+      state.delivered = true;
+      setArrived(true);
+      props.onEntryComplete?.();
+      invalidate();
+    }
+  }, 2);
+
   const place = (event: ThreeEvent<MouseEvent>) => {
+    if (entryActive) return;
     event.stopPropagation();
     if (
       props.mode !== "plant" ||
@@ -550,23 +734,32 @@ function SceneContents(props: GardenSceneProps) {
       <fogExp2 attach="fog" args={["#101b21", 0.047]} />
       <ambientLight intensity={0.18} color="#b8c8d9" />
       <hemisphereLight args={["#829eb9", "#223327", 0.22]} />
-      <directionalLight
-        position={[-3, 6, -4]}
-        intensity={2.15}
-        color="#9cbbec"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
-        shadow-camera-near={1}
-        shadow-camera-far={16}
-        shadow-normalBias={0.025}
-        shadow-bias={-0.0001}
-        shadow-radius={4}
-      />
-      <directionalLight position={[4, 3, 6]} intensity={0.85} color="#9cbbd2" />
+      <group ref={lighting}>
+        <primitive object={lightTarget} />
+        <directionalLight
+          position={[-3, 6, -4]}
+          target={lightTarget}
+          intensity={2.15}
+          color="#9cbbec"
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-camera-left={-4}
+          shadow-camera-right={4}
+          shadow-camera-top={4}
+          shadow-camera-bottom={-4}
+          shadow-camera-near={1}
+          shadow-camera-far={18}
+          shadow-normalBias={0.025}
+          shadow-bias={-0.0001}
+          shadow-radius={4}
+        />
+        <directionalLight
+          position={[4, 3, 6]}
+          target={lightTarget}
+          intensity={0.85}
+          color="#9cbbd2"
+        />
+      </group>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, -0.665, 0]}
@@ -576,50 +769,101 @@ function SceneContents(props: GardenSceneProps) {
         <planeGeometry args={[200, 200]} />
         <meshStandardMaterial color="#182723" roughness={1} />
       </mesh>
-      <GardenBed onClick={place} />
-      <WorkshopProps motion={props.motion} />
-      <HedgeBackdrop />
-      <Fireflies motion={props.motion} />
-      {props.plants.map((plant) => (
-        <Specimen
-          key={plant.id}
-          plant={plant}
-          month={props.month}
-          selected={props.selectedId === plant.id}
-          mode={props.mode}
-          motion={props.motion}
-          onSelect={props.onSelect}
-          onMove={props.onMove}
-          setDragging={setDragging}
+      <group
+        ref={world}
+        visible={!entryActive}
+        position={entryActive ? ENTRY_GARDEN_OFFSET : [0, 0, 0]}
+      >
+        <GardenBed onClick={place} />
+        <WorkshopProps motion={props.motion} />
+        <HedgeBackdrop />
+        <Fireflies motion={props.motion} />
+        {props.plants.map((plant) => (
+          <Specimen
+            key={plant.id}
+            interactive={!entryActive}
+            plant={plant}
+            month={props.month}
+            selected={props.selectedId === plant.id}
+            mode={props.mode}
+            motion={props.motion}
+            onSelect={props.onSelect}
+            onMove={props.onMove}
+            setDragging={setDragging}
+          />
+        ))}
+      </group>
+      {entryActive && (
+        <group ref={cottage}>
+          <EntryBoundary onUnavailable={props.onEntryUnavailable}>
+            <Suspense fallback={null}>
+              <LazyCottage
+                motion={props.motion}
+                opening={Boolean(props.entryOpening)}
+                doorProgress={doorProgress}
+                onReady={() => props.onEntryReady?.()}
+                onEnter={() => props.onEnter?.()}
+              />
+            </Suspense>
+          </EntryBoundary>
+        </group>
+      )}
+      {!entryActive && (
+        <OrbitControls
+          ref={controls}
+          makeDefault
+          enabled={props.mode === "view" && !dragging}
+          enablePan={false}
+          enableZoom={false}
+          enableDamping={props.motion}
+          dampingFactor={0.09}
+          rotateSpeed={0.55}
+          minPolarAngle={0.45}
+          maxPolarAngle={1.18}
+          minAzimuthAngle={-0.9}
+          maxAzimuthAngle={1.35}
+          target={[0, 0.5, 0]}
         />
-      ))}
-      <OrbitControls
-        ref={controls}
-        makeDefault
-        enabled={props.mode === "view" && !dragging}
-        enablePan={false}
-        enableZoom={false}
-        enableDamping={props.motion}
-        dampingFactor={0.09}
-        rotateSpeed={0.55}
-        minPolarAngle={0.45}
-        maxPolarAngle={1.18}
-        minAzimuthAngle={-0.9}
-        maxAzimuthAngle={1.35}
-        target={[0, 0.5, 0]}
-      />
+      )}
       <DuskCompositor />
     </>
   );
 }
 
 export default function GardenScene(props: GardenSceneProps) {
+  const [contextLost, setContextLost] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasReadyRef = useRef(props.onCanvasReady);
+  canvasReadyRef.current = props.onCanvasReady;
+  const unavailableRef = useRef(props.onEntryUnavailable);
+  unavailableRef.current = props.onEntryUnavailable;
+  const handleContextLost = useCallback(() => {
+    setContextLost(true);
+    canvasReadyRef.current?.(null);
+    unavailableRef.current?.();
+  }, []);
+  useEffect(
+    () => () =>
+      canvasRef.current?.removeEventListener(
+        "webglcontextlost",
+        handleContextLost,
+      ),
+    [handleContextLost],
+  );
+  const fallback = (
+    <div className="scene-fallback">
+      <p>Your browser could not open the 3D garden.</p>
+      <p>Your plant list and saved designs remain available below.</p>
+    </div>
+  );
+  if (contextLost) return fallback;
   return (
     <Canvas
       shadows="soft"
       frameloop="demand"
+      resize={{ offsetSize: true }}
       dpr={[1, 1.5]}
-      camera={{ position: [5, 5, 7], fov: 31, near: 0.1, far: 50 }}
+      camera={{ position: [5, 5, 7], fov: 31, near: 0.05, far: 60 }}
       gl={{
         antialias: true,
         alpha: true,
@@ -631,6 +875,8 @@ export default function GardenScene(props: GardenSceneProps) {
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
+        canvasRef.current = gl.domElement;
+        gl.domElement.addEventListener("webglcontextlost", handleContextLost);
         props.onCanvasReady?.(gl.domElement);
       }}
       style={{
@@ -638,12 +884,7 @@ export default function GardenScene(props: GardenSceneProps) {
         height: "100%",
         touchAction: props.mode === "view" ? "pan-y" : "auto",
       }}
-      fallback={
-        <div className="scene-fallback">
-          <p>Your browser could not open the 3D garden.</p>
-          <p>Your plant list and saved designs remain available below.</p>
-        </div>
-      }
+      fallback={fallback}
     >
       <SceneContents {...props} />
     </Canvas>
