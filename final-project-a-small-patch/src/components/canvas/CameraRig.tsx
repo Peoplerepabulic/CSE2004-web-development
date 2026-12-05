@@ -1,0 +1,201 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import type { MutableRefObject } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { MathUtils, PerspectiveCamera, Vector3 } from "three";
+import { cameraDefaults } from "../../data/gardenData";
+import type { CameraView, Vec3 } from "../../data/gardenData";
+import { useGardenStore } from "../../store/useGardenStore";
+import {
+  boundCameraView,
+  getCameraFov,
+  stepCameraTransition,
+} from "./cameraTransition";
+
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function subscribeMotion(callback: () => void) {
+  const query = window.matchMedia(motionQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+export type CameraKeyboard = MutableRefObject<
+  ((key: string) => boolean) | null
+>;
+
+export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
+  const controls = useRef<OrbitControlsImpl>(null);
+  const animation = useRef<CameraView | null>(null);
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
+  const destination = useGardenStore((state) => state.cameraView);
+  const revision = useGardenStore((state) => state.overviewRevision);
+  const postcard = useGardenStore((state) => state.isPostcardMode);
+  const reduced = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(motionQuery).matches,
+    () => true,
+  );
+
+  const cancelTransition = useCallback(() => {
+    animation.current = null;
+    if (controls.current) {
+      controls.current.enabled = true;
+      controls.current.enableDamping = !reduced;
+    }
+  }, [reduced]);
+  const cancelRef = useRef(cancelTransition);
+  cancelRef.current = cancelTransition;
+
+  useLayoutEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const aspect = size.width / Math.max(1, size.height);
+    camera.fov = getCameraFov(aspect, postcard);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, postcard, invalidate]);
+
+  useLayoutEffect(() => {
+    const orbit = controls.current;
+    if (!orbit) return;
+    // Stop residual damping before the rig becomes the sole camera writer.
+    orbit.enableDamping = false;
+    orbit.update();
+    const goal = boundCameraView(destination);
+    if (reduced) {
+      animation.current = null;
+      camera.position.set(...goal.position);
+      orbit.target.set(...goal.target);
+      orbit.update();
+      orbit.enabled = true;
+    } else {
+      animation.current = goal;
+      orbit.enabled = false;
+    }
+    invalidate();
+  }, [camera, destination, revision, reduced, invalidate]);
+
+  useFrame((_, delta) => {
+    const orbit = controls.current;
+    const goal = animation.current;
+    if (!orbit || !goal) return;
+    const current: CameraView = {
+      position: camera.position.toArray() as Vec3,
+      target: orbit.target.toArray() as Vec3,
+    };
+    const next = stepCameraTransition(current, goal, delta, reduced);
+    camera.position.set(...next.view.position);
+    orbit.target.set(...next.view.target);
+    orbit.update();
+    if (next.settled) cancelTransition();
+    else invalidate();
+  });
+
+  useEffect(() => {
+    const element = gl.domElement;
+    // Capture phase restores OrbitControls before its own pointer/wheel listener.
+    const interrupt = () => {
+      if (animation.current) cancelRef.current();
+    };
+    element.addEventListener("pointerdown", interrupt, true);
+    element.addEventListener("wheel", interrupt, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      element.removeEventListener("pointerdown", interrupt, true);
+      element.removeEventListener("wheel", interrupt, true);
+      animation.current = null;
+    };
+  }, [gl]);
+
+  useEffect(() => {
+    keyboard.current = (key) => {
+      const orbit = controls.current;
+      if (!orbit) return false;
+      if (
+        key === "Escape" &&
+        useGardenStore.getState().editingMode.type !== "browse"
+      ) {
+        useGardenStore.getState().cancelEditing();
+        return true;
+      }
+      if (
+        ![
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowUp",
+          "ArrowDown",
+          "+",
+          "=",
+          "-",
+          "_",
+          "Home",
+        ].includes(key)
+      )
+        return false;
+      if (key === "Home") {
+        useGardenStore.getState().resetOverview();
+        return true;
+      }
+      cancelTransition();
+      orbit.enableDamping = false;
+      orbit.update();
+      if (key === "ArrowLeft" || key === "ArrowRight") {
+        orbit.setAzimuthalAngle(
+          orbit.getAzimuthalAngle() + (key === "ArrowLeft" ? 0.14 : -0.14),
+        );
+      } else if (key === "ArrowUp" || key === "ArrowDown") {
+        orbit.setPolarAngle(
+          MathUtils.clamp(
+            orbit.getPolarAngle() + (key === "ArrowUp" ? -0.1 : 0.1),
+            cameraDefaults.minPolarAngle,
+            cameraDefaults.maxPolarAngle,
+          ),
+        );
+      } else {
+        const offset = new Vector3().subVectors(camera.position, orbit.target);
+        const radius = MathUtils.clamp(
+          offset.length() * (key === "+" || key === "=" ? 0.9 : 1.1),
+          cameraDefaults.minDistance,
+          cameraDefaults.maxDistance,
+        );
+        camera.position.copy(orbit.target).add(offset.setLength(radius));
+      }
+      orbit.update();
+      orbit.enableDamping = !reduced;
+      invalidate();
+      return true;
+    };
+    return () => {
+      keyboard.current = null;
+    };
+  }, [camera, invalidate, keyboard, cancelTransition, reduced]);
+
+  return (
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      target={cameraDefaults.target}
+      minDistance={cameraDefaults.minDistance}
+      maxDistance={cameraDefaults.maxDistance}
+      minPolarAngle={cameraDefaults.minPolarAngle}
+      maxPolarAngle={cameraDefaults.maxPolarAngle}
+      enablePan={false}
+      enableDamping={!reduced}
+      dampingFactor={0.075}
+      rotateSpeed={0.65}
+      zoomSpeed={0.75}
+      autoRotate={false}
+    />
+  );
+}

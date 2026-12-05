@@ -1,0 +1,162 @@
+import type { GardenModel } from "../../../data/gardenData";
+import ModelSlot from "../ModelSlot";
+import { Beam, GlassPanel, Pot, Sprout } from "../GardenPrimitives";
+
+function Greenhouse() {
+  const x = 1.48;
+  const z = 1.18;
+  const eave = 1.85;
+  const ridge = 2.7;
+  return (
+    <group>
+      <mesh position={[0, 0.09, 0]} castShadow receiveShadow>
+        <boxGeometry args={[3.17, 0.18, 2.56]} />
+        <meshStandardMaterial color="#dbc3a1" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 0.19, 0]} receiveShadow>
+        <boxGeometry args={[2.87, 0.035, 2.25]} />
+        <meshStandardMaterial color="#ead8ba" roughness={0.95} />
+      </mesh>
+      {[-x, x].map((side) => (
+        <group key={side}>
+          {[-z, 0, z].map((depth) => (
+            <Beam
+              key={depth}
+              from={[side, 0.18, depth]}
+              to={[side, eave, depth]}
+            />
+          ))}
+          {[0.25, 0.93, eave].map((y) => (
+            <Beam key={y} from={[side, y, -z]} to={[side, y, z]} />
+          ))}
+          <GlassPanel
+            corners={[
+              [side, 0.25, -z],
+              [side, eave, -z],
+              [side, eave, z],
+              [side, 0.25, z],
+            ]}
+          />
+          <GlassPanel
+            corners={[
+              [side, eave, -z],
+              [0, ridge, -z],
+              [0, ridge, z],
+              [side, eave, z],
+            ]}
+          />
+        </group>
+      ))}
+      {[-z, 0, z].map((depth) => (
+        <group key={depth}>
+          <Beam from={[-x, eave, depth]} to={[0, ridge, depth]} />
+          <Beam from={[0, ridge, depth]} to={[x, eave, depth]} />
+        </group>
+      ))}
+      <Beam
+        from={[0, ridge, -z - 0.09]}
+        to={[0, ridge, z + 0.09]}
+        width={0.09}
+      />
+      <Beam from={[-x, eave, -z]} to={[x, eave, -z]} />
+      <Beam from={[-x, 0.93, -z]} to={[x, 0.93, -z]} />
+      <Beam from={[0, 0.18, -z]} to={[0, ridge, -z]} />
+      <GlassPanel
+        corners={[
+          [-x, 0.25, -z],
+          [-x, eave, -z],
+          [x, eave, -z],
+          [x, 0.25, -z],
+        ]}
+      />
+      <Beam from={[-x, eave, z]} to={[x, eave, z]} />
+      {[-0.46, 0.46].map((side) => (
+        <Beam
+          key={side}
+          from={[side, 0.18, z]}
+          to={[side, eave, z]}
+          color="#729480"
+          width={0.085}
+        />
+      ))}
+      <GlassPanel
+        corners={[
+          [-x, 0.25, z],
+          [-x, eave, z],
+          [-0.46, eave, z],
+          [-0.46, 0.25, z],
+        ]}
+      />
+      <GlassPanel
+        corners={[
+          [0.46, 0.25, z],
+          [0.46, eave, z],
+          [x, eave, z],
+          [x, 0.25, z],
+        ]}
+      />
+      <group position={[0.48, 0, z + 0.01]} rotation={[0, -0.3, 0]}>
+        <Beam from={[0, 0.22, 0]} to={[0, 1.77, 0]} color="#729480" />
+        <Beam from={[0.78, 0.22, 0]} to={[0.78, 1.77, 0]} color="#729480" />
+        {[0.22, 0.95, 1.77].map((y) => (
+          <Beam key={y} from={[0, y, 0]} to={[0.78, y, 0]} color="#729480" />
+        ))}
+        <GlassPanel
+          corners={[
+            [0.04, 0.26, 0],
+            [0.04, 1.73, 0],
+            [0.74, 1.73, 0],
+            [0.74, 0.26, 0],
+          ]}
+        />
+        <mesh position={[0.65, 0.98, 0.06]}>
+          <sphereGeometry args={[0.055, 8, 6]} />
+          <meshStandardMaterial
+            color="#a48553"
+            roughness={0.5}
+            metalness={0.35}
+          />
+        </mesh>
+      </group>
+      <mesh position={[-0.72, 0.66, -0.15]} castShadow receiveShadow>
+        <boxGeometry args={[0.7, 0.09, 1.5]} />
+        <meshStandardMaterial color="#b69c78" roughness={0.95} />
+      </mesh>
+      {[-0.68, 0.42].map((depth) => (
+        <group key={depth}>
+          <Beam
+            from={[-0.92, 0.2, depth]}
+            to={[-0.92, 0.64, depth]}
+            color="#a98f6e"
+          />
+          <Pot position={[-0.72, 0.71, depth]} size={0.55} color="#ce947c" />
+          <group position={[-0.72, 0.985, depth]} scale={0.65}>
+            <Sprout color="#8eab80" height={0.65} />
+          </group>
+        </group>
+      ))}
+      <Pot position={[0.7, 0.21, -0.55]} size={0.88} color="#bd957b" />
+      <group position={[0.7, 0.65, -0.55]}>
+        <Sprout color="#6f956f" height={1.1} />
+      </group>
+      <mesh position={[0, 0.105, z + 0.35]} receiveShadow>
+        <boxGeometry args={[1.03, 0.15, 0.5]} />
+        <meshStandardMaterial color="#e6cfad" roughness={1} />
+      </mesh>
+    </group>
+  );
+}
+
+export default function GreenhouseZone({
+  model,
+}: {
+  model?: GardenModel;
+} = {}) {
+  return (
+    <group>
+      <ModelSlot model={model}>
+        <Greenhouse />
+      </ModelSlot>
+    </group>
+  );
+}

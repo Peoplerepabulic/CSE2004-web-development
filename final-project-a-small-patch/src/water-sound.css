@@ -1,0 +1,42 @@
+.water-sound-toggle {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #233e4626;
+  border-radius: 50%;
+  background: #ffffff99;
+  color: #526b70;
+}
+.water-sound-toggle:hover {
+  background: #fff;
+}
+.water-sound-toggle[aria-pressed="true"] {
+  background: #426d5c;
+  color: white;
+}
+@media (max-width: 380px) {
+  .dock-tool {
+    font-size: 0.6875rem;
+  }
+  .garden-header {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  .garden-header .brand-link {
+    gap: 6px;
+  }
+  .garden-header .brand-name {
+    font-size: 0.875rem;
+  }
+  .garden-header .brand-mark {
+    width: 26px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .garden-header .reset-view {
+    padding-inline: 8px;
+  }
+}

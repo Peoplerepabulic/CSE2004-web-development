@@ -1,0 +1,140 @@
+import type { GardenModel, Vec3, ZoneId } from "./gardenTypes";
+
+export type PlantId =
+  | "coral-flowers"
+  | "golden-flowers"
+  | "violet-flowers"
+  | "nursery-sage"
+  | "nursery-coral"
+  | "nursery-gold";
+export type PlantVisualKind = "tree" | "flower" | "seedling";
+export type GrowthStageId = "seed" | "sprout" | "mature" | "bloom";
+
+export interface GrowthStageConfig {
+  stage: GrowthStageId;
+  /** Fraction of an illustrative simulation, never a biological estimate. */
+  startsAt: number;
+  scale: number;
+}
+
+export interface PlantGrowthConfig {
+  kind: "illustrative-simulation";
+  /** Active watered growth time in this illustrative simulation. */
+  durationSeconds: number;
+  stages: readonly GrowthStageConfig[];
+}
+
+export interface PlantDefinition {
+  id: PlantId;
+  zoneId: ZoneId;
+  label: string;
+  description: string;
+  /** Initial position relative to the owning zone; live instances use world coordinates. */
+  position: Vec3;
+  cameraOffset: Vec3;
+  kind: PlantVisualKind;
+  color: `#${string}`;
+  scale: number;
+  /** Optional .glb replacement; the procedural silhouette remains the fallback. */
+  model?: GardenModel;
+  growth: PlantGrowthConfig;
+}
+
+export type GardenPlant = PlantDefinition;
+
+export const GROWTH_STAGES: readonly GrowthStageConfig[] = [
+  { stage: "seed", startsAt: 0, scale: 0.12 },
+  { stage: "sprout", startsAt: 0.2, scale: 0.3 },
+  { stage: "mature", startsAt: 0.55, scale: 0.9 },
+  { stage: "bloom", startsAt: 1, scale: 1 },
+];
+const growthConfig = (durationSeconds: number): PlantGrowthConfig => ({
+  kind: "illustrative-simulation",
+  durationSeconds,
+  stages: GROWTH_STAGES,
+});
+
+// Decorative visual forms, not identified botanical species. The durations
+// below are simulation design values, not botanical growth advice.
+export const plantCatalog: PlantDefinition[] = [
+  {
+    id: "coral-flowers",
+    zoneId: "flowerbeds",
+    label: "Coral blossom tree",
+    description:
+      "A small tree with rounded coral blossoms and a branching silhouette.",
+    position: [-1.05, 0, -0.45],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "tree",
+    color: "#cf877a",
+    scale: 1,
+    growth: growthConfig(180),
+  },
+  {
+    id: "golden-flowers",
+    zoneId: "flowerbeds",
+    label: "Golden flower cluster",
+    description:
+      "A cluster of warm golden flowers with a low, open silhouette.",
+    position: [0, 0, 0.15],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "flower",
+    color: "#d5b86f",
+    scale: 0.9,
+    growth: growthConfig(90),
+  },
+  {
+    id: "violet-flowers",
+    zoneId: "flowerbeds",
+    label: "Violet flower spires",
+    description: "Upright violet flowers add a taller rhythm to the bed.",
+    position: [0.9, 0, 0.9],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "flower",
+    color: "#a49acb",
+    scale: 1.05,
+    growth: growthConfig(105),
+  },
+  {
+    id: "nursery-sage",
+    zoneId: "nursery",
+    label: "Green seedling",
+    description: "Fresh green leaves rise from a small nursery pot.",
+    position: [-0.95, 0, 0],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "seedling",
+    color: "#8ca68b",
+    scale: 0.55,
+    growth: growthConfig(60),
+  },
+  {
+    id: "nursery-coral",
+    zoneId: "nursery",
+    label: "Copper seedling",
+    description:
+      "A compact plant with copper-tinted leaves in a warm clay pot.",
+    position: [0, 0, 0],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "seedling",
+    color: "#c99180",
+    scale: 0.62,
+    growth: growthConfig(75),
+  },
+  {
+    id: "nursery-gold",
+    zoneId: "nursery",
+    label: "Gold seedling",
+    description:
+      "A small seedling with muted golden foliage in its nursery pot.",
+    position: [0.95, 0, 0],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "seedling",
+    color: "#b7ad74",
+    scale: 0.5,
+    growth: growthConfig(60),
+  },
+];
+
+export function getCatalogPlant(id: string): PlantDefinition | undefined {
+  return plantCatalog.find((plant) => plant.id === id);
+}

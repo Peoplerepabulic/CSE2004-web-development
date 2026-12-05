@@ -1,3 +1,5 @@
+> Historical scope — 5 December 2026: the content below records the earlier dusk apothecary/native-plant planner and its revision-specific verification. The active App is now a standalone island garden whose current first phase contains a static four-zone scene and camera exploration; free planting/arrangement is planned. See [ISLAND-GARDEN.md](ISLAND-GARDEN.md) for the current specification and [LEGACY-GARDEN.md](LEGACY-GARDEN.md) for the archived README and historical verification tables. The older phase numbers, feature claims, and checks below do not describe or verify the replacement. Legacy source remains unimported, with no legacy route; rollback reference: `daffee1b6e65c5fe24d8e133ae7ec35aa7bcfe83`.
+
 # A hedge witch's apothecary at dusk
 
 A Small Patch keeps its native-plant garden planner inside a quiet outdoor apothecary setting. The editable bed remains the center of attention. A low stone boundary, crooked timber, tied herb bundles and one warm window sit behind it; a lantern and candles bring small pools of amber light to the foreground. Cool moonlight separates the plant silhouettes from the blue-green dusk.

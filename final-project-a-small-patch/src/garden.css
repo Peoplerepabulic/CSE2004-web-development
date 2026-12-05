@@ -1,0 +1,354 @@
+@import "tailwindcss" source(none);
+@source "./App.tsx";
+@source "./components";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --color-ink: #233e46;
+  --color-slate: #526b70;
+  --color-moss: #426d5c;
+  --color-clay: #ba725b;
+  --color-sky: #e8f3f8;
+}
+
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+    background: #e8f3f8;
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid #426d5c;
+    outline-offset: 4px;
+  }
+  ::selection {
+    color: #233e46;
+    background: #c7d8a8;
+  }
+}
+
+.garden-app {
+  min-height: 100svh;
+  background: radial-gradient(
+    ellipse at 63% 30%,
+    #f5fafb 0,
+    #e8f3f8 52%,
+    #d8e8ec 100%
+  );
+}
+.garden-header {
+  position: relative;
+  z-index: 2;
+  padding: 24px 44px 12px;
+}
+.brand-link {
+  color: inherit;
+  text-decoration: none;
+}
+.brand-mark {
+  flex-shrink: 0;
+}
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 30;
+  padding: 12px 18px;
+  color: white;
+  background: #233e46;
+  border-radius: 6px;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.garden-stage {
+  position: relative;
+  min-height: 640px;
+  height: clamp(640px, calc(100svh - 240px), 1000px);
+  isolation: isolate;
+}
+.scene-viewport {
+  position: absolute;
+  inset: 0;
+  left: 240px;
+}
+.scene-viewport canvas {
+  display: block;
+  touch-action: none;
+}
+.garden-scene {
+  width: 100%;
+  height: 100%;
+}
+.garden-scene:focus-visible {
+  outline: 2px solid #426d5c;
+  outline-offset: -8px;
+  border-radius: 16px;
+}
+.scene-fallback {
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  padding: 32px;
+  color: #233e46;
+  text-align: center;
+}
+.scene-fallback strong {
+  font-size: 1.25rem;
+}
+.scene-fallback p {
+  max-width: 420px;
+  margin: 0;
+  line-height: 1.65;
+}
+.garden-intro {
+  position: absolute;
+  z-index: 1;
+  top: 52px;
+  left: 48px;
+}
+.garden-title {
+  max-width: 390px;
+  font-size: clamp(2.5rem, 3.45vw, 3.75rem);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.scene-instructions {
+  position: absolute;
+  z-index: 1;
+  bottom: 22px;
+  left: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #526b70;
+  font-size: 0.75rem;
+}
+.scene-instructions span {
+  padding: 0 7px;
+}
+.stage-caption {
+  position: absolute;
+  right: 48px;
+  bottom: 22px;
+  font-size: 0.75rem;
+  color: #526b70;
+}
+.zone-overview {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin: 0 32px 24px;
+  padding: 27px 30px;
+  border: 1px solid #ffffffb3;
+  border-radius: 20px;
+  background: #ffffff73;
+  box-shadow: 0 8px 30px #54777908;
+  backdrop-filter: blur(16px);
+}
+.zone-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zone-summary {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.zone-symbol {
+  display: block;
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  background: #afcbb6;
+}
+.zone-symbol--greenhouse {
+  border: 1.5px solid #6c8c81;
+  border-radius: 3px 3px 1px 1px;
+  clip-path: polygon(50% 0, 100% 35%, 100% 100%, 0 100%, 0 35%);
+}
+.zone-symbol--flowerbeds {
+  background: #c88872;
+  border-radius: 45% 55% 38% 52%;
+  transform: rotate(-18deg);
+}
+.zone-symbol--nursery {
+  background: #8fa765;
+  border-radius: 100% 0 100% 0;
+}
+.zone-symbol--welcome {
+  background: #ad8c66;
+  width: 18px;
+  height: 13px;
+  margin-top: 3px;
+  border-radius: 3px;
+}
+.scene-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  color: #526b70;
+  font-size: 0.875rem;
+}
+.loading-seed {
+  width: 25px;
+  height: 35px;
+  border-radius: 100% 0 100% 0;
+  background: #93b28c;
+  transform: rotate(25deg);
+}
+
+@media (min-width: 1700px) {
+  .garden-app {
+    max-width: 2000px;
+    margin: 0 auto;
+  }
+  .garden-intro {
+    left: 7%;
+  }
+}
+@media (max-width: 1100px) {
+  .scene-viewport {
+    left: 0;
+  }
+  .garden-title {
+    font-size: 2.6rem;
+    max-width: 320px;
+  }
+  .garden-description {
+    max-width: 250px;
+  }
+  .zone-overview {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .zone-overview-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+  }
+  .zone-overview-heading h2 {
+    margin: 0;
+  }
+  .zone-list {
+    gap: 18px;
+  }
+}
+@media (max-width: 700px) {
+  .garden-header {
+    padding: 18px 20px 8px;
+  }
+  .brand-name {
+    font-size: 1rem;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .header-note {
+    display: none;
+  }
+  .reset-view {
+    padding-inline: 12px;
+    font-size: 0.75rem;
+  }
+  .garden-stage {
+    height: 680px;
+    min-height: 0;
+  }
+  .garden-intro {
+    top: 30px;
+    left: 24px;
+    right: 24px;
+  }
+  .garden-title {
+    max-width: none;
+    font-size: clamp(2.15rem, 8.5vw, 3rem);
+  }
+  .garden-description {
+    max-width: 310px;
+    font-size: 0.875rem;
+    margin-top: 14px;
+  }
+  .scene-viewport {
+    top: 180px;
+    bottom: 30px;
+  }
+  .scene-instructions {
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    justify-content: center;
+    font-size: 0.6875rem;
+  }
+  .stage-caption {
+    display: none;
+  }
+  .zone-overview {
+    margin: 0 16px 20px;
+    padding: 22px 20px;
+    border-radius: 16px;
+  }
+  .zone-overview-heading {
+    display: block;
+  }
+  .zone-overview-heading h2 {
+    margin-top: 8px;
+  }
+  .zone-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 18px;
+  }
+  .zone-summary {
+    gap: 8px;
+  }
+  .zone-symbol {
+    width: 14px;
+    height: 14px;
+    margin-top: 3px;
+  }
+  .zone-summary p {
+    font-size: 0.8125rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+  }
+}
