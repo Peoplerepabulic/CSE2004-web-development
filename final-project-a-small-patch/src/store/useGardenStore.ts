@@ -19,6 +19,12 @@ import {
 } from "../data/gardenData";
 import type { CameraView, GardenPlacement, Vec3 } from "../data/gardenData";
 import {
+  ST_LOUIS_LOCATION,
+  isWeatherLocation,
+  locationKey,
+} from "../data/weather";
+import type { WeatherLocation } from "../data/weather";
+import {
   WATER_COOLDOWN_MS,
   WATER_GROWTH_BOOST,
   growPlacement,
@@ -36,6 +42,12 @@ import {
 
 export type TimeOfDay = "day" | "dusk" | "night";
 export type Weather = "clear" | "rain";
+export type AtmosphereMode = "manual" | "live";
+export interface LiveAtmosphere {
+  timeOfDay: TimeOfDay;
+  weather: Weather;
+  cloudCover: number;
+}
 export type ViewMode = "garden" | "list";
 export type EditingMode =
   | { type: "browse" }
@@ -68,6 +80,11 @@ export interface GardenStore extends PersistenceNotice {
   cameraView: CameraView;
   timeOfDay: TimeOfDay;
   weather: Weather;
+  manualTimeOfDay: TimeOfDay;
+  manualWeather: Weather;
+  atmosphereMode: AtmosphereMode;
+  weatherLocation: WeatherLocation;
+  liveCloudCover: number | null;
   isPostcardMode: boolean;
   viewMode: ViewMode;
   isDrawerOpen: boolean;
@@ -77,6 +94,10 @@ export interface GardenStore extends PersistenceNotice {
   resetOverview: () => void;
   setTimeOfDay: (time: TimeOfDay) => void;
   setWeather: (weather: Weather) => void;
+  setAtmosphereMode: (mode: AtmosphereMode) => void;
+  setWeatherLocation: (location: WeatherLocation) => void;
+  applyLiveAtmosphere: (key: string, atmosphere: LiveAtmosphere) => boolean;
+  resetLiveAtmosphere: () => void;
   enterPostcard: () => void;
   exitPostcard: () => void;
   setViewMode: (mode: ViewMode) => void;
@@ -99,10 +120,13 @@ export function createGardenStore(storage: GardenStorage | null = null) {
   let wateringSequence = 0;
   const lastWatered = new Map<string, number>();
   const persistence = createGardenPersistence(storage);
+  // Live conditions are transient; save the visitor's retained manual choices.
   const partialize = (state: GardenStore): SavedGarden => ({
     placements: state.placements,
-    timeOfDay: state.timeOfDay,
-    weather: state.weather,
+    timeOfDay: state.manualTimeOfDay,
+    weather: state.manualWeather,
+    atmosphereMode: state.atmosphereMode,
+    weatherLocation: state.weatherLocation,
     selectedPlantId: state.selectedPlantId,
   });
   const creator = persist<GardenStore, [], [], SavedGarden>(
@@ -212,6 +236,11 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         cameraView: getOverviewCameraView(),
         timeOfDay: "day",
         weather: "clear",
+        manualTimeOfDay: "day",
+        manualWeather: "clear",
+        atmosphereMode: "manual",
+        weatherLocation: { ...ST_LOUIS_LOCATION },
+        liveCloudCover: null,
         isPostcardMode: false,
         viewMode: "garden",
         isDrawerOpen: false,
@@ -223,20 +252,106 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         closeDrawer: resetOverview,
         resetOverview,
         setTimeOfDay: (time) => {
+          const state = get();
           if (
             (time !== "day" && time !== "dusk" && time !== "night") ||
-            time === get().timeOfDay
+            (state.atmosphereMode === "manual" &&
+              time === state.manualTimeOfDay)
           )
             return;
-          set({ timeOfDay: time });
+          set({
+            atmosphereMode: "manual",
+            manualTimeOfDay: time,
+            timeOfDay: time,
+            weather: state.manualWeather,
+            liveCloudCover: null,
+          });
         },
         setWeather: (weather) => {
+          const state = get();
           if (
             (weather !== "clear" && weather !== "rain") ||
-            weather === get().weather
+            (state.atmosphereMode === "manual" &&
+              weather === state.manualWeather)
           )
             return;
-          set({ weather });
+          set({
+            atmosphereMode: "manual",
+            manualWeather: weather,
+            weather,
+            timeOfDay: state.manualTimeOfDay,
+            liveCloudCover: null,
+          });
+        },
+        setAtmosphereMode: (mode) => {
+          const state = get();
+          if (
+            (mode !== "manual" && mode !== "live") ||
+            mode === state.atmosphereMode
+          )
+            return;
+          set({
+            atmosphereMode: mode,
+            timeOfDay: state.manualTimeOfDay,
+            weather: state.manualWeather,
+            liveCloudCover: null,
+          });
+        },
+        setWeatherLocation: (location) => {
+          if (!isWeatherLocation(location)) return;
+          const state = get();
+          if (
+            state.atmosphereMode === "live" &&
+            locationKey(location) === locationKey(state.weatherLocation)
+          )
+            return;
+          const { id, name, region, country, latitude, longitude } = location;
+          set({
+            weatherLocation: { id, name, region, country, latitude, longitude },
+            atmosphereMode: "live",
+            timeOfDay: state.manualTimeOfDay,
+            weather: state.manualWeather,
+            liveCloudCover: null,
+          });
+        },
+        applyLiveAtmosphere: (key, atmosphere) => {
+          const state = get();
+          if (
+            state.atmosphereMode !== "live" ||
+            key !== locationKey(state.weatherLocation) ||
+            !atmosphere ||
+            !["day", "dusk", "night"].includes(atmosphere.timeOfDay) ||
+            !["clear", "rain"].includes(atmosphere.weather) ||
+            !Number.isFinite(atmosphere.cloudCover) ||
+            atmosphere.cloudCover < 0 ||
+            atmosphere.cloudCover > 100
+          )
+            return false;
+          if (
+            state.timeOfDay !== atmosphere.timeOfDay ||
+            state.weather !== atmosphere.weather ||
+            state.liveCloudCover !== atmosphere.cloudCover
+          )
+            set({
+              timeOfDay: atmosphere.timeOfDay,
+              weather: atmosphere.weather,
+              liveCloudCover: atmosphere.cloudCover,
+            });
+          return true;
+        },
+        resetLiveAtmosphere: () => {
+          const state = get();
+          if (
+            state.timeOfDay === state.manualTimeOfDay &&
+            state.weather === state.manualWeather &&
+            state.liveCloudCover === null
+          )
+            return;
+          set({
+            timeOfDay: state.manualTimeOfDay,
+            weather: state.manualWeather,
+            liveCloudCover: null,
+          });
         },
         enterPostcard: () => {
           if (get().isPostcardMode) return;
@@ -474,11 +589,21 @@ export function createGardenStore(storage: GardenStorage | null = null) {
       version: GARDEN_STORAGE_VERSION,
       storage: persistence.adapter,
       partialize,
-      merge: (saved, current) => ({
-        ...current,
-        ...(validateSavedGarden(saved) ?? {}),
-        ...persistence.notice,
-      }),
+      merge: (saved, current) => {
+        const restored = validateSavedGarden(saved);
+        return {
+          ...current,
+          ...(restored
+            ? {
+                ...restored,
+                manualTimeOfDay: restored.timeOfDay,
+                manualWeather: restored.weather,
+                liveCloudCover: null,
+              }
+            : {}),
+          ...persistence.notice,
+        };
+      },
     },
   );
   // Connect persistence notices to the original Zustand setter, outside the

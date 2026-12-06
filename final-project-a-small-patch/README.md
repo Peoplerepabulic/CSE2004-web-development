@@ -1,11 +1,12 @@
 # A Small Patch — ZenGarden
 
-A quiet, standalone 3D garden for planting, arrangement, and gentle plant care. **ZenGarden Phase 3** adds atmosphere controls, an illustrated plant almanac, and local PNG postcards to the island, watering/growth tools, and autosave.
+A quiet, standalone 3D garden for planting, arrangement, and gentle plant care. The current revision adds **real weather from Open-Meteo** to the Phase 3 atmosphere controls, plant almanac, and local PNG postcards. Visitors can keep their own scene or let a chosen city shape its light and rain.
 
 ## Current scope
 
 - One Three.js island with a greenhouse, flowerbeds, nursery, and entrance; six decorative plant forms and up to 24 placed instances.
-- Daylight, Sunset, and Night lighting choices, plus Clear skies or Gentle rain. These are local scene settings, not a weather forecast.
+- Manual Daylight, Sunset, Night, Clear skies, and Gentle rain, plus an optional Real weather mode. St. Louis is the initial city; a city search can change it without requesting GPS.
+- Real weather shows the provider condition, Celsius temperature, cloud cover, and location-local sample time. Daylight and sunset determine lighting; cloud cover softens it without inventing rain. Unsupported snow/fog/hail are labelled honestly. Failed or expired requests restore the retained manual atmosphere.
 - A searchable almanac with all six varieties available, form filters, live garden/stage counts, and Plant this variety. It uses illustrated forms and explicitly simulated growth times.
 - Postcard mode hides editing UI while retaining camera orbit/zoom; Save PNG captures the rendered garden locally, with a readiness/error state and a repeat-download link.
 - A floating Observe, Seeds, Water, Plants, Undo, and Redo dock. Seeds enables continuous canvas planting; Water lets visitors click a plant to water it.
@@ -44,25 +45,25 @@ The stack includes React 19, TypeScript, Vite 7, Three.js, React Three Fiber 9, 
 
 ## Source and saved data
 
-[`docs/ISLAND-GARDEN.md`](docs/ISLAND-GARDEN.md) describes component boundaries, growth math, clock/audio lifecycle, layout history, model references, and persistence.
+[`docs/ISLAND-GARDEN.md`](docs/ISLAND-GARDEN.md) describes component boundaries, growth math, clock/audio lifecycle, layout history, model references, and persistence. [`docs/REAL-WEATHER.md`](docs/REAL-WEATHER.md) records the API contract, attribution, refresh/failure rules, and current verification scope.
 
-The storage key remains `a-small-patch:zen-garden:v1`, while the saved envelope is now **version 3**. Versions 1 and 2 are validated and upgraded in memory with clear weather, preserving their raw save on read; the next real persisted change writes v3. The payload allows placements with growth/moisture, chosen catalog seed, time of day, and weather. Camera, inspected instance, drawer, editing mode, transient watering events, almanac/postcard UI, audio preference, and history are not persisted. Reload starts in Observe with fresh history and no time-away growth.
+The storage key remains `a-small-patch:zen-garden:v1`, while the saved envelope is now **version 4**. Versions 1–3 are validated and upgraded in memory without rewriting their raw save on read. The next genuine persisted change writes v4. The payload retains placements with growth/moisture, chosen catalog seed, manual time/weather, atmosphere source, and an explicitly copied city record. Live reports and effective live lighting/weather are transient; reload must obtain fresh data. Camera, inspected instance, drawer, editing mode, watering events, almanac/postcard UI, audio preference, and history are not persisted. Reload starts in Observe with fresh history and no time-away growth.
 
 Saves belong to this browser origin on this device. Clearing browser data removes them; another browser or preview port has separate storage. Save failures leave editing available with an explicit unsaved/recovery notice. The new store does not read or overwrite the earlier planner's `small-patch:plan:v1` key.
 
 ## Scope and course requirement
 
-The atmosphere, almanac, and PNG postcard features are implemented locally. There is no full ambient audio mixer, night soundscape, or alternate 2D/list mode. Optional gesture-enabled water sounds remain the only audio. PNG creation does not upload the garden or call an external API.
+The island rendering, almanac, and PNG postcard generation run locally. There is no full ambient audio mixer, night soundscape, or alternate 2D/list mode. Optional gesture-enabled water sounds remain the only audio. PNG creation does not upload the garden or call an external API.
 
-The active app still does not call an external API. The retained GBIF module and its older successful requests do not fulfill the course requirement. A later species-aware feature needs verified scientific identities; decorative forms must not be presented as species-specific records without that mapping.
+The active app now calls the Open-Meteo geocoding and current-weather APIs when the visitor uses Real weather or searches for a city. This is the implemented external-API feature; its current verification is recorded separately below. The retained GBIF module remains unimported, and decorative forms are not presented as scientifically identified species.
 
 ## Verification status
 
-The final production build passed TypeScript and Vite compilation, and **95 automated tests passed**. The actual shared GrowthClock component also passed **18 isolated harness checks**, including simulated visibility and rain conditions. A separate postcard-controls harness passed readiness, duplicate-request, error, object-URL cleanup, and pending-unmount checks. These harness conditions are simulated.
+For the real-weather revision dated **2026-12-06**, **140 automated tests pass**: 17 weather-client, 16 lifecycle-controller, and 12 live-weather store/persistence cases alongside the existing 95 tests. The final production build, including the attribution text adjustment, passed strict TypeScript and Vite compilation. Localhost browser QA verified real St. Louis, Tokyo, and London responses, city search and empty results, manual restoration, v3 garden restoration, live-city persistence on reload, ongoing plant care/editing, and 390px/320px layouts. The current browser console had no errors or warnings. See [the precise verification record and screenshots](docs/REAL-WEATHER.md#verification--2026-12-06).
 
-Live localhost browser QA verified v2 save migration, planting through the almanac, reload with 11 plants and Night/Rain retained, rain-driven growth from Seed to Bloom, Sunset/Night fireflies, and an actual UI-free [1440×900 PNG postcard](docs/qa/zen-phase3-postcard-night-rain.png). Mobile almanac search/filter/plant/Escape flows passed, including preserving the underlying planting mode and readable selected details at 390px. Full-island postcard framing and controls fit at 390px and 320px, with no horizontal overflow at 320px. Captured console logs contained no errors or warnings. See [the verification record and screenshots](docs/ISLAND-GARDEN.md#current-phase-3-verification) for exact scope.
+The postcard flow displayed readiness and a generated blob download link; this revision did not inspect the PNG image or verify native file delivery. Offline/stale/request-race coverage uses simulated tests, not real-browser failure injection. Publication status is confirmed separately by the Sites deployment result.
 
-Real OS reduced motion and physical touch were not tested. Public hosting access was verified; publication of this revision is pending the release result, and deployed-origin persistence was not re-tested. The active external API requirement remains outstanding. Earlier watering and persistence evidence remains scoped to [Phase 2](docs/ISLAND-GARDEN.md#historical-zengarden-phase-2-evidence).
+The previous v3 Phase 3 revision passed its production build and 95 automated tests, plus the separately described component harnesses and localhost browser flows. Its almanac, rain-growth, mobile framing, and actual PNG evidence remain [historical Phase 3 evidence](docs/ISLAND-GARDEN.md#historical-zengarden-phase-3-evidence-v3). They do not establish the new real-weather UI, v4 migration, or current deployment behavior. Real OS reduced motion, physical touch, and deployed-origin persistence are not claimed for this revision.
 
 ## Earlier implementations
 

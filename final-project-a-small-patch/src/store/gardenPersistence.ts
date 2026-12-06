@@ -1,6 +1,8 @@
 import type { PersistStorage } from "zustand/middleware";
 import { gardenPlants, gardenZones } from "../data/gardenData";
 import type { GardenPlacement } from "../data/gardenData";
+import { ST_LOUIS_LOCATION, isWeatherLocation } from "../data/weather";
+import type { WeatherLocation } from "../data/weather";
 import {
   MAX_PLANTS,
   getGroundHeight,
@@ -9,7 +11,7 @@ import {
 
 export const GARDEN_STORAGE_KEY = "a-small-patch:zen-garden:v1";
 // Keep the isolated key stable so existing v1 gardens can be read in place.
-export const GARDEN_STORAGE_VERSION = 3;
+export const GARDEN_STORAGE_VERSION = 4;
 export type PersistenceStatus = "ready" | "saved" | "unavailable" | "recovery";
 export interface PersistenceNotice {
   persistenceStatus: PersistenceStatus;
@@ -20,6 +22,8 @@ export interface SavedGarden {
   placements: GardenPlacement[];
   timeOfDay: "day" | "dusk" | "night";
   weather: "clear" | "rain";
+  atmosphereMode: "manual" | "live";
+  weatherLocation: WeatherLocation;
   selectedPlantId: string | null;
 }
 /** Synchronous LocalStorage contract; tests can supply an isolated in-memory store. */
@@ -41,7 +45,12 @@ export function validateSavedGarden(
   value: unknown,
   version = GARDEN_STORAGE_VERSION,
 ): SavedGarden | null {
-  if (version !== 1 && version !== 2 && version !== GARDEN_STORAGE_VERSION)
+  if (
+    version !== 1 &&
+    version !== 2 &&
+    version !== 3 &&
+    version !== GARDEN_STORAGE_VERSION
+  )
     return null;
   if (
     !record(value) ||
@@ -49,8 +58,11 @@ export function validateSavedGarden(
     value.placements.length > MAX_PLANTS ||
     (value.timeOfDay !== "day" &&
       value.timeOfDay !== "night" &&
-      !(version === 3 && value.timeOfDay === "dusk")) ||
-    (version === 3 && value.weather !== "clear" && value.weather !== "rain")
+      !(version >= 3 && value.timeOfDay === "dusk")) ||
+    (version >= 3 && value.weather !== "clear" && value.weather !== "rain") ||
+    (version === 4 &&
+      ((value.atmosphereMode !== "manual" && value.atmosphereMode !== "live") ||
+        !isWeatherLocation(value.weatherLocation)))
   )
     return null;
   if (
@@ -106,10 +118,18 @@ export function validateSavedGarden(
     )
   )
     return null;
+  const location =
+    version === 4
+      ? (value.weatherLocation as WeatherLocation)
+      : ST_LOUIS_LOCATION;
+  const { id, name, region, country, latitude, longitude } = location;
   return {
     placements,
     timeOfDay: value.timeOfDay,
-    weather: version === 3 ? (value.weather as "clear" | "rain") : "clear",
+    weather: version >= 3 ? (value.weather as "clear" | "rain") : "clear",
+    atmosphereMode:
+      version === 4 ? (value.atmosphereMode as "manual" | "live") : "manual",
+    weatherLocation: { id, name, region, country, latitude, longitude },
     selectedPlantId:
       typeof value.selectedPlantId === "string" ? value.selectedPlantId : null,
   };
@@ -121,6 +141,7 @@ function readEnvelope(raw: string): SavedGarden | null {
     return record(envelope) &&
       (envelope.version === 1 ||
         envelope.version === 2 ||
+        envelope.version === 3 ||
         envelope.version === GARDEN_STORAGE_VERSION)
       ? validateSavedGarden(envelope.state, envelope.version)
       : null;

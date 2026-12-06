@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { CSSProperties } from "react";
 import { MotionConfig } from "framer-motion";
 import { GardenHeader } from "./components/ui/GardenHeader";
 import { ZoneOverview } from "./components/ui/ZoneOverview";
@@ -22,6 +23,8 @@ import { EnvironmentHUD } from "./components/ui/EnvironmentHUD";
 import { PlantAlmanac } from "./components/ui/PlantAlmanac";
 import { PostcardControls } from "./components/ui/PostcardControls";
 import type { CaptureGarden } from "./components/canvas/PostcardCapture";
+import { useRealWeather } from "./hooks/useRealWeather";
+import { getScenePalette } from "./components/canvas/scenePalettes";
 
 const Scene = lazy(() => import("./components/canvas/Scene"));
 
@@ -31,6 +34,10 @@ export default function App() {
   const statusMessage = useGardenStore((state) => state.statusMessage);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
+  const atmosphereMode = useGardenStore((state) => state.atmosphereMode);
+  const cloudCover = useGardenStore((state) => state.liveCloudCover);
+  const weatherLocation = useGardenStore((state) => state.weatherLocation);
+  const realWeather = useRealWeather();
   const postcard = useGardenStore((state) => state.isPostcardMode);
   const enterPostcard = useGardenStore((state) => state.enterPostcard);
   const [almanacOpen, setAlmanacOpen] = useState(false);
@@ -77,6 +84,17 @@ export default function App() {
         className={`garden-app zen-garden text-ink${postcard ? " is-postcard" : ""}`}
         data-time={timeOfDay}
         data-weather={weather}
+        style={
+          cloudCover === null
+            ? undefined
+            : ({
+                "--atmosphere-sky": getScenePalette(
+                  timeOfDay,
+                  weather,
+                  cloudCover,
+                ).background,
+              } as CSSProperties)
+        }
       >
         <GrowthClock />
         <div className="garden-chrome" hidden={postcard}>
@@ -89,14 +107,26 @@ export default function App() {
             aria-label="Garden atmosphere and collection"
           >
             <span className="atmosphere-summary">
-              {timeOfDay === "day"
-                ? "Daylight"
-                : timeOfDay === "dusk"
-                  ? "Sunset"
-                  : "Night"}{" "}
-              · {weather === "rain" ? "Gentle rain" : "Clear skies"}
+              {atmosphereMode === "live" ? (
+                realWeather.report ? (
+                  `${weatherLocation.name} · ${realWeather.report.condition} · ${Math.round(realWeather.report.temperatureC)}°C`
+                ) : realWeather.status === "error" ? (
+                  "Weather unavailable · Manual scene"
+                ) : (
+                  "Connecting to real weather…"
+                )
+              ) : (
+                <>
+                  {timeOfDay === "day"
+                    ? "Daylight"
+                    : timeOfDay === "dusk"
+                      ? "Sunset"
+                      : "Night"}{" "}
+                  · {weather === "rain" ? "Gentle rain" : "Clear skies"}
+                </>
+              )}
             </span>
-            <EnvironmentHUD />
+            <EnvironmentHUD realWeather={realWeather} />
             <button
               type="button"
               className="extras-button"

@@ -217,13 +217,13 @@ test("v1 and v2 migration retains raw bytes until a persisted change and default
     assert.equal(storage.writes, 0);
     store.getState().setWeather("rain");
     const saved = JSON.parse(storage.raw!);
-    assert.equal(saved.version, 3);
+    assert.equal(saved.version, GARDEN_STORAGE_VERSION);
     assert.equal(saved.state.weather, "rain");
     assert.deepEqual(saved.state.placements, store.getState().placements);
   }
 });
 
-test("v3 persists atmosphere and life but never postcard mode or transient work", () => {
+test("current saves persist atmosphere and life but never postcard mode or transient work", () => {
   const storage = new MemoryStorage();
   const store = createGardenStore(storage);
   store.getState().setTimeOfDay("dusk");
@@ -235,10 +235,12 @@ test("v3 persists atmosphere and life but never postcard mode or transient work"
   const raw = JSON.parse(storage.raw!);
   assert.equal(raw.version, GARDEN_STORAGE_VERSION);
   assert.deepEqual(Object.keys(raw.state).sort(), [
+    "atmosphereMode",
     "placements",
     "selectedPlantId",
     "timeOfDay",
     "weather",
+    "weatherLocation",
   ]);
   raw.state.isPostcardMode = true;
   storage.raw = JSON.stringify(raw);
@@ -280,7 +282,7 @@ test("malformed atmosphere and unsupported saves remain untouched by rain, time 
     { state: { ...state, weather: "snow" }, version: 3 },
     { state: { ...state, timeOfDay: "noon" }, version: 3 },
     { state: { ...state, timeOfDay: "dusk" }, version: 2 },
-    { state, version: 4 },
+    { state, version: 99 },
   ]) {
     assert.equal(validateSavedGarden(value.state, value.version), null);
     const storage = new MemoryStorage();
@@ -316,5 +318,5 @@ test("failed v2 migration writes preserve the original and explicit retry saves 
   const restored = createGardenStore(storage).getState();
   assert.equal(restored.weather, "rain");
   assert.deepEqual(restored.placements, store.getState().placements);
-  assert.equal(JSON.parse(storage.raw!).version, 3);
+  assert.equal(JSON.parse(storage.raw!).version, GARDEN_STORAGE_VERSION);
 });

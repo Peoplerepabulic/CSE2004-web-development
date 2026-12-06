@@ -91,6 +91,38 @@ export const SCENE_PALETTES: Record<
   },
 };
 
-export function getScenePalette(timeOfDay: TimeOfDay, weather: Weather) {
-  return SCENE_PALETTES[timeOfDay][weather];
+function blendColor(from: string, to: string, amount: number) {
+  const channels = [1, 3, 5].map((start) => {
+    const a = parseInt(from.slice(start, start + 2), 16);
+    const b = parseInt(to.slice(start, start + 2), 16);
+    return Math.round(a + (b - a) * amount)
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
+/** Cloud cover softens the sky and sunlight without inventing precipitation. */
+export function getScenePalette(
+  timeOfDay: TimeOfDay,
+  weather: Weather,
+  cloudCover: number | null = null,
+): ScenePalette {
+  const base = SCENE_PALETTES[timeOfDay][weather];
+  if (cloudCover === null || !Number.isFinite(cloudCover) || weather === "rain")
+    return base;
+  const amount = Math.min(100, Math.max(0, cloudCover)) / 100;
+  const overcast = SCENE_PALETTES[timeOfDay].rain;
+  return {
+    background: blendColor(base.background, overcast.background, amount),
+    sky: blendColor(base.sky, overcast.sky, amount),
+    ground: blendColor(base.ground, overcast.ground, amount),
+    sun: blendColor(base.sun, overcast.sun, amount),
+    fill: blendColor(base.fill, overcast.fill, amount),
+    ambient: base.ambient + (overcast.ambient - base.ambient) * amount,
+    sunlight: base.sunlight + (overcast.sunlight - base.sunlight) * amount,
+    fillLight: base.fillLight + (overcast.fillLight - base.fillLight) * amount,
+    greenhouse:
+      base.greenhouse + (overcast.greenhouse - base.greenhouse) * amount,
+  };
 }

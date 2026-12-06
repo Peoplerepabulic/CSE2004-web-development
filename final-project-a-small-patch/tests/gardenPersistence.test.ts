@@ -11,6 +11,7 @@ import {
   validateSavedGarden,
 } from "../src/store/gardenPersistence.ts";
 import type { GardenStorage } from "../src/store/gardenPersistence.ts";
+import { ST_LOUIS_LOCATION } from "../src/data/weather.ts";
 
 class MemoryStorage implements GardenStorage {
   values = new Map<string, string>();
@@ -34,6 +35,8 @@ const savedState = () => ({
   placements: createInitialPlacements(),
   timeOfDay: "night",
   weather: "clear",
+  atmosphereMode: "manual",
+  weatherLocation: { ...ST_LOUIS_LOCATION },
   selectedPlantId: "golden-flowers",
 });
 const envelope = (state: unknown, version: number = GARDEN_STORAGE_VERSION) =>
@@ -83,10 +86,12 @@ test("persist restores a fresh store's layout, rotations, time and chosen seed w
   const raw = JSON.parse(storage.getItem(GARDEN_STORAGE_KEY)!);
   assert.equal(raw.version, GARDEN_STORAGE_VERSION);
   assert.deepEqual(Object.keys(raw.state).sort(), [
+    "atmosphereMode",
     "placements",
     "selectedPlantId",
     "timeOfDay",
     "weather",
+    "weatherLocation",
   ]);
 });
 
@@ -385,10 +390,12 @@ test("current saves restore exact vitality without offline catch-up, cooldowns o
   assert.deepEqual(restored.getState().past, []);
   const serialized = JSON.parse(storage.getItem(GARDEN_STORAGE_KEY)!);
   assert.deepEqual(Object.keys(serialized.state).sort(), [
+    "atmosphereMode",
     "placements",
     "selectedPlantId",
     "timeOfDay",
     "weather",
+    "weatherLocation",
   ]);
   assert.equal(restored.getState().waterPlant(id, 0), true);
   assert.equal(restored.getState().wateringEvent?.sequence, 1);

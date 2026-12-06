@@ -11,7 +11,11 @@ import { getScenePalette } from "./scenePalettes";
 export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
   const storedTime = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
-  const palette = getScenePalette(timeOfDay ?? storedTime, weather);
+  const cloudCover = useGardenStore((state) => state.liveCloudCover);
+  const palette = useMemo(
+    () => getScenePalette(timeOfDay ?? storedTime, weather, cloudCover),
+    [timeOfDay, storedTime, weather, cloudCover],
+  );
   const initial = useRef(palette).current;
   const sky = useRef<HemisphereLight>(null);
   const sun = useRef<DirectionalLight>(null);
