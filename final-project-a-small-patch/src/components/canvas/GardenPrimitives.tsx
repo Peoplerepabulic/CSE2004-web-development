@@ -1,12 +1,15 @@
 import { useMemo } from "react";
 import {
   BufferGeometry,
+  CubicBezierCurve3,
   DoubleSide,
   Float32BufferAttribute,
   Quaternion,
+  Vector2,
   Vector3,
 } from "three";
 import type { Vec3 } from "../../data/gardenData";
+import { makeLeaf } from "./organicPlantGeometry";
 
 export function Beam({
   from,
@@ -81,15 +84,16 @@ export function Leaf({
   color?: string;
   size?: number;
 }) {
+  const geometry = useMemo(() => makeLeaf(0.55, 0.24, 0.08), []);
   return (
     <mesh
       position={position}
       rotation={rotation}
-      scale={[0.14 * size, 0.32 * size, 0.065 * size]}
+      scale={size}
+      geometry={geometry}
       castShadow
     >
-      <octahedronGeometry args={[1, 0]} />
-      <meshStandardMaterial color={color} roughness={0.95} flatShading />
+      <meshStandardMaterial color={color} roughness={0.88} flatShading />
     </mesh>
   );
 }
@@ -103,17 +107,27 @@ export function Pot({
   color?: string;
   size?: number;
 }) {
+  const profile = useMemo(
+    () =>
+      [
+        [0, 0],
+        [0.23, 0],
+        [0.25, 0.09],
+        [0.3, 0.39],
+        [0.335, 0.42],
+        [0.335, 0.48],
+        [0.28, 0.48],
+        [0.28, 0.42],
+      ].map(([r, y]) => new Vector2(r, y)),
+    [],
+  );
   return (
     <group position={position} scale={size}>
-      <mesh position={[0, 0.23, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.31, 0.23, 0.46, 10]} />
-        <meshStandardMaterial color={color} roughness={0.93} flatShading />
+      <mesh castShadow receiveShadow>
+        <latheGeometry args={[profile, 10]} />
+        <meshStandardMaterial color={color} roughness={0.89} flatShading />
       </mesh>
-      <mesh position={[0, 0.44, 0]} castShadow>
-        <cylinderGeometry args={[0.335, 0.335, 0.09, 10]} />
-        <meshStandardMaterial color={color} roughness={0.93} flatShading />
-      </mesh>
-      <mesh position={[0, 0.493, 0]} receiveShadow>
+      <mesh position={[0, 0.47, 0]} receiveShadow>
         <cylinderGeometry args={[0.281, 0.281, 0.016, 10]} />
         <meshStandardMaterial color="#77634c" roughness={1} />
       </mesh>
@@ -128,20 +142,30 @@ export function Sprout({
   color?: string;
   height?: number;
 }) {
+  const curve = useMemo(
+    () =>
+      new CubicBezierCurve3(
+        new Vector3(0, 0, 0),
+        new Vector3(-0.06, height * 0.3, 0.02),
+        new Vector3(0.06, height * 0.75, 0),
+        new Vector3(0, height, 0),
+      ),
+    [height],
+  );
   return (
     <group>
-      <mesh position={[0, height / 2, 0]} castShadow>
-        <cylinderGeometry args={[0.025, 0.032, height, 5]} />
-        <meshStandardMaterial color="#69805c" roughness={1} />
+      <mesh castShadow>
+        <tubeGeometry args={[curve, 8, 0.024, 5, false]} />
+        <meshStandardMaterial color="#69805c" roughness={0.9} flatShading />
       </mesh>
       <Leaf
-        position={[-0.12, height * 0.55, 0]}
+        position={[-0.01, height * 0.55, 0]}
         rotation={[0.2, 0, 0.8]}
         size={0.65}
         color={color}
       />
       <Leaf
-        position={[0.11, height * 0.78, 0.02]}
+        position={[0.02, height * 0.78, 0]}
         rotation={[-0.3, 0.6, -0.8]}
         size={0.75}
         color={color}

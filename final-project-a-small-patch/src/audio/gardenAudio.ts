@@ -1,0 +1,333 @@
+export const DEFAULT_GARDEN_VOLUME = 0.4;
+export const RAIN_FADE_SECONDS = 0.45;
+export interface GardenAudioSnapshot {
+  enabled: boolean;
+  pending: boolean;
+  running: boolean;
+  volume: number;
+  error: string | null;
+}
+interface Voice {
+  tone: OscillatorNode;
+  gain: GainNode;
+}
+interface Graph {
+  context: AudioContext;
+  master: GainNode;
+  rain: GainNode;
+  sources: AudioBufferSourceNode[];
+  nodes: AudioNode[];
+  voices: Set<Voice>;
+  onStateChange: () => void;
+}
+const unavailableMessage =
+  "Garden sounds could not start. Try enabling them again, or keep gardening quietly.";
+
+/** Native audio only. No context or buffer exists until an explicit enable action. */
+export function createGardenAudio(
+  options: {
+    createContext?: () => AudioContext;
+    onChange?: (state: GardenAudioSnapshot) => void;
+  } = {},
+) {
+  let snapshot: GardenAudioSnapshot = {
+    enabled: false,
+    pending: false,
+    running: false,
+    volume: DEFAULT_GARDEN_VOLUME,
+    error: null,
+  };
+  let graph: Graph | null = null;
+  let visible = true;
+  let raining = false;
+  let disposed = false;
+  let generation = 0;
+  function publish(patch: Partial<GardenAudioSnapshot>) {
+    if (disposed) return;
+    const next = { ...snapshot, ...patch };
+    if (
+      (Object.keys(next) as (keyof GardenAudioSnapshot)[]).every(
+        (key) => next[key] === snapshot[key],
+      )
+    )
+      return;
+    snapshot = next;
+    options.onChange?.(snapshot);
+  }
+  function setGain(
+    param: AudioParam,
+    value: number,
+    context: AudioContext,
+    fade = 0,
+  ) {
+    param.cancelScheduledValues(context.currentTime);
+    if (fade) param.setTargetAtTime(value, context.currentTime, fade);
+    else param.setValueAtTime(value, context.currentTime);
+  }
+  function stopVoices(current: Graph) {
+    for (const voice of current.voices) {
+      voice.tone.onended = null;
+      try {
+        voice.tone.stop();
+      } catch {
+        /* Already stopped by the browser. */
+      }
+      voice.tone.disconnect();
+      voice.gain.disconnect();
+    }
+    current.voices.clear();
+  }
+  function silence(current: Graph) {
+    setGain(current.master.gain, 0, current.context);
+    setGain(current.rain.gain, 0, current.context);
+    stopVoices(current);
+  }
+  function release() {
+    const current = graph;
+    graph = null;
+    if (!current) return;
+    current.context.removeEventListener("statechange", current.onStateChange);
+    silence(current);
+    for (const source of current.sources) {
+      try {
+        source.stop();
+      } catch {
+        /* A failed start still needs cleanup. */
+      }
+    }
+    current.nodes.forEach((node) => node.disconnect());
+    if (current.context.state !== "closed")
+      void current.context.close().catch(() => undefined);
+  }
+  function applyGains() {
+    if (
+      !graph ||
+      !snapshot.enabled ||
+      !visible ||
+      graph.context.state !== "running"
+    )
+      return;
+    setGain(graph.master.gain, snapshot.volume, graph.context, 0.035);
+    setGain(graph.rain.gain, raining ? 1 : 0, graph.context, RAIN_FADE_SECONDS);
+  }
+  function makeGraph() {
+    const context = options.createContext?.() ?? new AudioContext();
+    const nodes: AudioNode[] = [];
+    const sources: AudioBufferSourceNode[] = [];
+    try {
+      const master = context.createGain();
+      nodes.push(master);
+      master.gain.value = 0;
+      master.connect(context.destination);
+      const rain = context.createGain();
+      nodes.push(rain);
+      rain.gain.value = 0;
+      rain.connect(master);
+      // Independent stereo loops: a soft low/mid body plus quieter fine rain.
+      for (const layer of [
+        { seconds: 3.7, frequency: 680, type: "lowpass", gain: 0.23 },
+        { seconds: 4.3, frequency: 2200, type: "bandpass", gain: 0.055 },
+      ] as const) {
+        const buffer = context.createBuffer(
+          2,
+          Math.ceil(context.sampleRate * layer.seconds),
+          context.sampleRate,
+        );
+        for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+          const data = buffer.getChannelData(channel);
+          for (let index = 0; index < data.length; index++)
+            data[index] = Math.random() * 2 - 1;
+          const seam = Math.min(128, Math.floor(data.length / 2));
+          for (let index = 0; index < seam; index++) {
+            const weight = Math.sin(((index / seam) * Math.PI) / 2);
+            data[index] *= weight;
+            data[data.length - 1 - index] *= weight;
+          }
+        }
+        const source = context.createBufferSource();
+        sources.push(source);
+        nodes.push(source);
+        source.buffer = buffer;
+        source.loop = true;
+        const filter = context.createBiquadFilter();
+        nodes.push(filter);
+        filter.type = layer.type;
+        filter.frequency.value = layer.frequency;
+        filter.Q.value = 0.55;
+        const level = context.createGain();
+        nodes.push(level);
+        level.gain.value = layer.gain;
+        source.connect(filter).connect(level).connect(rain);
+        source.start();
+      }
+      const current: Graph = {
+        context,
+        master,
+        rain,
+        sources,
+        nodes,
+        voices: new Set(),
+        onStateChange: () => {
+          if (disposed || graph !== current) return;
+          const running =
+            context.state === "running" && snapshot.enabled && visible;
+          if (running) applyGains();
+          else silence(current);
+          if (!visible && context.state === "running")
+            void context.suspend().catch(() => undefined);
+          publish({ running });
+        },
+      };
+      context.addEventListener("statechange", current.onStateChange);
+      return current;
+    } catch (error) {
+      for (const source of sources) {
+        try {
+          source.stop();
+        } catch {
+          /* Not yet started. */
+        }
+      }
+      nodes.forEach((node) => node.disconnect());
+      void context.close().catch(() => undefined);
+      throw error;
+    }
+  }
+  async function resume() {
+    if (disposed || !snapshot.enabled || !visible || !graph) return;
+    const current = graph;
+    const ticket = ++generation;
+    publish({ pending: true, error: null });
+    try {
+      // Called directly inside the enable gesture, before the first await.
+      await current.context.resume();
+      if (disposed || graph !== current || ticket !== generation) return;
+      if (!snapshot.enabled || !visible) return;
+      if (current.context.state !== "running")
+        throw new Error("Audio did not start");
+      applyGains();
+      publish({ pending: false, running: true });
+    } catch {
+      if (disposed || graph !== current || ticket !== generation) return;
+      release();
+      publish({
+        enabled: false,
+        pending: false,
+        running: false,
+        error: unavailableMessage,
+      });
+    }
+  }
+  async function setEnabled(enabled: boolean) {
+    if (disposed) return;
+    if (!enabled) {
+      generation++;
+      release();
+      publish({ enabled: false, pending: false, running: false, error: null });
+      return;
+    }
+    if (snapshot.enabled || !visible) return;
+    publish({ enabled: true, error: null });
+    try {
+      graph = makeGraph();
+    } catch {
+      publish({
+        enabled: false,
+        pending: false,
+        running: false,
+        error: unavailableMessage,
+      });
+      return;
+    }
+    await resume();
+  }
+  function setVisible(next: boolean) {
+    if (disposed || next === visible) return;
+    visible = next;
+    generation++;
+    if (!graph || !snapshot.enabled) return;
+    if (visible) {
+      void resume();
+      return;
+    }
+    const current = graph;
+    silence(current);
+    publish({ running: false, pending: false });
+    void current.context
+      .suspend()
+      .then(() => {
+        // A quick hide/show may finish suspension after the newer resume.
+        if (
+          !disposed &&
+          graph === current &&
+          visible &&
+          snapshot.enabled &&
+          current.context.state !== "running"
+        )
+          void resume();
+      })
+      .catch(() => undefined);
+  }
+  function setRain(next: boolean) {
+    if (disposed || next === raining) return;
+    raining = next;
+    applyGains();
+  }
+  function setVolume(volume: number) {
+    if (disposed || !Number.isFinite(volume)) return;
+    const next = Math.min(1, Math.max(0, volume));
+    if (next === snapshot.volume) return;
+    publish({ volume: next });
+    applyGains();
+  }
+  function playWater() {
+    if (
+      disposed ||
+      !graph ||
+      !snapshot.enabled ||
+      !visible ||
+      snapshot.volume <= 0 ||
+      graph.context.state !== "running"
+    )
+      return;
+    const current = graph;
+    for (const [index, offset] of [0, 0.09].entries()) {
+      const start = current.context.currentTime + offset;
+      const tone = current.context.createOscillator();
+      const gain = current.context.createGain();
+      const voice = { tone, gain };
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(index ? 920 : 650, start);
+      tone.frequency.exponentialRampToValueAtTime(
+        index ? 510 : 350,
+        start + 0.18,
+      );
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.035, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+      tone.connect(gain).connect(current.master);
+      tone.onended = () => {
+        current.voices.delete(voice);
+        tone.disconnect();
+        gain.disconnect();
+      };
+      current.voices.add(voice);
+      tone.start(start);
+      tone.stop(start + 0.22);
+    }
+  }
+  return {
+    getSnapshot: () => snapshot,
+    setEnabled,
+    setVisible,
+    setRain,
+    setVolume,
+    playWater,
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      generation++;
+      release();
+    },
+  };
+}

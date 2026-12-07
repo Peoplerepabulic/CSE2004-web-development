@@ -28,9 +28,9 @@ The garden autosaves locally. Successful saves survive a reload on the same brow
 | `src/components/ui/PlantAlmanac.tsx`                                                        | Native modal, searchable collection, live counts, stage details, and planting                                                       |
 | `src/components/ui/PostcardControls.tsx`                                                    | Readiness, capture progress/errors, local download, repeat download, and URL cleanup                                                |
 | `src/components/canvas/PostcardCapture.tsx`                                                 | Renderer-backed PNG capture and readiness registration                                                                              |
-| `src/components/canvas/WeatherParticles.tsx`                                                | Scene weather/atmospheric visual effects                                                                                            |
+| `src/components/canvas/WeatherParticles.tsx`, `WeatherClouds.tsx`                            | Animated rain, grass ripples, fireflies, and drifting 3D cloud formations                                                             |
 | `src/components/GrowthClock.tsx`                                                            | One shared one-second timer, moisture gating, visibility pause, and cleanup                                                         |
-| `src/components/ui/WaterSoundToggle.tsx`                                                    | Gesture-enabled native Web Audio water sounds, muted initially                                                                      |
+| `src/components/ui/WaterSoundToggle.tsx`                                                    | Gesture-enabled rain and watering sounds with volume control, muted initially                                                        |
 | `src/components/ui/SaveStatus.tsx`                                                          | Compact save badge, persistent explanatory notice, retry, and explicit unreadable-save replacement                                  |
 | `src/components/ui/GardenWorkbench.tsx`                                                     | Full palette, live plant list, editing history, and save notice                                                                     |
 | `src/components/ui/PlantDrawer.tsx`, `PlacementBar.tsx`, `gardenFocus.ts`                   | Nonmodal care/details, labelled growth/moisture, direct watering, numeric drafts, mode instructions, and focus helpers              |
@@ -104,6 +104,8 @@ The default city is St. Louis; city search requests no GPS. One controller refre
 
 Rain uses the same bounded `advanceGrowth()` clock. Each active second increases moisture by **1/45**, capped at 1, instead of applying clear-weather drying. Rain supplies wet time for gradual catalog growth even from a dry start, but does not apply the manual 0.22 watering boost, alter the manual cooldown, or emit `wateringEvent`. It therefore does not play manual watering sounds. Hidden time is not caught up; reduced-motion visual settings do not turn off rain's simulated care effect.
 
+Cloud formations drift around the island with density driven by live cloud cover or the selected manual weather. Rain uses shader-animated drops and small ripples on open grass. These decorations do not handle pointer events or alter planting geometry. Small screens reduce effect counts. Reduced motion keeps clouds static and removes rain/ripple particles; offscreen or hidden scenes pause decorative animation. Effects are part of the WebGL scene and therefore appear in postcard captures.
+
 ## Plant almanac
 
 `PlantAlmanac` accepts `open` and `onClose` and uses a native `dialog.showModal()` with labelled title/description, initial search focus, close/Escape/backdrop dismissal, and focus return. Escape is stopped before the garden's global tool handler. Only a pointer interaction beginning and ending outside the dialog rectangle dismisses the backdrop; dragging from content is not treated as a backdrop click.
@@ -120,9 +122,9 @@ Plant this variety closes the modal, starts catalog planting, and focuses the ga
 
 `PostcardControls` disables Save PNG until ready, rejects duplicate pending captures, displays failures, and creates a local object URL for a named PNG download. A repeat-download link stays available. Replaced URLs and the current URL on unmount are revoked; late completion after unmount does not publish a download. For the prior v3 revision, the browser-generated and downloaded 1440×900 PNG was inspected and contained the rendered garden without DOM UI; readiness and failure paths had separate isolated harness coverage.
 
-## Optional water sound
+## Optional garden sounds
 
-`WaterSoundToggle.tsx` starts muted on every visit. A deliberate toggle creates/resumes an `AudioContext`; a successful watering event produces two quiet synthesized sine drops with short fade envelopes. There is no downloaded track, microphone access, ambient mixer, or night soundscape. Hiding the document suspends audio; hidden events are not played. Cleanup unsubscribes listeners and closes the context. Playback failure does not block gardening, and the preference is not persisted.
+`WaterSoundToggle.tsx` starts muted on every visit. The Garden sounds popover offers an explicit enable/mute control and a labelled volume slider. A deliberate gesture creates/resumes an `AudioContext`; successful watering events retain the synthesized drop chimes. The effective `weather` state drives a separate filtered-noise rain layer, including manual rain and API-derived rain. Switching to clear weather fades rain out. No audio files are downloaded and no microphone permission is requested. Hiding the document suspends audio; returning can resume only previously enabled sound. Cleanup removes listeners and releases audio resources. Playback failure does not block gardening. Neither sound activation nor volume is persisted.
 
 ## Persistence contract and failure behavior
 
@@ -187,7 +189,7 @@ This is a contract example; `example-plant.glb` is not delivered. Prefer a self-
 
 The island retains original low-poly geometry and local DM Sans. The earlier IM Fell English and Poly Haven assets remain for the archived apothecary. No new remote visual service or GLB is required. Tailwind CSS 4, React 19, Three.js, React Three Fiber 9, Drei 10, TypeScript, Vite 7, Zustand 5, Framer Motion 12, and React Spring for Three.js support the current implementation. See the [README commands](../README.md#development).
 
-The current implementation includes manual and real-weather atmosphere, simulated rain care, the almanac, and PNG postcard export. A full ambient audio mixer, night soundscape, and alternate 2D/list mode remain outside scope. Optional manual water sounds are still the only audio. Screenshot generation remains local; Open-Meteo supplies the active external-API feature.
+The current implementation includes manual and real-weather atmosphere, animated clouds/rain, optional rain and watering audio, simulated rain care, the almanac, and PNG postcard export. A full ambient audio mixer, night soundscape, and alternate 2D/list mode remain outside scope. Screenshot generation remains local; Open-Meteo supplies the active external-API feature.
 
 The active App calls Open-Meteo through `useRealWeather`; its validation and exact QA scope are recorded in [REAL-WEATHER.md](REAL-WEATHER.md). The retained `src/observations.ts` GBIF client is not called here. A later feature needs an explicit verified mapping from visual forms to scientific identities. GBIF totals describe matching occurrence records, not abundance or this island's biodiversity.
 

@@ -12,7 +12,7 @@
 .water-sound-toggle:hover {
   background: #fff;
 }
-.water-sound-toggle[aria-pressed="true"] {
+.water-sound-toggle[data-enabled="true"] {
   background: #426d5c;
   color: white;
 }
@@ -38,5 +38,102 @@
   }
   .garden-header .reset-view {
     padding-inline: 8px;
+  }
+}
+
+.garden-audio {
+  position: relative;
+  flex-shrink: 0;
+}
+.garden-header:has(.garden-audio-panel) {
+  z-index: 20;
+}
+.garden-audio-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  width: 278px;
+  padding: 16px;
+  border: 1px solid #fff;
+  border-radius: 18px;
+  background: #f6faf7fa;
+  color: #233b48;
+  box-shadow: 0 12px 40px #233e4626;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+.garden-audio-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.garden-audio-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.garden-audio-close {
+  width: 44px;
+  height: 44px;
+  margin: -10px -8px -8px 0;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 1.4rem;
+}
+.garden-audio-description {
+  margin: 8px 0 12px;
+  color: #526b70;
+}
+.garden-audio-enable {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #426d5c;
+  border-radius: 12px;
+  background: #426d5c;
+  color: #fff;
+  font-weight: 600;
+}
+.garden-audio-enable[aria-pressed="true"] {
+  background: #fff;
+  color: #35543a;
+}
+.garden-audio-volume {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  font-weight: 500;
+}
+.garden-audio-panel input[type="range"] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #426d5c;
+  cursor: pointer;
+}
+.garden-audio-status,
+.garden-audio-error {
+  margin: 4px 0 0;
+  line-height: 1.5;
+  color: #526b70;
+}
+.garden-audio-error {
+  margin-top: 8px;
+  color: #9b422e;
+}
+.garden-audio button:focus-visible,
+.garden-audio input:focus-visible {
+  outline: 2px solid #426d5c;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .garden-audio-panel {
+    position: fixed;
+    top: 76px;
+    right: 16px;
+    width: min(278px, calc(100vw - 32px));
+    max-height: calc(100svh - 96px);
+    overflow-y: auto;
   }
 }

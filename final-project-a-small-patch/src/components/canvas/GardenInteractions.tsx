@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Html } from "@react-three/drei";
 import type { ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -61,6 +62,8 @@ export function PlacementGround() {
   const lastPoint = useRef<{ x: number; z: number } | null>(null);
   const ringMaterial = useRef<MeshBasicMaterial>(null);
   const fillMaterial = useRef<MeshBasicMaterial>(null);
+  const [placementHint, setPlacementHint] = useState("Plant here");
+  const [previewShown, setPreviewShown] = useState(false);
   const downPoint = useRef<{ x: number; y: number; pointerId: number } | null>(
     null,
   );
@@ -84,6 +87,7 @@ export function PlacementGround() {
   const updatePreview = useCallback(
     (x: number, z: number) => {
       if (!plantId) return;
+      setPreviewShown(true);
       const validation = validatePlacement(
         plantId,
         x,
@@ -97,6 +101,13 @@ export function PlacementGround() {
         preview.current.visible = true;
       }
       const color = validation.valid ? "#64855e" : "#bf6859";
+      setPlacementHint(
+        validation.valid
+          ? moving
+            ? "Move here"
+            : "Plant here"
+          : (validation.reason ?? "Choose another spot"),
+      );
       ringMaterial.current?.color.set(color);
       fillMaterial.current?.color.set(color);
       ghost.current?.traverse((object) => {
@@ -117,6 +128,7 @@ export function PlacementGround() {
     const element = gl.domElement;
     element.style.cursor = active || modeKey === "water" ? "crosshair" : "grab";
     if (preview.current) preview.current.visible = false;
+    setPreviewShown(false);
     lastPoint.current = null;
     downPoint.current = null;
     pointers.current.clear();
@@ -137,6 +149,7 @@ export function PlacementGround() {
       pointers.current.clear();
       lastPoint.current = null;
       if (preview.current) preview.current.visible = false;
+      setPreviewShown(false);
       invalidate();
     };
     element.addEventListener("pointerdown", pointerDown, true);
@@ -206,6 +219,18 @@ export function PlacementGround() {
         />
       </mesh>
       <group ref={preview} visible={false}>
+        {previewShown && (
+          <Html
+            center
+            position={[0, 0.14, 0]}
+            zIndexRange={[15, 5]}
+            style={{ pointerEvents: "none" }}
+          >
+            <span className="canvas-node-label" aria-hidden="true">
+              {placementHint}
+            </span>
+          </Html>
+        )}
         <group ref={ghost}>
           <PlantGhost plant={plant} />
         </group>

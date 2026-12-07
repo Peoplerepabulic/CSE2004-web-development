@@ -29,11 +29,63 @@ export function PlantSymbol({ plant }: { plant: GardenPlant }) {
         <>
           <path d="m19 47 4 17h18l4-17Z" fill="#ce9d80" />
           <path d="M17 44h30v6H17Z" fill="#deb69a" />
-          <path d="M32 46V25" stroke="#648064" strokeWidth="2" />
-          <path
-            d="M32 37C17 38 14 28 15 19c13 1 18 8 17 18Zm0-5c0-13 8-19 20-17 0 13-7 19-20 17Z"
-            fill={plant.color}
-          />
+          {plant.id === "nursery-sage" ? (
+            <>
+              <path
+                d="M32 46Q25 32 20 24M32 46V17M32 46Q40 32 45 27M31 44 16 36M33 42 42 15"
+                stroke="#648064"
+                strokeWidth="1.8"
+              />
+              {[
+                [20, 24],
+                [32, 17],
+                [45, 27],
+                [16, 36],
+                [42, 15],
+              ].map(([x, y], i) => (
+                <path
+                  key={i}
+                  d={`M${x - 7} ${y - 4}q7-7 14 0l-1 7q-6 6-12 0Z`}
+                  fill={i % 2 ? "#a4b68b" : plant.color}
+                />
+              ))}
+            </>
+          ) : plant.id === "nursery-coral" ? (
+            <>
+              {[-26, 0, 26].map((angle, i) => (
+                <g key={angle} transform={`rotate(${angle} 32 45)`}>
+                  <path
+                    d="M32 45Q27 26 32 11"
+                    stroke="#9d8068"
+                    strokeWidth="1.5"
+                  />
+                  {[19, 27, 35].map((y) => (
+                    <path
+                      key={y}
+                      d={`M30 ${y + 3}q-11-2-10-9 8 0 10 9Zm1-3q2-10 10-9 0 8-10 9Z`}
+                      fill={i % 2 ? plant.color : "#d8a18b"}
+                    />
+                  ))}
+                </g>
+              ))}
+            </>
+          ) : (
+            <>
+              <path
+                d="M32 45Q15 45 11 25q16 1 21 20ZM32 45q17 0 21-20-16 1-21 20Z"
+                fill="#a3ac79"
+              />
+              <path
+                d="M32 44Q18 31 24 16q12 9 8 28Zm0 0q14-13 8-28-12 9-8 28Z"
+                fill={plant.color}
+              />
+              <path d="M32 43q-8-17 0-32 9 15 0 32Z" fill="#c6cd93" />
+              <path
+                d="M32 45Q19 42 17 34q10 0 15 11Zm0 0q13-3 15-11-10 0-15 11Z"
+                fill="#d4d7a1"
+              />
+            </>
+          )}
         </>
       ) : (
         <>

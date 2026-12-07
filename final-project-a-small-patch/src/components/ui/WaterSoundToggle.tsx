@@ -1,121 +1,96 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
+import {
+  createGardenAudio,
+  DEFAULT_GARDEN_VOLUME,
+} from "../../audio/gardenAudio";
+import type { GardenAudioSnapshot } from "../../audio/gardenAudio";
 
-/** Optional, gesture-enabled water chimes. No downloads or microphone access. */
 export function WaterSoundToggle() {
-  const [enabled, setEnabled] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  const context = useRef<AudioContext | null>(null);
-  const voices = useRef(new Set<OscillatorNode>());
-  const enabledRef = useRef(false);
-  const mounted = useRef(true);
-
-  const stopVoices = () => {
-    for (const tone of voices.current) tone.stop();
-    voices.current.clear();
-  };
-
+  const [open, setOpen] = useState(false);
+  const [audio, setAudio] = useState<GardenAudioSnapshot>({
+    enabled: false,
+    pending: false,
+    running: false,
+    volume: DEFAULT_GARDEN_VOLUME,
+    error: null,
+  });
+  const raining = useGardenStore((state) => state.weather === "rain");
+  const engine = useRef<ReturnType<typeof createGardenAudio> | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const volumeId = useId();
   useEffect(() => {
-    mounted.current = true;
+    const sound = createGardenAudio({ onChange: setAudio });
+    engine.current = sound;
+    sound.setRain(useGardenStore.getState().weather === "rain");
+    sound.setVisible(!document.hidden);
     const unsubscribe = useGardenStore.subscribe((state, previous) => {
-      if (
-        !state.wateringEvent ||
-        state.wateringEvent === previous.wateringEvent ||
-        !enabledRef.current ||
-        document.hidden
-      )
-        return;
-      const audio = context.current;
-      if (!audio) return;
-      const play = () => {
-        if (!enabledRef.current || audio.state !== "running" || document.hidden)
-          return;
-        // Two quiet sine drops, with envelopes that end at silence.
-        [0, 0.09].forEach((offset, index) => {
-          const start = audio.currentTime + offset;
-          const tone = audio.createOscillator();
-          const gain = audio.createGain();
-          tone.type = "sine";
-          tone.frequency.setValueAtTime(index ? 920 : 650, start);
-          tone.frequency.exponentialRampToValueAtTime(
-            index ? 510 : 350,
-            start + 0.18,
-          );
-          gain.gain.setValueAtTime(0, start);
-          gain.gain.linearRampToValueAtTime(0.035, start + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
-          tone.connect(gain).connect(audio.destination);
-          tone.onended = () => {
-            voices.current.delete(tone);
-            tone.disconnect();
-            gain.disconnect();
-          };
-          voices.current.add(tone);
-          tone.start(start);
-          tone.stop(start + 0.22);
-        });
-      };
-      if (audio.state === "suspended")
-        void audio
-          .resume()
-          .then(play)
-          .catch(() => undefined);
-      else play();
+      if (state.weather !== previous.weather)
+        sound.setRain(state.weather === "rain");
+      if (state.wateringEvent && state.wateringEvent !== previous.wateringEvent)
+        sound.playWater();
     });
-    const pause = () => {
-      if (document.hidden && context.current?.state === "running") {
-        stopVoices();
-        void context.current.suspend().catch(() => undefined);
-      }
-    };
-    document.addEventListener("visibilitychange", pause);
+    const visibility = () => sound.setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", visibility);
     return () => {
-      mounted.current = false;
-      enabledRef.current = false;
       unsubscribe();
-      document.removeEventListener("visibilitychange", pause);
-      stopVoices();
-      const audio = context.current;
-      context.current = null;
-      if (audio && audio.state !== "closed")
-        void audio.close().catch(() => undefined);
+      document.removeEventListener("visibilitychange", visibility);
+      sound.dispose();
+      if (engine.current === sound) engine.current = null;
     };
   }, []);
-
-  const toggle = async () => {
-    if (enabledRef.current) {
-      enabledRef.current = false;
-      setEnabled(false);
-      stopVoices();
-      if (context.current)
-        await context.current.suspend().catch(() => undefined);
-      return;
-    }
-    try {
-      if (!window.AudioContext) throw new Error("Audio unavailable");
-      const audio = context.current ?? new AudioContext();
-      context.current = audio;
-      await audio.resume();
-      if (!mounted.current || audio.state !== "running") return;
-      enabledRef.current = true;
-      setEnabled(true);
-      setUnavailable(false);
-    } catch {
-      if (mounted.current) setUnavailable(true);
-    }
+  useEffect(() => {
+    if (!open) return;
+    toggleButton.current?.focus({ preventScroll: true });
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target))
+        setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
   };
-
+  const status = !audio.enabled
+    ? "Sounds are off. Rain and watering sounds are optional."
+    : audio.pending
+      ? "Starting garden sounds…"
+      : !audio.running
+        ? document.hidden
+          ? "Sounds are paused while this tab is away."
+          : "Sounds are paused. Mute and enable them again to retry."
+        : audio.volume === 0
+          ? "Volume is zero. Raise it to hear your garden."
+          : raining
+            ? "Rain is playing. Watering adds a gentle chime."
+            : "Rain will play when it rains. Watering chimes are on.";
   return (
-    <>
+    <div
+      className="garden-audio"
+      ref={root}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
       <button
         type="button"
+        ref={trigger}
         className="water-sound-toggle"
-        onClick={() => {
-          void toggle();
-        }}
-        aria-pressed={enabled}
-        aria-label={enabled ? "Mute water sounds" : "Enable water sounds"}
-        title={enabled ? "Mute water sounds" : "Enable water sounds"}
+        aria-label="Garden sounds"
+        title="Garden sounds"
+        aria-expanded={open}
+        aria-controls={panelId}
+        data-enabled={audio.enabled && audio.volume > 0}
+        onClick={() => setOpen(!open)}
       >
         <svg
           width="20"
@@ -130,7 +105,7 @@ export function WaterSoundToggle() {
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          {enabled ? (
+          {audio.enabled && audio.volume > 0 ? (
             <path
               d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"
               stroke="currentColor"
@@ -147,11 +122,65 @@ export function WaterSoundToggle() {
           )}
         </svg>
       </button>
+      {open && (
+        <section
+          className="garden-audio-panel"
+          id={panelId}
+          aria-label="Garden sounds"
+        >
+          <div className="garden-audio-heading">
+            <h2>Garden sounds</h2>
+            <button
+              type="button"
+              className="garden-audio-close"
+              aria-label="Close garden sounds"
+              onClick={close}
+            >
+              ×
+            </button>
+          </div>
+          <p className="garden-audio-description">
+            Soft rain &amp; watering chimes.
+          </p>
+          <button
+            type="button"
+            className="garden-audio-enable"
+            ref={toggleButton}
+            aria-pressed={audio.enabled}
+            onClick={() => {
+              const sound = engine.current;
+              if (sound) void sound.setEnabled(!sound.getSnapshot().enabled);
+            }}
+          >
+            {audio.enabled ? "Mute garden sounds" : "Enable garden sounds"}
+          </button>
+          <div className="garden-audio-volume">
+            <label htmlFor={volumeId}>Volume</label>
+            <output htmlFor={volumeId}>
+              {Math.round(audio.volume * 100)}%
+            </output>
+          </div>
+          <input
+            id={volumeId}
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value={Math.round(audio.volume * 100)}
+            aria-valuetext={`${Math.round(audio.volume * 100)} percent`}
+            onChange={(event) =>
+              engine.current?.setVolume(Number(event.target.value) / 100)
+            }
+          />
+          <p className="garden-audio-status" role="status">
+            {status}
+          </p>
+          {audio.error && <p className="garden-audio-error">{audio.error}</p>}
+        </section>
+      )}
       <span className="sr-only" role="status">
-        {unavailable
-          ? "Water sounds are unavailable in this browser. You can keep gardening without sound."
-          : ""}
+        {audio.error ?? ""}
       </span>
-    </>
+    </div>
   );
 }

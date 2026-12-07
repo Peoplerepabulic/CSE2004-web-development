@@ -401,6 +401,12 @@ export function EnvironmentHUD({
               </p>
             </>
           )}
+          {weather === "rain" && (
+            <p className="weather-manual-hint">
+              Open Garden sounds to listen to the rain. Sound starts only when
+              you turn it on.
+            </p>
+          )}
         </section>
       )}
     </div>

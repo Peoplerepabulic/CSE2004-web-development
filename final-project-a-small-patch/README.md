@@ -1,6 +1,6 @@
 # A Small Patch — ZenGarden
 
-A quiet, standalone 3D garden for planting, arrangement, and gentle plant care. The current revision adds **real weather from Open-Meteo** to the Phase 3 atmosphere controls, plant almanac, and local PNG postcards. Visitors can keep their own scene or let a chosen city shape its light and rain.
+A quiet, standalone 3D garden for planting, arrangement, and gentle plant care. **Real weather from Open-Meteo** shapes its light, moving clouds, and rain. Visitors can keep their own atmosphere or follow a chosen city, with optional rain audio, a plant almanac, and local PNG postcards.
 
 ## Current scope
 
@@ -14,7 +14,8 @@ A quiet, standalone 3D garden for planting, arrangement, and gentle plant care. 
 - A keyboard-accessible Water this plant button, labelled growth progress, Seed/Sprout/Mature/Bloom timeline, and moisture text. The plant list also shows each stage.
 - Move, numeric positioning, 45° rotation, removal, and up to 30 layout-history snapshots. Find an open spot provides one-shot planting without raycasting.
 - Guarded local autosave for position, rotation, growth, and moisture; malformed saves remain untouched until explicit replacement.
-- Optional locally synthesized water sounds, muted by default and enabled through a user gesture. No audio downloads, microphone access, or ambient mixer.
+- Slowly drifting cloud formations, falling rain, and small ground ripples. Live cloud cover changes cloud density; manual weather remains available. Smaller screens use fewer effects, and reduced-motion mode keeps clouds still and omits rain particles.
+- Optional locally synthesized rain and watering sounds, muted by default and enabled through a user gesture. Rain audio follows the effective weather and has a volume control. No audio downloads or microphone access.
 - Reduced-motion handling for visual growth effects, camera travel, drawer transitions, and focus scrolling. The growth state still progresses while watered.
 
 These forms and timings are illustrative, not identified species or biological gardening advice. There is no plant death or penalty for returning later. The app requires no application account and collects no email.
@@ -53,11 +54,13 @@ Saves belong to this browser origin on this device. Clearing browser data remove
 
 ## Scope and course requirement
 
-The island rendering, almanac, and PNG postcard generation run locally. There is no full ambient audio mixer, night soundscape, or alternate 2D/list mode. Optional gesture-enabled water sounds remain the only audio. PNG creation does not upload the garden or call an external API.
+The island rendering, almanac, weather effects, rain/watering audio, and PNG postcard generation run locally. There is no full ambient audio mixer, night soundscape, or alternate 2D/list mode. PNG creation does not upload the garden or call an external API.
 
 The active app now calls the Open-Meteo geocoding and current-weather APIs when the visitor uses Real weather or searches for a city. This is the implemented external-API feature; its current verification is recorded separately below. The retained GBIF module remains unimported, and decorative forms are not presented as scientifically identified species.
 
 ## Verification status
+
+The dynamic cloud/rain and garden-audio extension passes **162 automated tests** and the production TypeScript/Vite build. Desktop/mobile browser checks covered weather switching, real London data, audio enable/mute/zero-volume states, 320px/390px panel layout, retained garden editing, and PNG-blob readiness. Physical listening and native PNG delivery remain unverified. See [DYNAMIC-WEATHER.md](docs/DYNAMIC-WEATHER.md) for implementation boundaries and exact evidence.
 
 For the real-weather revision dated **2026-12-06**, **140 automated tests pass**: 17 weather-client, 16 lifecycle-controller, and 12 live-weather store/persistence cases alongside the existing 95 tests. The final production build, including the attribution text adjustment, passed strict TypeScript and Vite compilation. Localhost browser QA verified real St. Louis, Tokyo, and London responses, city search and empty results, manual restoration, v3 garden restoration, live-city persistence on reload, ongoing plant care/editing, and 390px/320px layouts. The current browser console had no errors or warnings. See [the precise verification record and screenshots](docs/REAL-WEATHER.md#verification--2026-12-06).
 

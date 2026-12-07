@@ -20,13 +20,13 @@ export const SCENE_PALETTES: Record<
   day: {
     clear: {
       background: "#e8f3f8",
-      sky: "#fff5dc",
+      sky: "#eff5ef",
       ground: "#a7bda8",
       sun: "#fff1d2",
       fill: "#d0e6ed",
-      ambient: 2.4,
-      sunlight: 2.7,
-      fillLight: 0.65,
+      ambient: 1.65,
+      sunlight: 2.3,
+      fillLight: 0.45,
       greenhouse: 0,
     },
     rain: {

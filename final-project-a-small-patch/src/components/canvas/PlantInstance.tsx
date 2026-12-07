@@ -14,6 +14,7 @@ import { getGrowthStage } from "../../data/plantGrowth";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useGardenStore } from "../../store/useGardenStore";
 import GardenPlant from "./GardenPlant";
+import { buildOrganicPlant } from "./organicPlantGeometry";
 
 interface TapGesture {
   users: number;
@@ -413,101 +414,34 @@ export default function PlantInstance({
   return plant ? <LivingPlant placement={placement} plant={plant} /> : null;
 }
 
-/** Low-detail placement guide only: no model loading, shadows, state or ray hits.
- * Declarative geometry/materials are owned and disposed by the R3F tree. */
+/** The mature silhouette is shared with the visible model, with no ray hits. */
 export function PlantGhost({ plant }: { plant: PlantDefinition }) {
+  const geometry = useMemo(() => buildOrganicPlant(plant.id), [plant.id]);
+  const potted = plant.kind === "seedling";
   const material = (
     <meshBasicMaterial
       color="#64855e"
       transparent
-      opacity={0.28}
+      opacity={0.25}
       depthWrite={false}
       toneMapped={false}
     />
   );
-  const scale = plant.kind === "seedling" ? plant.scale * 1.6 : plant.scale;
   return (
-    <group scale={scale}>
-      {plant.kind === "tree" ? (
-        <>
-          <mesh position={[0, 0.85, 0]} raycast={() => null}>
-            <cylinderGeometry args={[0.08, 0.11, 1.7, 5]} />
-            {material}
-          </mesh>
-          {(
-            [
-              [
-                [0, 1.98, 0],
-                [0.76, 0.7, 0.7],
-              ],
-              [
-                [-0.43, 1.65, 0.1],
-                [0.53, 0.5, 0.5],
-              ],
-              [
-                [0.45, 1.75, 0],
-                [0.53, 0.52, 0.5],
-              ],
-            ] as [Vec3, Vec3][]
-          ).map(([position, size], index) => (
-            <mesh
-              key={index}
-              position={position}
-              scale={size}
-              raycast={() => null}
-            >
-              <icosahedronGeometry args={[1, 0]} />
-              {material}
-            </mesh>
-          ))}
-        </>
-      ) : plant.kind === "seedling" ? (
-        <>
-          <mesh position={[0, 0.24, 0]} raycast={() => null}>
-            <cylinderGeometry args={[0.32, 0.23, 0.48, 8]} />
-            {material}
-          </mesh>
-          <mesh position={[0, 0.77, 0]} raycast={() => null}>
-            <cylinderGeometry args={[0.027, 0.033, 0.58, 5]} />
-            {material}
-          </mesh>
-          {[-1, 1].map((side) => (
-            <mesh
-              key={side}
-              position={[side * 0.11, 0.83 + side * 0.1, 0]}
-              rotation={[0.2, 0, -side * 0.7]}
-              scale={[0.13, 0.27, 0.06]}
-              raycast={() => null}
-            >
-              <octahedronGeometry args={[1, 0]} />
-              {material}
-            </mesh>
-          ))}
-        </>
-      ) : (
-        <>
-          {[-0.22, 0, 0.22].map((x, index) => {
-            const height = [0.62, 0.87, 0.73][index];
-            const spire = plant.id === "violet-flowers";
-            return (
-              <group key={x} position={[x, 0, index === 1 ? -0.12 : 0.1]}>
-                <mesh position={[0, height / 2, 0]} raycast={() => null}>
-                  <cylinderGeometry args={[0.025, 0.03, height, 5]} />
-                  {material}
-                </mesh>
-                <mesh
-                  position={[0, height + (spire ? 0.16 : 0), 0]}
-                  scale={spire ? [0.14, 0.35, 0.14] : [0.23, 0.09, 0.23]}
-                  raycast={() => null}
-                >
-                  <icosahedronGeometry args={[1, 0]} />
-                  {material}
-                </mesh>
-              </group>
-            );
-          })}
-        </>
+    <group scale={potted ? plant.scale * 1.6 : plant.scale}>
+      {potted && (
+        <mesh position={[0, 0.24, 0]} raycast={() => null}>
+          <cylinderGeometry args={[0.32, 0.23, 0.48, 10]} />
+          {material}
+        </mesh>
       )}
+      <mesh
+        geometry={geometry}
+        position={[0, potted ? 0.5 : 0, 0]}
+        raycast={() => null}
+      >
+        {material}
+      </mesh>
     </group>
   );
 }

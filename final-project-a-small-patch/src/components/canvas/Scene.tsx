@@ -8,6 +8,9 @@ import Lighting from "./Lighting";
 import CameraRig from "./CameraRig";
 import WaterDroplets from "./WaterDroplets";
 import WeatherParticles from "./WeatherParticles";
+import WeatherClouds from "./WeatherClouds";
+import GardenMotion from "./GardenMotion";
+import GardenButterflies from "./GardenButterflies";
 import PostcardCapture from "./PostcardCapture";
 import type { CaptureRegistration } from "./PostcardCapture";
 import type { CameraKeyboard } from "./CameraRig";
@@ -54,23 +57,27 @@ function GardenWorld({ keyboard }: { keyboard: CameraKeyboard }) {
   return (
     <>
       <Lighting timeOfDay={timeOfDay} />
-      <GardenTerrain />
-      {gardenZones.map((zone) => (
-        <SelectableZone key={zone.id} zone={zone}>
-          {zone.id === "greenhouse" ? (
-            <GreenhouseZone />
-          ) : zone.id === "flowerbeds" ? (
-            <FlowerbedsZone />
-          ) : zone.id === "nursery" ? (
-            <NurseryZone />
-          ) : (
-            <WelcomeZone />
-          )}
-        </SelectableZone>
-      ))}
-      <PlacedPlants />
-      <WaterDroplets />
-      <WeatherParticles />
+      <GardenMotion>
+        <GardenTerrain />
+        {gardenZones.map((zone) => (
+          <SelectableZone key={zone.id} zone={zone}>
+            {zone.id === "greenhouse" ? (
+              <GreenhouseZone />
+            ) : zone.id === "flowerbeds" ? (
+              <FlowerbedsZone />
+            ) : zone.id === "nursery" ? (
+              <NurseryZone />
+            ) : (
+              <WelcomeZone />
+            )}
+          </SelectableZone>
+        ))}
+        <PlacedPlants />
+        <WaterDroplets />
+        <WeatherParticles />
+        <GardenButterflies />
+      </GardenMotion>
+      <WeatherClouds />
       <CameraRig keyboard={keyboard} />
     </>
   );

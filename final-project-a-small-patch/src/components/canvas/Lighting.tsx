@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Color, MathUtils } from "three";
+import { Color, Fog, MathUtils } from "three";
 import type { DirectionalLight, HemisphereLight, PointLight } from "three";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useSceneActive } from "../../hooks/useSceneActive";
@@ -28,6 +28,7 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
   const transitioning = useRef(false);
   const elapsed = useRef(0);
   const background = useMemo(() => new Color(initial.background), [initial]);
+  const haze = useMemo(() => new Fog(initial.background, 35, 70), [initial]);
   const target = useMemo(
     () => ({
       background: new Color(palette.background),
@@ -44,6 +45,7 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
       if (!sky.current || !sun.current || !fill.current || !lamp.current)
         return;
       background.lerp(target.background, amount);
+      haze.color.copy(background);
       sky.current.color.lerp(target.sky, amount);
       sky.current.groundColor.lerp(target.ground, amount);
       sun.current.color.lerp(target.sun, amount);
@@ -69,17 +71,20 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
         amount,
       );
     },
-    [background, palette, target],
+    [background, haze, palette, target],
   );
 
   useLayoutEffect(() => {
     const previous = scene.background;
+    const previousFog = scene.fog;
     // This is an actual, opaque WebGL background, including the first export.
     scene.background = background;
+    scene.fog = haze;
     return () => {
       if (scene.background === background) scene.background = previous;
+      if (scene.fog === haze) scene.fog = previousFog;
     };
-  }, [scene, background]);
+  }, [scene, background, haze]);
 
   useLayoutEffect(() => {
     elapsed.current = 0;
@@ -123,6 +128,7 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
         shadow-camera-far={35}
         shadow-normalBias={0.045}
         shadow-bias={-0.0001}
+        shadow-radius={3}
       />
       <directionalLight
         ref={fill}
