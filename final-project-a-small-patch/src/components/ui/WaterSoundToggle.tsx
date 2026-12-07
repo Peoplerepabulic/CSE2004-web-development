@@ -83,14 +83,17 @@ export function WaterSoundToggle() {
     >
       <button
         type="button"
-        ref={trigger}
         className="water-sound-toggle"
-        aria-label="Garden sounds"
-        title="Garden sounds"
-        aria-expanded={open}
-        aria-controls={panelId}
+        aria-label={
+          audio.enabled ? "Mute garden sounds" : "Enable garden sounds"
+        }
+        title="Toggle garden sounds"
+        aria-pressed={audio.enabled}
         data-enabled={audio.enabled && audio.volume > 0}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const sound = engine.current;
+          if (sound) void sound.setEnabled(!sound.getSnapshot().enabled);
+        }}
       >
         <svg
           width="20"
@@ -120,6 +123,31 @@ export function WaterSoundToggle() {
               strokeLinecap="round"
             />
           )}
+        </svg>
+      </button>
+      <button
+        type="button"
+        ref={trigger}
+        className="sound-options-toggle"
+        aria-label="Sound settings"
+        title="Sound settings"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="m3 4.5 3 3 3-3"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
       {open && (

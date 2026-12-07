@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, Fog, MathUtils } from "three";
-import type { DirectionalLight, HemisphereLight, PointLight } from "three";
+import type { DirectionalLight, HemisphereLight } from "three";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useSceneActive } from "../../hooks/useSceneActive";
 import { useGardenStore } from "../../store/useGardenStore";
@@ -20,7 +20,6 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
   const sky = useRef<HemisphereLight>(null);
   const sun = useRef<DirectionalLight>(null);
   const fill = useRef<DirectionalLight>(null);
-  const lamp = useRef<PointLight>(null);
   const scene = useThree((state) => state.scene);
   const invalidate = useThree((state) => state.invalidate);
   const active = useSceneActive();
@@ -42,8 +41,7 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
 
   const apply = useCallback(
     (amount: number) => {
-      if (!sky.current || !sun.current || !fill.current || !lamp.current)
-        return;
+      if (!sky.current || !sun.current || !fill.current) return;
       background.lerp(target.background, amount);
       haze.color.copy(background);
       sky.current.color.lerp(target.sky, amount);
@@ -63,11 +61,6 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
       fill.current.intensity = MathUtils.lerp(
         fill.current.intensity,
         palette.fillLight,
-        amount,
-      );
-      lamp.current.intensity = MathUtils.lerp(
-        lamp.current.intensity,
-        palette.greenhouse,
         amount,
       );
     },
@@ -135,14 +128,6 @@ export default function Lighting({ timeOfDay }: { timeOfDay?: TimeOfDay }) {
         position={[5, 5, -7]}
         color={initial.fill}
         intensity={initial.fillLight}
-      />
-      <pointLight
-        ref={lamp}
-        position={[-1.2, 1.65, -1.1]}
-        color="#ffd0a0"
-        intensity={initial.greenhouse}
-        distance={5}
-        decay={2}
       />
     </>
   );

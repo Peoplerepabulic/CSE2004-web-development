@@ -38,7 +38,7 @@ export const SCENE_PALETTES: Record<
       ambient: 2.0,
       sunlight: 1.2,
       fillLight: 0.55,
-      greenhouse: 0.2,
+      greenhouse: 3.8,
     },
   },
   dusk: {

@@ -23,7 +23,7 @@ const rainVertex = `
     p += vec3(height * 0.18, height + 0.24, height * 0.035);
     p += vec3(-0.18, -1.0, -0.035) * aCorner.y * length;
     vec4 viewPosition = modelViewMatrix * vec4(p, 1.0);
-    viewPosition.x += aCorner.x * (0.015 + aPhase * 0.008);
+    viewPosition.x += aCorner.x * (0.007 + aPhase * 0.003);
     vFade = smoothstep(0.0, 0.65, height) * (0.92 - aCorner.y * 0.5);
     vCorner = aCorner;
     gl_Position = projectionMatrix * viewPosition;
@@ -35,7 +35,7 @@ const rainFragment = `
   varying vec2 vCorner;
   void main() {
     float edge = 1.0 - smoothstep(0.15, 1.0, abs(vCorner.x));
-    gl_FragColor = vec4(uColor, vFade * edge * 0.76);
+    gl_FragColor = vec4(uColor, vFade * edge * 0.42);
     #include <colorspace_fragment>
   }
 `;

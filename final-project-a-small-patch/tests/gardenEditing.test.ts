@@ -1,3 +1,5 @@
+import { getPlantVisualHeight } from "../src/data/plantAppearance.ts";
+import { getGrowthStage } from "../src/data/plantGrowth.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gardenPlants, getNodeCameraView } from "../src/data/gardenData.ts";
@@ -228,7 +230,15 @@ test("moving preserves instance identity, uses live world focus and commits exac
     store.getState().cameraView,
     getNodeCameraView(plant.id, store.getState().placements),
   );
-  assert.deepEqual(store.getState().cameraView.target, spot);
+  const height = getPlantVisualHeight(
+    gardenPlants.find((item) => item.id === moved.plantId)!,
+    getGrowthStage(moved.growth),
+  );
+  assert.deepEqual(store.getState().cameraView.target, [
+    spot[0],
+    spot[1] + height * 0.45,
+    spot[2],
+  ]);
   store.getState().undo();
   assert.deepEqual(
     store.getState().placements.find((item) => item.id === plant.id),

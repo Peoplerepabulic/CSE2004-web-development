@@ -4,6 +4,7 @@ import type { Group } from "three";
 import type { GardenPlant as PlantData } from "../../data/gardenData";
 import type { GrowthStage } from "../../data/plantGrowth";
 import ModelSlot from "./ModelSlot";
+import { getPlantRenderScale } from "../../data/plantAppearance";
 import { Pot, Sprout } from "./GardenPrimitives";
 import { buildOrganicPlant } from "./organicPlantGeometry";
 import { useGardenMotion } from "./GardenMotion";
@@ -104,7 +105,7 @@ export default function GardenPlant({
   stage?: GrowthStage;
 }) {
   return (
-    <group scale={plant.kind === "seedling" ? plant.scale * 1.6 : plant.scale}>
+    <group scale={getPlantRenderScale(plant)}>
       {stage === "seed" ? (
         <SeedMound potted={plant.kind === "seedling"} />
       ) : stage === "sprout" ? (

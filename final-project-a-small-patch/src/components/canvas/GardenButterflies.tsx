@@ -7,6 +7,8 @@ import { useGardenStore } from "../../store/useGardenStore";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useGardenMotion } from "./GardenMotion";
 import { makeLeaf } from "./organicPlantGeometry";
+import { getCatalogPlant } from "../../data/plantCatalog";
+import { getPlantVisualHeight } from "../../data/plantAppearance";
 
 function Butterfly({
   plant,
@@ -19,6 +21,10 @@ function Butterfly({
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
   const motion = useGardenMotion();
+  const flowerHeight = getPlantVisualHeight(
+    getCatalogPlant(plant.plantId)!,
+    "bloom",
+  );
   const wing = useMemo(() => {
     const shape = makeLeaf(0.15, 0.11, 0.018, true);
     shape.rotateZ(-Math.PI / 2);
@@ -30,7 +36,7 @@ function Butterfly({
     const angle = t * 0.48 + index * 2.3;
     flight.current.position.set(
       plant.position[0] + Math.cos(angle) * 0.52,
-      plant.position[1] + 1.05 + Math.sin(t * 0.7 + index) * 0.2,
+      plant.position[1] + flowerHeight + Math.sin(t * 0.7 + index) * 0.2,
       plant.position[2] + Math.sin(angle * 1.3) * 0.35,
     );
     flight.current.rotation.y = -angle;

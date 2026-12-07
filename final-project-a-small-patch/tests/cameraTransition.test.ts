@@ -16,7 +16,7 @@ const destination: CameraView = {
 const gap = (a: number[], b: number[]) =>
   Math.hypot(...a.map((value, i) => value - b[i]));
 
-test("portrait postcard projection preserves the reference horizontal frustum", () => {
+test("portrait fullscreen and postcard projections preserve the reference horizontal frustum", () => {
   const horizontalSpan = (fov: number, aspect: number) =>
     Math.tan((fov * Math.PI) / 360) * aspect;
   const referenceSpan = horizontalSpan(38, 0.85);
@@ -28,11 +28,11 @@ test("portrait postcard projection preserves the reference horizontal frustum", 
     );
   }
   assert.ok(getCameraFov(390 / 844, true) > 60);
+  assert.equal(getCameraFov(390 / 844, false), getCameraFov(390 / 844, true));
 });
 
-test("leaving postcard restores ordinary projection and extreme ratios stay bounded", () => {
+test("wide screens retain their framing and extreme ratios stay bounded", () => {
   for (const [aspect, expected] of [
-    [390 / 844, 38],
     [0.85, 34],
     [1, 34],
     [1.15, 28],

@@ -1,5 +1,6 @@
 import type { GardenModel } from "../../../data/gardenData";
 import ModelSlot from "../ModelSlot";
+import GreenhouseLamp from "../GreenhouseLamp";
 import { Beam, GlassPanel, Pot, Sprout } from "../GardenPrimitives";
 
 function Greenhouse() {
@@ -157,6 +158,7 @@ export default function GreenhouseZone({
       <ModelSlot model={model}>
         <Greenhouse />
       </ModelSlot>
+      <GreenhouseLamp />
     </group>
   );
 }

@@ -1,5 +1,7 @@
 import { plantCatalog as gardenPlants } from "./plantCatalog";
 import type { GardenPlant } from "./plantCatalog";
+import { getPlantVisualHeight } from "./plantAppearance";
+import { getGrowthStage } from "./plantGrowth";
 import type {
   CameraView,
   GardenPlacement,
@@ -93,9 +95,12 @@ export function getNodeCameraView(
     const placement = placements.find((item) => item.id === id);
     const plant = gardenPlants.find((item) => item.id === placement?.plantId);
     if (!placement || !plant) return null;
+    const target: Vec3 = [...placement.position];
+    target[1] +=
+      getPlantVisualHeight(plant, getGrowthStage(placement.growth)) * 0.45;
     return {
-      target: [...placement.position],
-      position: placement.position.map(
+      target,
+      position: target.map(
         (value, index) => value + plant.cameraOffset[index],
       ) as Vec3,
     };
@@ -111,6 +116,7 @@ export function getNodeCameraView(
       zone.position[1] + node.position[1],
       zone.position[2] + node.position[2],
     ];
+    target[1] += getPlantVisualHeight(node, "bloom") * 0.45;
   }
   return {
     target,

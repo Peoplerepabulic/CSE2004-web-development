@@ -5,6 +5,7 @@ import type { InstancedMesh } from "three";
 import type { Vec3 } from "../../data/gardenTypes";
 import { getCatalogPlant } from "../../data/plantCatalog";
 import { getGrowthStage } from "../../data/plantGrowth";
+import { getPlantVisualHeight } from "../../data/plantAppearance";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useSceneActive } from "../../hooks/useSceneActive";
 import { useGardenStore } from "../../store/useGardenStore";
@@ -107,16 +108,7 @@ export default function WaterDroplets() {
     const plant = placement ? getCatalogPlant(placement.plantId) : undefined;
     if (!placement || !plant) return;
     const stage = getGrowthStage(placement.growth);
-    const height =
-      stage === "seed"
-        ? 0.2
-        : stage === "sprout"
-          ? 0.6
-          : (plant.kind === "tree"
-              ? 2.5
-              : plant.kind === "seedling"
-                ? 1
-                : 1.15) * plant.scale;
+    const height = getPlantVisualHeight(plant, stage);
     setBurst({
       sequence: event.sequence,
       position: [...event.position],

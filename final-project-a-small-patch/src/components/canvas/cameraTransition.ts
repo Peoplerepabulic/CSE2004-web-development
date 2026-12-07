@@ -6,10 +6,10 @@ const clamp = (value: number, min: number, max: number) =>
 const distance = (a: Vec3, b: Vec3) =>
   Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-/** Portrait postcards retain the overview's horizontal span without moving it. */
-export function getCameraFov(aspect: number, postcard: boolean) {
+/** Full-height portrait views retain the island's horizontal span. */
+export function getCameraFov(aspect: number, _postcard: boolean) {
   const ratio = Number.isFinite(aspect) ? Math.max(0.001, aspect) : 1.5;
-  if (postcard && ratio < 0.85) {
+  if (ratio < 0.85) {
     const referenceHalfAngle = (38 * Math.PI) / 360;
     return Math.min(
       100,

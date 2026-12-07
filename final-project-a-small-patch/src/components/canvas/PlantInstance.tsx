@@ -15,6 +15,10 @@ import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useGardenStore } from "../../store/useGardenStore";
 import GardenPlant from "./GardenPlant";
 import { buildOrganicPlant } from "./organicPlantGeometry";
+import {
+  getPlantRenderScale,
+  getPlantVisualHeight,
+} from "../../data/plantAppearance";
 
 interface TapGesture {
   users: number;
@@ -353,13 +357,9 @@ function LivingPlant({
     if (motion.active) invalidate();
   });
 
-  const grownHeight =
-    (plant.kind === "tree" ? 3.1 : plant.kind === "seedling" ? 1.4 : 1.65) *
-    plant.scale;
   const small = stage === "seed" || stage === "sprout";
-  const proxyHeight =
-    stage === "seed" ? (plant.kind === "seedling" ? 0.65 : 0.3) : 0.9;
-  const labelHeight = small ? Math.max(0.6, proxyHeight + 0.15) : grownHeight;
+  const proxyHeight = getPlantVisualHeight(plant, stage);
+  const labelHeight = Math.max(0.6, proxyHeight + 0.2);
   return (
     <SelectableNode
       id={placement.id}
@@ -428,7 +428,7 @@ export function PlantGhost({ plant }: { plant: PlantDefinition }) {
     />
   );
   return (
-    <group scale={potted ? plant.scale * 1.6 : plant.scale}>
+    <group scale={getPlantRenderScale(plant)}>
       {potted && (
         <mesh position={[0, 0.24, 0]} raycast={() => null}>
           <cylinderGeometry args={[0.32, 0.23, 0.48, 10]} />

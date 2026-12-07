@@ -8,16 +8,17 @@ import {
 } from "react";
 import type { CSSProperties } from "react";
 import { MotionConfig } from "framer-motion";
-import { GardenHeader } from "./components/ui/GardenHeader";
-import { ZoneOverview } from "./components/ui/ZoneOverview";
+import { GardenHeader, GardenResetButton } from "./components/ui/GardenHeader";
+import { GardenLibrary } from "./components/ui/GardenLibrary";
+import { QuickWeather } from "./components/ui/QuickWeather";
+import { WaterSoundToggle } from "./components/ui/WaterSoundToggle";
 import { PreviewBoundary } from "./components/ui/PreviewBoundary";
-import { GardenWorkbench } from "./components/ui/GardenWorkbench";
 import { PlantDrawer } from "./components/ui/PlantDrawer";
 import { PlacementBar } from "./components/ui/PlacementBar";
 import { ToolDock } from "./components/ui/ToolDock";
 import { SaveStatus } from "./components/ui/SaveStatus";
 import { useGardenStore } from "./store/useGardenStore";
-import { focusGarden } from "./components/ui/gardenFocus";
+import { focusGarden, focusPlantLibrary } from "./components/ui/gardenFocus";
 import { GrowthClock } from "./components/GrowthClock";
 import { EnvironmentHUD } from "./components/ui/EnvironmentHUD";
 import { PlantAlmanac } from "./components/ui/PlantAlmanac";
@@ -81,7 +82,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`garden-app zen-garden text-ink${postcard ? " is-postcard" : ""}`}
+        className={`garden-app zen-garden immersive-garden text-ink${postcard ? " is-postcard" : ""}`}
         data-time={timeOfDay}
         data-weather={weather}
         style={
@@ -98,7 +99,14 @@ export default function App() {
       >
         <GrowthClock />
         <div className="garden-chrome" hidden={postcard}>
-          <a className="skip-link" href="#garden-workbench">
+          <a
+            className="skip-link"
+            href="#garden-workbench"
+            onClick={(event) => {
+              event.preventDefault();
+              focusPlantLibrary();
+            }}
+          >
             Skip to planting controls
           </a>
           <GardenHeader />
@@ -126,6 +134,8 @@ export default function App() {
                 </>
               )}
             </span>
+            <QuickWeather />
+            <WaterSoundToggle />
             <EnvironmentHUD realWeather={realWeather} />
             <button
               type="button"
@@ -175,6 +185,7 @@ export default function App() {
               </svg>
               Postcard
             </button>
+            <GardenResetButton />
           </nav>
         </div>
         <PlantAlmanac
@@ -182,6 +193,7 @@ export default function App() {
           onClose={() => setAlmanacOpen(false)}
         />
 
+        <GardenLibrary />
         <main id="main-content">
           <section
             className={`garden-stage${open ? " has-drawer" : ""}${editing ? " is-editing" : ""}`}
@@ -266,10 +278,6 @@ export default function App() {
               </p>
             </div>
           </section>
-          <div hidden={postcard}>
-            <GardenWorkbench />
-            <ZoneOverview />
-          </div>
         </main>
       </div>
     </MotionConfig>

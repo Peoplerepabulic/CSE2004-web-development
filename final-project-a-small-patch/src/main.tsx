@@ -10,6 +10,7 @@ import "./zen.css";
 import "./water-sound.css";
 import "./atmosphere.css";
 import "./almanac.css";
+import "./immersive.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

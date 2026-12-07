@@ -1,4 +1,5 @@
 import { useGardenStore } from "../../store/useGardenStore";
+import { focusPlantLibrary } from "./gardenFocus";
 
 export function SaveStatus({ compact = false }: { compact?: boolean }) {
   const status = useGardenStore((state) => state.persistenceStatus);
@@ -19,6 +20,10 @@ export function SaveStatus({ compact = false }: { compact?: boolean }) {
       <a
         className={`save-badge${problem ? " needs-attention" : ""}`}
         href="#editing-note"
+        onClick={(event) => {
+          event.preventDefault();
+          focusPlantLibrary("editing-note");
+        }}
       >
         <svg
           width="16"
@@ -49,6 +54,7 @@ export function SaveStatus({ compact = false }: { compact?: boolean }) {
   return (
     <div
       id="editing-note"
+      tabIndex={-1}
       className={`save-note${problem ? " needs-attention" : ""}`}
     >
       <div role="status" aria-live="polite" aria-atomic="true">

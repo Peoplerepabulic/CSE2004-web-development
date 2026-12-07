@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { getPlantVisualHeight } from "../src/data/plantAppearance.ts";
 import { test } from "node:test";
 import {
   cameraDefaults,
@@ -67,7 +68,7 @@ test("selecting a zone opens its drawer and focuses on its world anchor", () => 
   assert.equal(state.overviewRevision, 0);
 });
 
-test("plant focus adds its local coordinates to the zone before applying the camera offset", () => {
+test("plant focus centers the enlarged canopy above its world position before applying the camera offset", () => {
   const store = createGardenStore();
   for (const id of ["coral-flowers", "nursery-gold"]) {
     const plant = gardenPlants.find((entry) => entry.id === id)!;
@@ -77,7 +78,9 @@ test("plant focus adds its local coordinates to the zone before applying the cam
     const target = zone.position.map(
       (value, index) => value + plant.position[index],
     );
-    target[1] = getGroundHeight(target[0], target[2]);
+    target[1] =
+      getGroundHeight(target[0], target[2]) +
+      getPlantVisualHeight(plant, "bloom") * 0.45;
     assert.equal(state.selectedNodeId, id);
     assert.equal(state.isDrawerOpen, true);
     assert.deepEqual(state.cameraView.target, target);

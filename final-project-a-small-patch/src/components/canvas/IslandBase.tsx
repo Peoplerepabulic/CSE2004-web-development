@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 import { BufferGeometry, Color, Float32BufferAttribute } from "three";
 
+import { steppingStones, meadowRocks } from "../../data/gardenDecor";
+import { getPlantFootprint } from "../../data/gardenEditing";
+import { useGardenStore } from "../../store/useGardenStore";
+
 const POINTS = 18;
 const EDGE = [
   1, 1.015, 0.98, 1.02, 0.97, 1.01, 1, 0.96, 1.025, 1, 0.985, 1.02, 0.98, 1.01,
@@ -53,22 +57,9 @@ function islandGeometry() {
   return geometry;
 }
 
-const path = [
-  [1.55, 3.45, 0.43, 0.26],
-  [1.2, 2.95, 0.44, 0.29],
-  [0.85, 2.43, 0.47, 0.29],
-  [0.48, 1.92, 0.43, 0.3],
-  [0.02, 1.46, 0.45, 0.3],
-  [-0.42, 1.04, 0.45, 0.29],
-  [-0.84, 0.66, 0.4, 0.26],
-  [-1.18, 0.32, 0.43, 0.27],
-  [1.04, 1.25, 0.4, 0.25],
-  [1.63, 0.84, 0.43, 0.26],
-  [2.12, 0.33, 0.42, 0.27],
-];
-
 export default function IslandBase() {
   const geometry = useMemo(islandGeometry, []);
+  const placements = useGardenStore((state) => state.placements);
   return (
     <group>
       <mesh geometry={geometry} castShadow receiveShadow>
@@ -87,7 +78,7 @@ export default function IslandBase() {
         <circleGeometry args={[1, 18]} />
         <meshStandardMaterial color="#abc298" roughness={1} />
       </mesh>
-      {path.map(([x, z, sx, sz], i) => (
+      {steppingStones.map(([x, z, sx, sz], i) => (
         <mesh
           key={i}
           position={[x, 0.216, z]}
@@ -104,6 +95,35 @@ export default function IslandBase() {
           />
         </mesh>
       ))}
+      {meadowRocks.map(([x, z, radius, height], i) => {
+        // Decorations yield to existing/new plants instead of invalidating saves.
+        if (
+          placements.some(
+            (plant) =>
+              Math.hypot(x - plant.position[0], z - plant.position[2]) <
+              radius + getPlantFootprint(plant.plantId) + 0.3,
+          )
+        )
+          return null;
+        return (
+          <mesh
+            key={`meadow-rock-${i}`}
+            position={[x, 0.18 + height * 0.45, z]}
+            scale={[radius, height, radius * 0.8]}
+            rotation={[0.12, i * 1.7, 0.16]}
+            castShadow
+            receiveShadow
+            raycast={() => null}
+          >
+            <dodecahedronGeometry args={[1, 0]} />
+            <meshStandardMaterial
+              color={i % 2 ? "#b4b9a7" : "#c6c8b5"}
+              roughness={0.95}
+              flatShading
+            />
+          </mesh>
+        );
+      })}
       {[-3.9, -2.95, -2, -1.05, -0.1].map((x, i) => (
         <group key={x} position={[x, 0.18, -2.72]}>
           <mesh position={[0, 0.37, 0]} castShadow>

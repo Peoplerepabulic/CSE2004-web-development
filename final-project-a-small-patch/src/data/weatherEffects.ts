@@ -1,3 +1,4 @@
+import { steppingStones, meadowRocks } from "./gardenDecor";
 import {
   GARDEN_BOUNDS,
   GREENHOUSE_BOUNDS,
@@ -7,19 +8,10 @@ import {
 import type { GardenPlacement, Vec3 } from "./gardenTypes";
 
 export const MAX_RIPPLE_RADIUS = 0.24;
-// Conservative circles enclose the rotated stepping stones in IslandBase.
+// Conservative circles enclose rotated stepping stones and meadow rocks.
 const stones = [
-  [1.55, 3.45, 0.43],
-  [1.2, 2.95, 0.44],
-  [0.85, 2.43, 0.47],
-  [0.48, 1.92, 0.43],
-  [0.02, 1.46, 0.45],
-  [-0.42, 1.04, 0.45],
-  [-0.84, 0.66, 0.4],
-  [-1.18, 0.32, 0.43],
-  [1.04, 1.25, 0.4],
-  [1.63, 0.84, 0.43],
-  [2.12, 0.33, 0.42],
+  ...steppingStones.map(([x, z, sx, sz]) => [x, z, Math.max(sx, sz)]),
+  ...meadowRocks.map(([x, z, r]) => [x, z, r]),
 ];
 
 function outsideRectangle(
