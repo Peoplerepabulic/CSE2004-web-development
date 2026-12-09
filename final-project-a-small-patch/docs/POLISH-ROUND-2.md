@@ -45,3 +45,7 @@ Validation: build and 190 tests, including graphics loss → retry → recovery 
 The existing one-or-two butterflies now approach a living bloom, rest for a few seconds with slower wing movement, and drift away. Landing follows the flower tip, instance proportions, rotation and wind rather than a generic height. Rain, night and reduced motion still suppress these visitors. No new models, lights or particles were added.
 
 Validation: build and 191 tests, including continuous bounded approach/rest/departure timing. Final browser checks covered plant names across the workbench/almanac, short-screen layout, rain audio running state, and return to gardening. After a transient preview-unavailable state during viewport changes, the scene returned without a page reload and the workbench retained all six plants. No browser warnings/errors were reported.
+
+## Release verification
+
+Final production build and all 191 tests pass after correcting the butterfly tip's TypeScript tuple conversion. No framework, dependency, save-schema, API-provider, or hosting-audience changes. Production assets are refreshed together in the release commit. Browser checks are functional/visual checks on this machine, not a claim of measured FPS or physical-device testing. Reduced motion and hidden-tab policies remain in place.

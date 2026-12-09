@@ -42,10 +42,10 @@ function Butterfly({
     const landing = butterflyLanding(t, phase * 3);
     const flying = 1 - landing;
     // Match the actual flower's tip, instance proportions, yaw and quiet wind.
-    tip.set(
-      ...(plant.plantId === "golden-flowers"
-        ? ([0.03, 1.035, -0.16] as const)
-        : ([0.08, 1.5, -0.13] as const)),
+    tip.fromArray(
+      plant.plantId === "golden-flowers"
+        ? [0.03, 1.035, -0.16]
+        : [0.08, 1.5, -0.13],
     );
     wind.set(
       Math.sin(t * 0.61 + phase * 1.7) * 0.018 * 0.55,
