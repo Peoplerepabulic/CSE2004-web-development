@@ -7,6 +7,7 @@ import { useGardenStore } from "../../store/useGardenStore";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useSceneActive } from "../../hooks/useSceneActive";
 import { getScenePalette } from "./scenePalettes";
+import { MOON_POSITION } from "../../data/skyLife";
 
 /** Backdrop only: one Points field, one moon, two batched distant silhouettes. */
 export default function SkyBackdrop() {
@@ -117,7 +118,7 @@ export default function SkyBackdrop() {
           fragmentShader={`uniform float uOpacity; varying float vBright; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=(1.-smoothstep(.1,1.,d))*uOpacity*vBright; if(a<.005) discard; gl_FragColor=vec4(.94,.96,.88,a); }`}
         />
       </points>
-      <Billboard visible={time === "night"} position={[-4, -1, -14]}>
+      <Billboard visible={time === "night"} position={MOON_POSITION}>
         <mesh raycast={() => null}>
           <planeGeometry args={[1.35, 1.35]} />
           <shaderMaterial

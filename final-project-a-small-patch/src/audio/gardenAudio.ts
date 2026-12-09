@@ -1,3 +1,10 @@
+import {
+  createBirdPhrase,
+  fillWaterNoise,
+  soundscapeLevels,
+} from "./gardenSoundscape";
+import type { SoundTime } from "./gardenSoundscape";
+
 export const DEFAULT_GARDEN_VOLUME = 0.4;
 export const RAIN_FADE_SECONDS = 0.45;
 export interface GardenAudioSnapshot {
@@ -15,6 +22,11 @@ interface Graph {
   context: AudioContext;
   master: GainNode;
   rain: GainNode;
+  waterfall: GainNode;
+  birds: GainNode;
+  birdBuffers: AudioBuffer[];
+  bird: AudioBufferSourceNode | null;
+  birdIndex: number;
   sources: AudioBufferSourceNode[];
   nodes: AudioNode[];
   voices: Set<Voice>;
@@ -40,6 +52,7 @@ export function createGardenAudio(
   let graph: Graph | null = null;
   let visible = true;
   let raining = false;
+  let timeOfDay: SoundTime = "day";
   let disposed = false;
   let generation = 0;
   function publish(patch: Partial<GardenAudioSnapshot>) {
@@ -80,6 +93,9 @@ export function createGardenAudio(
   function silence(current: Graph) {
     setGain(current.master.gain, 0, current.context);
     setGain(current.rain.gain, 0, current.context);
+    setGain(current.waterfall.gain, 0, current.context);
+    setGain(current.birds.gain, 0, current.context);
+    stopBird(current);
     stopVoices(current);
   }
   function release() {
@@ -109,6 +125,48 @@ export function createGardenAudio(
       return;
     setGain(graph.master.gain, snapshot.volume, graph.context, 0.035);
     setGain(graph.rain.gain, raining ? 1 : 0, graph.context, RAIN_FADE_SECONDS);
+    const levels = soundscapeLevels(timeOfDay, raining);
+    setGain(graph.waterfall.gain, levels.waterfall, graph.context, 0.35);
+    setGain(graph.birds.gain, levels.birds, graph.context, 0.12);
+    if (levels.birds > 0 && snapshot.volume > 0) queueBird(graph);
+    else stopBird(graph);
+  }
+  function stopBird(current: Graph) {
+    const bird = current.bird;
+    current.bird = null;
+    if (!bird) return;
+    bird.onended = null;
+    try {
+      bird.stop();
+    } catch {
+      /* An already-ended call still needs cleanup. */
+    }
+    bird.disconnect();
+  }
+  function queueBird(current: Graph, delay = 4.2) {
+    if (
+      current.bird ||
+      graph !== current ||
+      disposed ||
+      !visible ||
+      !snapshot.enabled ||
+      snapshot.volume <= 0 ||
+      current.context.state !== "running" ||
+      !soundscapeLevels(timeOfDay, raining).birds
+    )
+      return;
+    const source = current.context.createBufferSource();
+    source.buffer = current.birdBuffers[current.birdIndex % 2];
+    current.birdIndex++;
+    current.bird = source;
+    source.connect(current.birds);
+    source.onended = () => {
+      source.disconnect();
+      if (current.bird !== source) return;
+      current.bird = null;
+      queueBird(current, [12.5, 17, 10.8][current.birdIndex % 3]);
+    };
+    source.start(current.context.currentTime + delay);
   }
   function makeGraph() {
     const context = options.createContext?.() ?? new AudioContext();
@@ -123,10 +181,43 @@ export function createGardenAudio(
       nodes.push(rain);
       rain.gain.value = 0;
       rain.connect(master);
+      const waterfall = context.createGain(),
+        birds = context.createGain();
+      nodes.push(waterfall, birds);
+      waterfall.gain.value = 0;
+      birds.gain.value = 0;
+      waterfall.connect(master);
+      birds.connect(master);
       // Independent stereo loops: a soft low/mid body plus quieter fine rain.
       for (const layer of [
-        { seconds: 3.7, frequency: 680, type: "lowpass", gain: 0.23 },
-        { seconds: 4.3, frequency: 2200, type: "bandpass", gain: 0.055 },
+        {
+          seconds: 3.7,
+          frequency: 680,
+          type: "lowpass",
+          gain: 0.23,
+          water: false,
+        },
+        {
+          seconds: 4.3,
+          frequency: 2200,
+          type: "bandpass",
+          gain: 0.055,
+          water: false,
+        },
+        {
+          seconds: 5.3,
+          frequency: 900,
+          type: "lowpass",
+          gain: 0.22,
+          water: true,
+        },
+        {
+          seconds: 6.1,
+          frequency: 1650,
+          type: "bandpass",
+          gain: 0.065,
+          water: true,
+        },
       ] as const) {
         const buffer = context.createBuffer(
           2,
@@ -135,8 +226,10 @@ export function createGardenAudio(
         );
         for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
           const data = buffer.getChannelData(channel);
-          for (let index = 0; index < data.length; index++)
-            data[index] = Math.random() * 2 - 1;
+          if (layer.water) fillWaterNoise(data, context.sampleRate, channel);
+          else
+            for (let index = 0; index < data.length; index++)
+              data[index] = Math.random() * 2 - 1;
           const seam = Math.min(128, Math.floor(data.length / 2));
           for (let index = 0; index < seam; index++) {
             const weight = Math.sin(((index / seam) * Math.PI) / 2);
@@ -157,13 +250,24 @@ export function createGardenAudio(
         const level = context.createGain();
         nodes.push(level);
         level.gain.value = layer.gain;
-        source.connect(filter).connect(level).connect(rain);
+        source
+          .connect(filter)
+          .connect(level)
+          .connect(layer.water ? waterfall : rain);
         source.start();
       }
       const current: Graph = {
         context,
         master,
         rain,
+        waterfall,
+        birds,
+        birdBuffers: [
+          createBirdPhrase(context, 0),
+          createBirdPhrase(context, 1),
+        ],
+        bird: null,
+        birdIndex: 0,
         sources,
         nodes,
         voices: new Set(),
@@ -273,6 +377,11 @@ export function createGardenAudio(
     raining = next;
     applyGains();
   }
+  function setTimeOfDay(next: SoundTime) {
+    if (disposed || next === timeOfDay) return;
+    timeOfDay = next;
+    applyGains();
+  }
   function setVolume(volume: number) {
     if (disposed || !Number.isFinite(volume)) return;
     const next = Math.min(1, Math.max(0, volume));
@@ -325,6 +434,7 @@ export function createGardenAudio(
     setEnabled,
     setVisible,
     setRain,
+    setTimeOfDay,
     setVolume,
     playWater,
     cancelWater: () => {

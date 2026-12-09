@@ -52,6 +52,7 @@ class Filter extends Node {
   Q = new Param();
 }
 class Source extends Node {
+  onended: (() => void) | null = null;
   buffer: ReturnType<Context["createBuffer"]> | null = null;
   loop = false;
   started: number[] = [];
@@ -68,7 +69,6 @@ class Source extends Node {
 class Tone extends Source {
   type = "";
   frequency = new Param();
-  onended: (() => void) | null = null;
 }
 class Context {
   state: AudioContextState = "suspended";
@@ -200,6 +200,7 @@ test("audio is lazy and muted by default, with 40 percent volume and no visibili
     error: null,
   });
   sound.setRain(true);
+  sound.setTimeOfDay("night");
   sound.playWater();
   sound.setVisible(false);
   sound.setVisible(true);
@@ -214,7 +215,7 @@ test("audio is lazy and muted by default, with 40 percent volume and no visibili
   sound.dispose();
 });
 
-test("explicit enable creates two quiet filtered stereo loops with tapered seams and a shared volume", async () => {
+test("explicit enable creates quiet rain and waterfall loops with tapered seams and a shared volume", async () => {
   const { sound, contexts } = fixture();
   sound.setRain(true);
   await sound.setEnabled(true);
@@ -223,10 +224,10 @@ test("explicit enable creates two quiet filtered stereo loops with tapered seams
   assert.equal(context.resumeCalls, 1);
   assert.equal(sound.getSnapshot().running, true);
   assert.equal(sound.getSnapshot().pending, false);
-  assert.equal(context.sources.length, 2);
+  assert.equal(context.sources.length, 4);
   assert.deepEqual(
     context.filters.map((f) => f.type),
-    ["lowpass", "bandpass"],
+    ["lowpass", "bandpass", "lowpass", "bandpass"],
   );
   assert.ok(
     context.filters[0].frequency.value < context.filters[1].frequency.value,
@@ -267,7 +268,7 @@ test("weather changes fade the rain bus without generating watering chimes or re
   const count = context.gains[1].gain.calls.length;
   sound.setRain(false);
   assert.equal(context.gains[1].gain.calls.length, count);
-  assert.equal(context.sources.length, 2);
+  assert.equal(context.sources.filter((source) => source.loop).length, 4);
   assert.equal(context.tones.length, 0);
   sound.dispose();
 });
@@ -381,7 +382,7 @@ test("hidden tabs suspend, discard chime tails, and resume only the already-enab
   sound.setVisible(true);
   await settle();
   assert.equal(contexts.length, 1);
-  assert.equal(context.sources.length, 2);
+  assert.equal(context.sources.filter((source) => source.loop).length, 4);
   assert.equal(
     context.tones.length,
     2,
@@ -497,5 +498,79 @@ test("watering chimes share the visual impact delay and replace or cancel pendin
   );
   sound.cancelWater();
   assert.ok(context.tones.every((tone) => tone.disconnected > 0));
+  sound.dispose();
+});
+
+test("rain swells the waterfall bus, night rests birds, and the master still controls the entire mix", async () => {
+  const { sound, contexts } = fixture();
+  await sound.setEnabled(true);
+  const context = contexts[0];
+  const waterfall = context.gains[2],
+    birds = context.gains[3];
+  assert.equal(waterfall.gain.value, 0.8);
+  assert.equal(birds.gain.value, 0.55);
+  sound.setRain(true);
+  assert.ok(Math.abs(waterfall.gain.value - 1.24) < 1e-12);
+  assert.equal(waterfall.gain.calls.at(-1)!.kind, "target");
+  assert.equal(birds.gain.value, 0);
+  sound.setRain(false);
+  assert.equal(waterfall.gain.value, 0.8);
+  sound.setTimeOfDay("night");
+  assert.equal(waterfall.gain.value, 0.55);
+  assert.equal(birds.gain.value, 0);
+  sound.setVolume(0);
+  assert.equal(context.gains[0].gain.value, 0);
+  assert.ok(
+    context.sources
+      .filter((source) => !source.loop)
+      .every((source) => source.disconnected > 0),
+  );
+  assert.equal(context.sources.filter((source) => source.loop).length, 4);
+  sound.dispose();
+});
+
+test("sparse bird calls own one pending source and cannot survive rain, hide, mute or disposal", async () => {
+  for (const action of ["rain", "night", "hide", "mute", "dispose"] as const) {
+    const { sound, contexts } = fixture();
+    await sound.setEnabled(true);
+    const context = contexts[0];
+    const first = context.sources.find((source) => !source.loop)!;
+    assert.equal(first.started[0], context.currentTime + 4.2);
+    assert.equal(first.buffer!.length, context.sampleRate * 1.25);
+    const tail = first.onended!;
+    context.currentTime += 6;
+    tail();
+    const next = context.sources.at(-1)!;
+    assert.notEqual(next, first);
+    assert.ok(next.started[0] - context.currentTime >= 10);
+    assert.ok(first.disconnected > 0);
+    const stale = next.onended!;
+    if (action === "rain") sound.setRain(true);
+    if (action === "night") sound.setTimeOfDay("night");
+    if (action === "hide") sound.setVisible(false);
+    if (action === "mute") await sound.setEnabled(false);
+    if (action === "dispose") sound.dispose();
+    const count = context.sources.length;
+    assert.ok(next.stopped.includes(undefined));
+    assert.equal(next.onended, null);
+    stale();
+    assert.equal(
+      context.sources.length,
+      count,
+      "A late ended event must never restart birds",
+    );
+    sound.dispose();
+  }
+});
+
+test("watering and Undo cancel only watering voices, leaving the ambient bird schedule intact", async () => {
+  const { sound, contexts } = fixture();
+  await sound.setEnabled(true);
+  const bird = contexts[0].sources.find((source) => !source.loop)!;
+  sound.playWater();
+  sound.cancelWater();
+  assert.equal(bird.stopped.length, 0);
+  assert.equal(bird.disconnected, 0);
+  assert.equal(contexts[0].tones.length, 2);
   sound.dispose();
 });

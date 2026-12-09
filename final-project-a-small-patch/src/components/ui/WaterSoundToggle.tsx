@@ -18,6 +18,7 @@ export function WaterSoundToggle() {
     error: null,
   });
   const raining = useGardenStore((state) => state.weather === "rain");
+  const daylight = useGardenStore((state) => state.timeOfDay === "day");
   const engine = useRef<ReturnType<typeof createGardenAudio> | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -28,10 +29,13 @@ export function WaterSoundToggle() {
     const sound = createGardenAudio({ onChange: setAudio });
     engine.current = sound;
     sound.setRain(useGardenStore.getState().weather === "rain");
+    sound.setTimeOfDay(useGardenStore.getState().timeOfDay);
     sound.setVisible(!document.hidden);
     const unsubscribe = useGardenStore.subscribe((state, previous) => {
       if (state.weather !== previous.weather)
         sound.setRain(state.weather === "rain");
+      if (state.timeOfDay !== previous.timeOfDay)
+        sound.setTimeOfDay(state.timeOfDay);
       if (state.wateringEvent && state.wateringEvent !== previous.wateringEvent)
         sound.playWater(WATER_IMPACT_SECONDS);
       else if (!state.wateringEvent && previous.wateringEvent)
@@ -61,7 +65,7 @@ export function WaterSoundToggle() {
     trigger.current?.focus({ preventScroll: true });
   };
   const status = !audio.enabled
-    ? "Sounds are off. Rain and watering sounds are optional."
+    ? "Sounds are off. Water, birds and rain are optional."
     : audio.pending
       ? "Starting garden sounds…"
       : !audio.running
@@ -71,8 +75,10 @@ export function WaterSoundToggle() {
         : audio.volume === 0
           ? "Volume is zero. Raise it to hear your garden."
           : raining
-            ? "Rain is playing. Watering adds a gentle chime."
-            : "Rain will play when it rains. Watering chimes are on.";
+            ? "Soft rain and a fuller waterfall. Watering adds a gentle chime."
+            : daylight
+              ? "A gentle waterfall with occasional birdsong. Watering chimes are on."
+              : "A quiet waterfall. The birds are resting. Watering chimes are on.";
   return (
     <div
       className="garden-audio"
@@ -172,7 +178,7 @@ export function WaterSoundToggle() {
             </button>
           </div>
           <p className="garden-audio-description">
-            Soft rain &amp; watering chimes.
+            Flowing water, daytime birds &amp; soft rain.
           </p>
           <button
             type="button"
