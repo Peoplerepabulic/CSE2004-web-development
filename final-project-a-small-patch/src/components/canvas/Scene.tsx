@@ -12,6 +12,7 @@ import PlantContactShadows from "./PlantContactShadows";
 import PlantingDust from "./PlantingDust";
 import WaterDroplets from "./WaterDroplets";
 import WeatherParticles from "./WeatherParticles";
+import SkyBackdrop from "./SkyBackdrop";
 import WeatherClouds from "./WeatherClouds";
 import GardenMotion from "./GardenMotion";
 import GardenButterflies from "./GardenButterflies";
@@ -84,6 +85,7 @@ function GardenWorld({ keyboard }: { keyboard: CameraKeyboard }) {
         <WeatherParticles />
         <GardenButterflies />
       </GardenMotion>
+      <SkyBackdrop />
       <WeatherClouds />
       <CameraRig keyboard={keyboard} />
     </>

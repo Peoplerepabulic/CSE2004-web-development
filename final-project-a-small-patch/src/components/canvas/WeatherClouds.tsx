@@ -51,6 +51,12 @@ const centers: Vec3[] = [
   [6.5, 3.35, 1.3],
   [-4.4, 3.4, 4.7],
 ];
+const distantCenters: Vec3[] = [
+  [-14, 1.5, -10],
+  [5, 1, -16],
+  [-17, 3, -20],
+  [12, 2, -23],
+];
 const colors = {
   day: { clear: ["#fffdf4", "#c7d9df"], rain: ["#dbe4e9", "#879eaa"] },
   dusk: { clear: ["#f7d3bb", "#b99cae"], rain: ["#d6c4d2", "#8f829e"] },
@@ -70,7 +76,8 @@ export default function WeatherClouds() {
   const mesh = useRef<InstancedMesh>(null);
   const elapsed = useRef(0);
   const { density, count } = cloudDensity(weather, cover, width <= 700);
-  const instances = count;
+  const farCount = width <= 700 ? 2 : 4;
+  const instances = count + farCount;
   const geometry = useMemo(createCloudGeometry, []);
   const dummy = useMemo(() => new Object3D(), []);
   const opacities = useMemo(
@@ -89,12 +96,14 @@ export default function WeatherClouds() {
     if (!mesh.current) return;
     const time = reduced ? 0 : elapsed.current;
     const scale = 0.83 + density * 0.31;
-    for (let cloud = 0; cloud < count; cloud++) {
-      const base = centers[cloud];
+    for (let cloud = 0; cloud < instances; cloud++) {
+      const far = cloud >= count;
+      const base = far ? distantCenters[cloud - count] : centers[cloud];
+      const speed = far ? 0.3 : 1;
       const center: Vec3 = [
-        base[0] + Math.sin(time * 0.045 + cloud * 1.7) * 0.34,
-        base[1] + Math.sin(time * 0.03 + cloud) * 0.06,
-        base[2] + Math.cos(time * 0.037 + cloud) * 0.2,
+        base[0] + Math.sin(time * speed * 0.045 + cloud * 1.7) * 0.34,
+        base[1] + Math.sin(time * speed * 0.03 + cloud) * 0.06,
+        base[2] + Math.cos(time * speed * 0.037 + cloud) * 0.2,
       ];
       const opacity = cloudSightlineOpacity(center, [
         camera.position.x,
@@ -102,15 +111,16 @@ export default function WeatherClouds() {
         camera.position.z,
       ]);
       dummy.position.set(...center);
-      dummy.scale.setScalar(scale);
+      if (far) dummy.scale.set(1.8, 0.45, 0.95);
+      else dummy.scale.setScalar(scale);
       dummy.rotation.set(0, cloud * 0.37, 0);
       dummy.updateMatrix();
       mesh.current.setMatrixAt(cloud, dummy.matrix);
-      opacities.setX(cloud, opacity);
+      opacities.setX(cloud, opacity * (far ? 0.38 : 1));
     }
     mesh.current.instanceMatrix.needsUpdate = true;
     opacities.needsUpdate = true;
-  }, [camera, count, density, dummy, opacities, reduced]);
+  }, [camera, count, instances, density, dummy, opacities, reduced]);
   useLayoutEffect(() => {
     geometry.setAttribute("aOpacity", opacities);
     update();
@@ -120,7 +130,7 @@ export default function WeatherClouds() {
     if (!active || document.hidden) return;
     elapsed.current += weatherFrameDelta(delta, active, reduced);
     update();
-    if (!reduced && count) invalidate();
+    if (!reduced && instances) invalidate();
   });
   if (!instances) return null;
   return (
