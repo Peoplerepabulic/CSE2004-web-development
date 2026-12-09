@@ -1,5 +1,5 @@
 import { GROWTH_STAGES, getCatalogPlant } from "./plantCatalog";
-import type { GrowthStageId } from "./plantCatalog";
+import type { GrowthStageId, PlantDefinition } from "./plantCatalog";
 import type { GardenPlacement } from "./gardenTypes";
 
 export type GrowthStage = GrowthStageId;
@@ -9,6 +9,16 @@ export const GROWTH_STAGE_LABELS: Record<GrowthStage, string> = {
   mature: "Mature",
   bloom: "Bloom",
 };
+/** Display only: saved growth still uses the original numeric value and stage IDs. */
+export function getGrowthStageLabel(
+  plant: PlantDefinition,
+  stage: GrowthStage,
+): string {
+  return stage === "bloom" && plant.finalStageLabel
+    ? plant.finalStageLabel
+    : GROWTH_STAGE_LABELS[stage];
+}
+
 export const WATER_GROWTH_BOOST = 0.22;
 export const WATER_COOLDOWN_MS = 1500;
 export const MOISTURE_DURATION_SECONDS = 60;

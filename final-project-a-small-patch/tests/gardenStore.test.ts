@@ -19,10 +19,10 @@ test("garden nodes have unique stable IDs, valid zone ownership and usable focus
     gardenZones.map((zone) => zone.id),
     ["greenhouse", "flowerbeds", "nursery", "welcome"],
   );
-  assert.equal(gardenPlants.length, 6);
+  assert.equal(gardenPlants.length, 9);
   assert.equal(
     gardenPlants.filter((plant) => plant.kind === "seedling").length,
-    3,
+    4,
   );
   assert.equal(new Set(nodes.map((node) => node.id)).size, nodes.length);
   for (const plant of gardenPlants) {

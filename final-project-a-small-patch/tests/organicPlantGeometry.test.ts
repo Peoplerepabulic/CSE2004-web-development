@@ -34,7 +34,13 @@ test("all organic forms have finite, bounded geometry and stay within the existi
       const maxHeight =
         plant.kind === "tree" ? 2.9 : plant.kind === "flower" ? 1.65 : 0.95;
       const maxRadius =
-        plant.kind === "tree" ? 1.15 : plant.kind === "flower" ? 0.65 : 0.48;
+        plant.kind === "tree"
+          ? 1.15
+          : plant.kind === "flower"
+            ? 0.65
+            : plant.id === "feather-fern"
+              ? 0.78
+              : 0.48;
       assert.ok(
         bounds.max.y < maxHeight && bounds.min.y > -0.12,
         `${plant.id}: height envelope`,
@@ -74,7 +80,9 @@ test("new visuals leave an existing six-plant save byte-equivalent, including pa
   assert.equal(JSON.stringify(saved), original);
   assert.equal(GARDEN_STORAGE_VERSION, 4);
   assert.deepEqual(
-    plantCatalog.map((plant) => getPlantFootprint(plant.id)),
+    plantCatalog
+      .filter((plant) => plant.starter !== false)
+      .map((plant) => getPlantFootprint(plant.id)),
     [0.5, 0.3, 0.3, 0.24, 0.24, 0.24],
   );
 });

@@ -10,7 +10,7 @@ import {
 import type { CSSProperties, MouseEvent, PointerEvent } from "react";
 import { GROWTH_STAGES, plantCatalog } from "../../data/plantCatalog";
 import type { PlantId, PlantVisualKind } from "../../data/plantCatalog";
-import { getGrowthStage, GROWTH_STAGE_LABELS } from "../../data/plantGrowth";
+import { getGrowthStage, getGrowthStageLabel } from "../../data/plantGrowth";
 import { MAX_PLANTS } from "../../data/gardenEditing";
 import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden } from "./gardenFocus";
@@ -168,7 +168,8 @@ export function PlantAlmanac({
           <p className="almanac-eyebrow">THE GARDEN COLLECTION</p>
           <h2 id={titleId}>Plant almanac</h2>
           <p id={descriptionId}>
-            Six illustrated varieties. A little possibility in each one.
+            {plantCatalog.length} illustrated varieties. A little possibility in
+            each one.
           </p>
         </div>
         <button
@@ -326,7 +327,7 @@ export function PlantAlmanac({
                     <span className="almanac-stage-number" aria-hidden="true">
                       {index + 1}
                     </span>
-                    <strong>{GROWTH_STAGE_LABELS[stage]}</strong>
+                    <strong>{getGrowthStageLabel(selected, stage)}</strong>
                     <small>{count} in garden</small>
                   </li>
                 );

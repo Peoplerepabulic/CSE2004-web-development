@@ -11,6 +11,14 @@ import { useGardenMotion } from "./GardenMotion";
 
 import { getPlantPersonality } from "../../data/plantPersonality";
 
+function potColor(plant: PlantData) {
+  return plant.id === "feather-fern"
+    ? "#b78d7c"
+    : plant.id === "nursery-coral"
+      ? "#cf947c"
+      : "#d6b49a";
+}
+
 function PlantForm({
   plant,
   flowering = true,
@@ -42,9 +50,7 @@ function PlantForm({
   });
   return (
     <group>
-      {potted && (
-        <Pot color={plant.id === "nursery-coral" ? "#cf947c" : "#d6b49a"} />
-      )}
+      {potted && <Pot color={potColor(plant)} />}
       <group ref={foliage} position={[0, potted ? 0.5 : 0, 0]}>
         <mesh geometry={geometry} castShadow receiveShadow>
           <meshStandardMaterial
@@ -59,10 +65,15 @@ function PlantForm({
   );
 }
 
-function SeedMound({ potted }: { potted: boolean }) {
+function SeedMound({ plant }: { plant: PlantData }) {
+  const potted = plant.kind === "seedling";
   return (
     <group>
-      {potted && <Pot color="#d6b49a" />}
+      {potted && (
+        <Pot
+          color={plant.id === "feather-fern" ? potColor(plant) : "#d6b49a"}
+        />
+      )}
       <mesh
         position={[0, potted ? 0.51 : 0.07, 0]}
         scale={potted ? [0.19, 0.055, 0.16] : [0.25, 0.11, 0.21]}
@@ -89,9 +100,7 @@ function YoungSprout({ plant }: { plant: PlantData }) {
   const potted = plant.kind === "seedling";
   return (
     <group>
-      {potted && (
-        <Pot color={plant.id.includes("coral") ? "#cf947c" : "#d6b49a"} />
-      )}
+      {potted && <Pot color={potColor(plant)} />}
       <group position={[0, potted ? 0.5 : 0.03, 0]}>
         <Sprout color="#9ebd83" height={plant.kind === "tree" ? 0.58 : 0.35} />
       </group>
@@ -116,7 +125,7 @@ export default function GardenPlant({
         scale={[personality.width, personality.height, personality.width]}
       >
         {stage === "seed" ? (
-          <SeedMound potted={plant.kind === "seedling"} />
+          <SeedMound plant={plant} />
         ) : stage === "sprout" ? (
           <YoungSprout plant={plant} />
         ) : stage === "mature" ? (

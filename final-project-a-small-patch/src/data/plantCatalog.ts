@@ -6,7 +6,10 @@ export type PlantId =
   | "violet-flowers"
   | "nursery-sage"
   | "nursery-coral"
-  | "nursery-gold";
+  | "nursery-gold"
+  | "mist-willow"
+  | "ivory-bells"
+  | "feather-fern";
 export type PlantVisualKind = "tree" | "flower" | "seedling";
 export type GrowthStageId = "seed" | "sprout" | "mature" | "bloom";
 
@@ -35,6 +38,10 @@ export interface PlantDefinition {
   kind: PlantVisualKind;
   color: `#${string}`;
   scale: number;
+  /** Catalog-only additions never populate existing or starter gardens. */
+  starter?: false;
+  /** Non-flowering silhouettes keep the same persisted final-stage ID. */
+  finalStageLabel?: "Flourish";
   /** Optional .glb replacement; the procedural silhouette remains the fallback. */
   model?: GardenModel;
   growth: PlantGrowthConfig;
@@ -133,6 +140,50 @@ export const plantCatalog: PlantDefinition[] = [
     color: "#b7ad74",
     scale: 0.5,
     growth: growthConfig(60),
+  },
+  {
+    id: "mist-willow",
+    zoneId: "flowerbeds",
+    label: "Mist willow",
+    description:
+      "A gently bent trunk carries an airy curtain of sage leaves. Long, hanging sprays leave little windows of sky between the branches.",
+    position: [0.3, 0, -0.5],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "tree",
+    color: "#8ca68b",
+    scale: 0.95,
+    starter: false,
+    finalStageLabel: "Flourish",
+    growth: growthConfig(180),
+  },
+  {
+    id: "ivory-bells",
+    zoneId: "flowerbeds",
+    label: "Ivory bells",
+    description:
+      "Ivory bell-shaped flowers nod from curved stems, with tiny golden centers and a collar of sage leaves. A delicate, open silhouette beside fuller blooms.",
+    position: [1.5, 0, 0.45],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "flower",
+    color: "#eee9d8",
+    scale: 0.95,
+    starter: false,
+    growth: growthConfig(100),
+  },
+  {
+    id: "feather-fern",
+    zoneId: "nursery",
+    label: "Feather fern",
+    description:
+      "Feathery fronds arch out from a terracotta pot, each lined with tiny paired leaflets. A curled new frond rises from its soft green center.",
+    position: [0.5, 0, 1.3],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "seedling",
+    color: "#7f9b7b",
+    scale: 0.58,
+    starter: false,
+    finalStageLabel: "Flourish",
+    growth: growthConfig(80),
   },
 ];
 

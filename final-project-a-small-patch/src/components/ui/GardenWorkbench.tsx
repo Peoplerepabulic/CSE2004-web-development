@@ -3,7 +3,7 @@ import { WaterAllButton } from "./WaterAllButton";
 import { GardenIcon } from "./GardenIcon";
 import { gardenPlants } from "../../data/gardenData";
 import { MAX_PLANTS } from "../../data/gardenEditing";
-import { getGrowthStage, GROWTH_STAGE_LABELS } from "../../data/plantGrowth";
+import { getGrowthStage, getGrowthStageLabel } from "../../data/plantGrowth";
 import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden } from "./gardenFocus";
 import { PlantSymbol } from "./PlantSymbol";
@@ -57,7 +57,8 @@ export function GardenWorkbench() {
       <div className="workbench-columns">
         <div className="plant-library">
           <h3 className="library-heading">
-            Plant palette <span>Six little possibilities</span>
+            Plant palette{" "}
+            <span>{gardenPlants.length} little possibilities</span>
           </h3>
           <ul className="plant-palette">
             {gardenPlants.map((plant) => {
@@ -115,8 +116,10 @@ export function GardenWorkbench() {
                   (p) => p.id === placement.plantId,
                 );
                 if (!plant) return null;
-                const stageLabel =
-                  GROWTH_STAGE_LABELS[getGrowthStage(placement.growth)];
+                const stageLabel = getGrowthStageLabel(
+                  plant,
+                  getGrowthStage(placement.growth),
+                );
                 return (
                   <li key={placement.id}>
                     <button

@@ -9,7 +9,7 @@ import { buildOrganicPlant } from "../src/components/canvas/organicPlantGeometry
 import { meadowRocks, steppingStones } from "../src/data/gardenDecor.ts";
 import { isOpenRainGround } from "../src/data/weatherEffects.ts";
 
-test("all six forms receive the same additional 1.6x presentation scale without altering catalog data", () => {
+test("all catalog forms receive the same additional 1.6x presentation scale without altering catalog data", () => {
   const before = JSON.stringify(plantCatalog);
   for (const plant of plantCatalog) {
     const previous = plant.scale * (plant.kind === "seedling" ? 1.6 : 1);

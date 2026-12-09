@@ -9,7 +9,106 @@ export function PlantSymbol({ plant }: { plant: GardenPlant }) {
       fill="none"
     >
       <ellipse cx="32" cy="64" rx="20" ry="4" fill="#426d5c" opacity="0.09" />
-      {plant.kind === "tree" ? (
+      {plant.id === "mist-willow" ? (
+        <>
+          <path
+            d="M31 64q-5-19 2-39m-2 23L18 31m14 6 15-12"
+            stroke="#a58a6a"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          {[
+            [14, 19, 48],
+            [21, 11, 41],
+            [30, 8, 47],
+            [39, 12, 44],
+            [49, 19, 50],
+            [55, 27, 54],
+          ].map(([x, y, end], i) => (
+            <g key={x}>
+              <path
+                d={`M33 27Q${x} ${y - 7} ${x} ${y + 8}L${x - 2} ${end}`}
+                stroke="#849870"
+                strokeWidth="1.2"
+              />
+              {[0, 1, 2, 3, 4].map((t) => (
+                <path
+                  key={t}
+                  d={`M${x} ${y + t * 4}q-7 3-4 9l4-7q6 5 3 10l-3-8`}
+                  fill={i % 2 ? "#9eae84" : "#7f9b7b"}
+                />
+              ))}
+            </g>
+          ))}
+        </>
+      ) : plant.id === "ivory-bells" ? (
+        <>
+          {[
+            [19, 27],
+            [32, 15],
+            [44, 31],
+          ].map(([x, y], i) => (
+            <g key={x}>
+              <path
+                d={`M32 64Q${x - 4} 42 ${x} ${y}q3-6 8-2`}
+                stroke="#7f956d"
+                strokeWidth="1.8"
+              />
+              <path
+                d={`M${x + 6} ${y - 3}q-5 5-5 12l5-1 4 3 4-2q-2-10-8-12Z`}
+                fill="#eee9d8"
+                stroke="#b3baa0"
+                strokeWidth="0.9"
+              />
+              <path
+                d={`M${x + 6} ${y + 7}l1 3`}
+                stroke="#b5a96c"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M${x} 47q-9-2-9-11 9 1 9 11Zm0 7q10-2 10-11-9 1-10 11Z`}
+                fill={i % 2 ? "#9eae84" : "#7f9b7b"}
+              />
+            </g>
+          ))}
+          <path
+            d="M32 64Q15 63 14 51q14 1 18 13Zm0 0q17-1 18-13-14 1-18 13Z"
+            fill="#8ca68b"
+          />
+        </>
+      ) : plant.id === "feather-fern" ? (
+        <>
+          <path d="m20 48 4 16h16l4-16Z" fill="#b78d7c" />
+          <ellipse
+            cx="32"
+            cy="48"
+            rx="13"
+            ry="3.5"
+            fill="#8d755e"
+            stroke="#c7a08a"
+            strokeWidth="3"
+          />
+          {[-60, -32, 0, 31, 59].map((a, i) => (
+            <g key={a} transform={`rotate(${a} 32 47)`}>
+              <path d="M32 47Q24 27 32 11" stroke="#718b66" strokeWidth="1.3" />
+              {[17, 23, 29, 35].map((y, j) => (
+                <path
+                  key={y}
+                  d={`M29 ${y + 7}q-${6 + j} -1-${8 + j} -7 8 0 ${8 + j} 7Zm0 0q${7 + j}-1 ${8 + j}-8-8 0-${8 + j} 8Z`}
+                  fill={i % 2 ? "#9eae84" : "#7f9b7b"}
+                />
+              ))}
+            </g>
+          ))}
+          <path
+            d="M34 47V31c0-8 9-10 9-4 0 5-6 5-5 1"
+            stroke="#a4b78e"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </>
+      ) : plant.kind === "tree" ? (
         <>
           <path
             d="M32 63V28m0 18L20 33m12 6 12-12"

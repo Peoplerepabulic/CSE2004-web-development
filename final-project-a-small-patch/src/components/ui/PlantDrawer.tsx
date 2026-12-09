@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { gardenPlants, gardenZones } from "../../data/gardenData";
 import type { GardenPlant, GardenPlacement } from "../../data/gardenData";
-import { getGrowthStage, GROWTH_STAGE_LABELS } from "../../data/plantGrowth";
+import { getGrowthStage, getGrowthStageLabel } from "../../data/plantGrowth";
 import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden, focusPlantLibrary } from "./gardenFocus";
 import { PlantSymbol } from "./PlantSymbol";
@@ -33,7 +33,7 @@ function PlantCare({
       <label className="growth-heading" htmlFor={progressId}>
         <span>Growth</span>
         <strong>
-          {GROWTH_STAGE_LABELS[stage]} · {growthPercent}%
+          {getGrowthStageLabel(plant, stage)} · {growthPercent}%
         </strong>
       </label>
       <progress
@@ -58,7 +58,7 @@ function PlantCare({
             }
           >
             <span className="growth-stage-mark" aria-hidden="true" />
-            {GROWTH_STAGE_LABELS[item]}
+            {getGrowthStageLabel(plant, item)}
             {index < currentStage && (
               <span className="sr-only">, complete</span>
             )}
@@ -189,7 +189,9 @@ function PlantDetails({
           <dt>Shape</dt>
           <dd>
             {plant.kind === "tree"
-              ? "Blossom tree"
+              ? plant.id === "mist-willow"
+                ? "Weeping tree"
+                : "Blossom tree"
               : plant.kind === "flower"
                 ? "Flowering cluster"
                 : "Potted seedling"}

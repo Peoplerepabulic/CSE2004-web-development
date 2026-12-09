@@ -31,6 +31,9 @@ export function getPlantVisualHeight(
             "nursery-sage": 1.4,
             "nursery-coral": 1.25,
             "nursery-gold": 0.9,
+            "mist-willow": 2.85,
+            "ivory-bells": 1.6,
+            "feather-fern": 1.35,
           }[plant.id];
   return height * getPlantRenderScale(plant);
 }

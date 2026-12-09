@@ -36,7 +36,9 @@ test("all six initial placements are valid, independently cloned and at the corr
   assert.equal(placements.length, 6);
   assert.deepEqual(
     placements.map((item) => item.id),
-    gardenPlants.map((item) => item.id),
+    gardenPlants
+      .filter((item) => item.starter !== false)
+      .map((item) => item.id),
   );
   for (const placement of placements) {
     assert.equal(

@@ -42,21 +42,23 @@ export function clonePlacements(
 }
 
 export function createInitialPlacements(): GardenPlacement[] {
-  return gardenPlants.map((plant) => {
-    const zone = gardenZones.find(
-      (candidate) => candidate.id === plant.zoneId,
-    )!;
-    const x = zone.position[0] + plant.position[0];
-    const z = zone.position[2] + plant.position[2];
-    return {
-      id: plant.id,
-      plantId: plant.id,
-      position: [x, getGroundHeight(x, z), z],
-      rotation: 0,
-      growth: 1,
-      moisture: 0,
-    };
-  });
+  return gardenPlants
+    .filter((plant) => plant.starter !== false)
+    .map((plant) => {
+      const zone = gardenZones.find(
+        (candidate) => candidate.id === plant.zoneId,
+      )!;
+      const x = zone.position[0] + plant.position[0];
+      const z = zone.position[2] + plant.position[2];
+      return {
+        id: plant.id,
+        plantId: plant.id,
+        position: [x, getGroundHeight(x, z), z],
+        rotation: 0,
+        growth: 1,
+        moisture: 0,
+      };
+    });
 }
 
 export interface PlacementValidation {

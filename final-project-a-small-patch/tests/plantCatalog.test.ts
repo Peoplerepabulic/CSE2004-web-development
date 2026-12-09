@@ -7,7 +7,9 @@ import { createInitialPlacements } from "../src/data/gardenEditing.ts";
 test("catalog extraction preserves legacy identities and does not leak metadata into saved instances", () => {
   assert.equal(gardenPlants, plantCatalog);
   assert.deepEqual(
-    plantCatalog.map((plant) => plant.id),
+    plantCatalog
+      .filter((plant) => plant.starter !== false)
+      .map((plant) => plant.id),
     [
       "coral-flowers",
       "golden-flowers",
