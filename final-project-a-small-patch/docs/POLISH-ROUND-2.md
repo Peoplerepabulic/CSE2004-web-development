@@ -33,3 +33,9 @@ Validation: build; desktop 1440 × 900 inspection in clear daylight, gentle rain
 Postcards now support a garden name, local date and current scene atmosphere, with landscape (1200 × 800) and square (1000 × 1000) presets. A temporary render target uses the garden's responsive camera framing for the chosen image proportions, then releases its GPU resources and restores the live renderer. The actual composed PNG is shown before download; changing the name/format clears the stale preview. Back to framing and Return to garden remain available.
 
 Validation: build; 189 tests, including caption/layout bounds. Both PNG formats generated and downloaded through the browser; inspected the actual landscape file for color, readable metadata, correct orientation, full island and absence of UI. Mobile 390 × 844 preview, edit and return flow checked. The browser's download-event listener timed out; downloading the already-generated image link succeeded for both formats.
+
+## Recoverable 3D preview
+
+The fallback now offers Retry 3D preview beside the workbench and watering controls. Retrying recreates the lazy scene and error boundary while keeping the editor store mounted, including selection, plants, weather and Undo/Redo. Successful recovery returns keyboard focus to the garden. A failed retry keeps the same usable fallback; it never loops automatically or clears storage.
+
+Validation: build and 190 tests, including graphics loss → retry → recovery → loss with unchanged layout, selection, weather, export and history, followed by a successful Undo.

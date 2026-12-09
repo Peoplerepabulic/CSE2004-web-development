@@ -77,7 +77,7 @@ export interface GardenStore extends PersistenceNotice {
   exportGarden: () => SavedGarden;
   importGarden: (garden: unknown) => boolean;
   graphicsAvailable: boolean | null;
-  setGraphicsAvailable: (available: boolean) => void;
+  setGraphicsAvailable: (available: boolean | null) => void;
   visitZone: (id: string) => void;
   advanceGrowth: (deltaSeconds: number) => void;
   retrySave: () => boolean;

@@ -270,3 +270,24 @@ test("planting feedback identifies only the new instance and never survives hist
   store.getState().importGarden(store.getState().exportGarden());
   assert.equal(store.getState().plantingEvent, null);
 });
+
+test("graphics loss and retry preserve edits, selection, weather, and undo history", () => {
+  const store = createGardenStore();
+  store.getState().addToOpenSpot("nursery-gold");
+  store.getState().setTimeOfDay("night");
+  const before = store.getState();
+  for (const available of [false, null, true, false] as const) {
+    store.getState().setGraphicsAvailable(available);
+    const state = store.getState();
+    assert.equal(state.placements, before.placements);
+    assert.equal(state.past, before.past);
+    assert.equal(state.selectedNodeId, before.selectedNodeId);
+    assert.equal(state.timeOfDay, "night");
+    assert.deepEqual(state.exportGarden(), before.exportGarden());
+  }
+  store.getState().undo();
+  assert.equal(
+    store.getState().placements.length,
+    before.placements.length - 1,
+  );
+});

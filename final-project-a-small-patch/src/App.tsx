@@ -13,6 +13,7 @@ import { GardenLibrary } from "./components/ui/GardenLibrary";
 import { GardenMore } from "./components/ui/GardenMore";
 import { QuickWeather } from "./components/ui/QuickWeather";
 import { WaterSoundToggle } from "./components/ui/WaterSoundToggle";
+import { SceneRecoveryContext } from "./components/ui/SceneRecovery";
 import { PreviewBoundary } from "./components/ui/PreviewBoundary";
 import { PlantDrawer } from "./components/ui/PlantDrawer";
 import { PlacementBar } from "./components/ui/PlacementBar";
@@ -28,9 +29,12 @@ import type { CaptureGarden } from "./components/canvas/PostcardCapture";
 import { useRealWeather } from "./hooks/useRealWeather";
 import { getScenePalette } from "./components/canvas/scenePalettes";
 
-const Scene = lazy(() => import("./components/canvas/Scene"));
+const makeScene = () => lazy(() => import("./components/canvas/Scene"));
 
 export default function App() {
+  const [Scene, setScene] = useState(makeScene);
+  const [sceneRevision, setSceneRevision] = useState(0);
+  const recovering = useRef(false);
   const open = useGardenStore((state) => state.isDrawerOpen);
   const editingMode = useGardenStore((state) => state.editingMode);
   const plantedCount = useGardenStore((state) => state.placements.length);
@@ -61,6 +65,19 @@ export default function App() {
     () => registerCapture(null),
     [registerCapture],
   );
+  const retryScene = useCallback(() => {
+    registerCapture(null);
+    recovering.current = true;
+    useGardenStore.getState().setGraphicsAvailable(null);
+    setScene(makeScene);
+    setSceneRevision((value) => value + 1);
+  }, [registerCapture]);
+  useEffect(() => {
+    if (recovering.current && graphicsAvailable === true) {
+      recovering.current = false;
+      focusGarden();
+    }
+  }, [graphicsAvailable]);
   useEffect(() => {
     if (!postcard && wasPostcard.current)
       postcardTrigger.current?.focus({ preventScroll: true });
@@ -231,21 +248,23 @@ export default function App() {
             </div>
 
             <div className="scene-viewport">
-              <PreviewBoundary>
-                <Suspense
-                  fallback={
-                    <div className="scene-loading" role="status">
-                      <span className="loading-seed" aria-hidden="true" />
-                      <p>Opening your little world…</p>
-                    </div>
-                  }
-                >
-                  <Scene
-                    onUnavailable={graphicsUnavailable}
-                    onCaptureReady={registerCapture}
-                  />
-                </Suspense>
-              </PreviewBoundary>
+              <SceneRecoveryContext.Provider value={retryScene}>
+                <PreviewBoundary key={sceneRevision}>
+                  <Suspense
+                    fallback={
+                      <div className="scene-loading" role="status">
+                        <span className="loading-seed" aria-hidden="true" />
+                        <p>Opening your little world…</p>
+                      </div>
+                    }
+                  >
+                    <Scene
+                      onUnavailable={graphicsUnavailable}
+                      onCaptureReady={registerCapture}
+                    />
+                  </Suspense>
+                </PreviewBoundary>
+              </SceneRecoveryContext.Provider>
             </div>
 
             {postcard && (
