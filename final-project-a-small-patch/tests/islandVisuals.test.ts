@@ -54,7 +54,7 @@ test("turf and rock are closed outward-facing shells and retain the planting pla
   assertClosed(rock);
   turf.computeBoundingBox();
   rock.computeBoundingBox();
-  assert.ok(Math.abs(turf.boundingBox!.max.y - 0.18) < 1e-6);
+  assert.ok(turf.boundingBox!.max.y > 0.35 && turf.boundingBox!.max.y <= 0.51);
   assert.ok(turf.boundingBox!.min.y < -0.2);
   assert.ok(rock.boundingBox!.min.y < -3.9);
   assert.ok(ROCK_RINGS[0].y > TURF_RINGS.at(-1)!.y);

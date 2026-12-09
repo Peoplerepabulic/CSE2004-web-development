@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Html } from "@react-three/drei";
@@ -405,7 +406,7 @@ function LivingPlant({
     <SelectableNode
       id={placement.id}
       label={plant.label}
-      position={placement.position}
+      position={visualGroundPosition(placement.position)}
       rotation={placement.rotation}
       labelHeight={labelHeight}
       radius={getPlantFootprint(plant.id) + 0.06}

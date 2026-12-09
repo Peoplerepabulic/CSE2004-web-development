@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Object3D } from "three";
 import type { InstancedMesh } from "three";
@@ -17,7 +18,7 @@ export default function PlantContactShadows() {
         getPlantFootprint(plant.plantId) * (plant.growth < 0.2 ? 0.5 : 0.85);
       stamp.position.set(
         plant.position[0],
-        plant.position[1] + 0.013,
+        visualGroundPosition(plant.position)[1] + 0.013,
         plant.position[2],
       );
       stamp.rotation.set(-Math.PI / 2, 0, 0);

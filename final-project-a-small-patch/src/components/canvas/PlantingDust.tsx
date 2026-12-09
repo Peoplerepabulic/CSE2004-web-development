@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Object3D } from "three";
@@ -52,7 +53,7 @@ export default function PlantingDust() {
     <instancedMesh
       ref={mesh}
       visible={false}
-      position={event?.position}
+      position={event ? visualGroundPosition(event.position) : undefined}
       args={[undefined, undefined, count]}
       frustumCulled={false}
       raycast={() => null}

@@ -1,11 +1,9 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from "three";
 import type { Vec3 } from "../../data/gardenTypes";
 
-// Both shells use the exact same angular origin and irregular perimeter.
-export const ISLAND_EDGE = [
-  1, 1.015, 0.98, 1.02, 0.97, 1.01, 1, 0.96, 1.025, 1, 0.985, 1.02, 0.98, 1.01,
-  0.975, 1.02, 0.99, 1,
-];
+import { ISLAND_EDGE, lawnTriangles } from "../../data/gardenTerrain";
+export { ISLAND_EDGE } from "../../data/gardenTerrain";
+
 interface Ring {
   y: number;
   x: number;
@@ -40,8 +38,9 @@ export function islandRingPoint(ring: Ring, index: number): Vec3 {
 function shell(
   rings: readonly Ring[],
   top: string,
-  sides: readonly string[],
+  sides: readonly (readonly string[])[],
   bottom: Vec3,
+  lawn = false,
 ) {
   const positions: number[] = [],
     colors: number[] = [];
@@ -54,18 +53,20 @@ function shell(
   };
   const count = ISLAND_EDGE.length;
   for (let i = 0; i < count; i++) {
-    face(
-      [0, rings[0].y, 0],
-      islandRingPoint(rings[0], i + 1),
-      islandRingPoint(rings[0], i),
-      top,
-    );
+    if (!lawn)
+      face(
+        [0, rings[0].y, 0],
+        islandRingPoint(rings[0], i + 1),
+        islandRingPoint(rings[0], i),
+        top,
+      );
     for (let band = 0; band < rings.length - 1; band++) {
       const a = islandRingPoint(rings[band], i),
         b = islandRingPoint(rings[band], i + 1);
       const c = islandRingPoint(rings[band + 1], i),
         d = islandRingPoint(rings[band + 1], i + 1);
-      const shade = (n: number) => sides[(i + band * 2 + n) % sides.length];
+      const palette = sides[Math.min(band, sides.length - 1)];
+      const shade = (n: number) => palette[(i + n) % palette.length];
       if (i % 2) {
         face(a, b, d, shade(0));
         face(a, d, c, shade(1));
@@ -78,9 +79,25 @@ function shell(
       islandRingPoint(rings.at(-1)!, i),
       islandRingPoint(rings.at(-1)!, i + 1),
       bottom,
-      sides.at(-1)!,
+      sides.at(-1)!.at(-1)!,
     );
   }
+  if (lawn)
+    for (const [a, b, c] of lawnTriangles()) {
+      const tint = (point: Vec3) => {
+        const [x, , z] = point;
+        const variation =
+          0.5 +
+          0.25 * Math.sin(x * 1.45 + z * 0.7) +
+          0.25 * Math.cos(z * 2.1 - x * 0.55);
+        return new Color("#8fa77c").lerp(new Color("#b5c79a"), variation);
+      };
+      for (const point of [a, b, c]) {
+        positions.push(...point);
+        const color = tint(point);
+        colors.push(color.r, color.g, color.b);
+      }
+    }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
@@ -92,13 +109,18 @@ export const createTurfGeometry = () =>
   shell(
     TURF_RINGS,
     "#9fb88b",
-    ["#9fb88b", "#96ad82", "#8fa77c"],
+    [["#9fb88b", "#96ad82", "#8fa77c"]],
     [0, -0.24, 0],
+    true,
   );
 export const createRockGeometry = () =>
   shell(
     ROCK_RINGS,
     "#ba927b",
-    ["#ba927b", "#c69c7f", "#d2ab8a", "#b68c77", "#c39a80", "#a98573"],
+    [
+      ["#ad866c", "#b58c72", "#a57e68"],
+      ["#bcaa8d", "#c4b398", "#b6a38b"],
+      ["#8c8174", "#9b8c7b", "#958675"],
+    ],
     [-0.65, -3.95, 0.15],
   );

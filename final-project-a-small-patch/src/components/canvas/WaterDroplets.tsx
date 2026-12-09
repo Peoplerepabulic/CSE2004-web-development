@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Object3D } from "three";
@@ -115,7 +116,7 @@ export default function WaterDroplets() {
     const height = getPlantVisualHeight(plant, stage);
     setBurst({
       sequence: event.sequence,
-      position: [...event.position],
+      position: visualGroundPosition(event.position),
       height,
     });
   }, [event, reduced, postcard]);

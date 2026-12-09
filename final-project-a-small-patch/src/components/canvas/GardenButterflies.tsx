@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { DoubleSide, Euler, Vector3 } from "three";
@@ -61,7 +62,7 @@ function Butterfly({
       .multiplyScalar(size);
     flight.current.position.set(
       plant.position[0] + tip.x + Math.cos(angle) * 0.52 * flying,
-      plant.position[1] +
+      visualGroundPosition(plant.position)[1] +
         tip.y +
         (0.22 + Math.sin(t * 0.7 + phase) * 0.16) * flying,
       plant.position[2] + tip.z + Math.sin(angle * 1.3) * 0.35 * flying,

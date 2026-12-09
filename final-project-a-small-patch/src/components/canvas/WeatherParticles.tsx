@@ -1,3 +1,4 @@
+import { getLawnHeight } from "../../data/gardenTerrain";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { AdditiveBlending, Color, DoubleSide } from "three";
@@ -216,7 +217,10 @@ function RainRipples({
         positions.set(
           [
             site[0] + x * MAX_RIPPLE_RADIUS,
-            site[1],
+            getLawnHeight(
+              site[0] + x * MAX_RIPPLE_RADIUS,
+              site[2] + z * MAX_RIPPLE_RADIUS,
+            ) + 0.018,
             site[2] + z * MAX_RIPPLE_RADIUS,
           ],
           index * 3,

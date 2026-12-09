@@ -1,3 +1,6 @@
+import { getLawnHeight } from "../../data/gardenTerrain";
+import MeadowCover from "./MeadowCover";
+import IslandRim from "./IslandRim";
 import { useMemo } from "react";
 import { createRockGeometry, createTurfGeometry } from "./islandGeometry";
 import { IslandPebbles } from "./IslandPebbles";
@@ -19,19 +22,12 @@ export default function IslandBase() {
         <meshStandardMaterial vertexColors roughness={1} flatShading />
       </mesh>
       <IslandPebbles />
-      <mesh
-        position={[-1.3, 0.189, -0.35]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        scale={[3.7, 2.7, 1]}
-        receiveShadow
-      >
-        <circleGeometry args={[1, 18]} />
-        <meshStandardMaterial color="#abc298" roughness={1} />
-      </mesh>
+      <MeadowCover />
+      <IslandRim />
       {steppingStones.map(([x, z, sx, sz], i) => (
         <mesh
           key={i}
-          position={[x, 0.216, z]}
+          position={[x, getLawnHeight(x, z) + 0.036, z]}
           rotation={[0, i * 0.53, 0]}
           scale={[sx, 1, sz]}
           castShadow
@@ -58,7 +54,7 @@ export default function IslandBase() {
         return (
           <mesh
             key={`meadow-rock-${i}`}
-            position={[x, 0.18 + height * 0.45, z]}
+            position={[x, getLawnHeight(x, z) + height * 0.45, z]}
             scale={[radius, height, radius * 0.8]}
             rotation={[0.12, i * 1.7, 0.16]}
             castShadow

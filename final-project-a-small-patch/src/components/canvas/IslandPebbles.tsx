@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { createTuftGeometry } from "./MeadowCover";
+import { useLayoutEffect, useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
 import { useGardenMotion } from "./GardenMotion";
@@ -6,12 +7,13 @@ import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useGardenStore } from "../../store/useGardenStore";
 
 const pebbles = [
-  { position: [-3.9, -2.8, -0.4] as const, scale: [0.32, 0.42, 0.28] as const },
-  { position: [4.25, -2.25, 0.9] as const, scale: [0.26, 0.34, 0.3] as const },
-  { position: [0.65, -4.55, 0.25] as const, scale: [0.22, 0.3, 0.2] as const },
+  { position: [5.25, -1.7, -0.2] as const, scale: [0.55, 0.5, 0.46] as const },
+  { position: [6, -2.25, 0.05] as const, scale: [0.26, 0.34, 0.3] as const },
+  { position: [5.8, -1.55, 0.85] as const, scale: [0.22, 0.3, 0.2] as const },
 ];
 /** 60 triangles in total; reuses the island clock, without another render loop. */
 export function IslandPebbles() {
+  const tuft = useMemo(createTuftGeometry, []);
   const group = useRef<Group>(null);
   const motion = useGardenMotion();
   const reduced = useReducedMotion();
@@ -32,6 +34,22 @@ export function IslandPebbles() {
     <group ref={group}>
       {pebbles.map((pebble, i) => (
         <group key={i}>
+          {i === 0 && (
+            <mesh
+              geometry={tuft}
+              position={[5.25, -1.28, -0.2]}
+              scale={1.5}
+              raycast={() => null}
+            >
+              <meshStandardMaterial
+                color="#8fa77c"
+                side={2}
+                roughness={1}
+                flatShading
+                forceSinglePass
+              />
+            </mesh>
+          )}
           <mesh
             position={[...pebble.position]}
             scale={[...pebble.scale]}

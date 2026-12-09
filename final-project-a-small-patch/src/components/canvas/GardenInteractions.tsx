@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createTurfGeometry } from "./islandGeometry";
+import { visualGroundPosition } from "../../data/gardenTerrain";
 import { Html } from "@react-three/drei";
 import type { ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
@@ -53,6 +55,7 @@ export function PlacedPlants() {
 }
 
 export function PlacementGround() {
+  const terrain = useMemo(createTurfGeometry, []);
   const mode = useGardenStore((state) => state.editingMode);
   const placements = useGardenStore((state) => state.placements);
   const gl = useThree((state) => state.gl);
@@ -96,7 +99,10 @@ export function PlacementGround() {
         moving?.id,
       );
       if (preview.current) {
-        preview.current.position.set(x, getGroundHeight(x, z) + 0.035, z);
+        preview.current.position.set(
+          ...visualGroundPosition([x, getGroundHeight(x, z), z]),
+        );
+        preview.current.position.y += 0.035;
         preview.current.rotation.y = moving?.rotation ?? 0;
         preview.current.visible = true;
       }
@@ -184,8 +190,7 @@ export function PlacementGround() {
   return (
     <group>
       <mesh
-        position={[0, 0.19, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
+        geometry={terrain}
         onPointerMove={showPreview}
         onPointerDown={(event) => {
           if (event.button !== 0 || !event.isPrimary || multitouch.current)
@@ -210,7 +215,6 @@ export function PlacementGround() {
           useGardenStore.getState().placeAt(event.point.x, event.point.z);
         }}
       >
-        <planeGeometry args={[18, 14]} />
         <meshBasicMaterial
           transparent
           opacity={0}
