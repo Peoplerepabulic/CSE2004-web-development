@@ -16,6 +16,7 @@ import SkyBackdrop from "./SkyBackdrop";
 import WeatherClouds from "./WeatherClouds";
 import GardenMotion from "./GardenMotion";
 import GardenButterflies from "./GardenButterflies";
+import IslandWaterfall from "./IslandWaterfall";
 import PostcardCapture from "./PostcardCapture";
 import type { CaptureRegistration } from "./PostcardCapture";
 import type { CameraKeyboard } from "./CameraRig";
@@ -65,6 +66,7 @@ function GardenWorld({ keyboard }: { keyboard: CameraKeyboard }) {
       <Lighting timeOfDay={timeOfDay} />
       <GardenMotion>
         <GardenTerrain />
+        <IslandWaterfall />
         {gardenZones.map((zone) => (
           <SelectableZone key={zone.id} zone={zone}>
             {zone.id === "greenhouse" ? (

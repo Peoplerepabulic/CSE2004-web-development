@@ -16,6 +16,7 @@ import {
 } from "../../data/gardenTerrain";
 import { getPlantFootprint } from "../../data/gardenEditing";
 import { steppingStones } from "../../data/gardenDecor";
+import { isWaterfallMouth } from "./waterfallGeometry";
 
 export function createTuftGeometry() {
   const vertices: number[] = [];
@@ -66,6 +67,7 @@ export default function MeadowCover() {
       const x = (random(i, 1) * 2 - 1) * 5.2,
         z = (random(i, 2) * 2 - 1) * 3.8;
       if (Math.hypot(x / 5.1, z / 3.65) > 0.98) continue;
+      if (isWaterfallMouth(x, z)) continue;
       if (Math.abs(x + 1.2) < 1.8 && Math.abs(z + 1.1) < 1.45) continue;
       if (Math.abs(x - 2.4) < 1.85 && Math.abs(z + 0.5) < 0.85) continue;
       const pathDistance = Math.min(
@@ -107,7 +109,7 @@ export default function MeadowCover() {
         flower: false,
       });
     }
-    return result;
+    return result.filter((site) => !isWaterfallMouth(site.x, site.z));
   }, [layout, compact]);
   useLayoutEffect(() => {
     if (!grass.current || !flowers.current) return;

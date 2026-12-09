@@ -30,7 +30,7 @@ export default function IslandRim() {
     if (!roots.current || !leaves.current || !crystals.current) return;
     const stamp = new Object3D();
     let foliage = 0;
-    [0, 2, 3, 5, 7, 9, 11, 14, 16].forEach((sector, i) => {
+    [0, 2, 3, 6, 7, 9, 11, 14, 16].forEach((sector, i) => {
       const point = lawnVertex(sector, LAWN_RINGS);
       stamp.position.set(point[0] * 0.99, 0.14, point[2] * 0.99);
       stamp.rotation.set(0, (sector * Math.PI) / 9, 0);
