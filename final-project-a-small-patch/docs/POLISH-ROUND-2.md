@@ -69,3 +69,5 @@ Validation:
 - A non-shipping sampler observed approximately 60 browser frames/second with rain at desktop and mobile sizes; p95 frame intervals approximately 16.8–17.7 ms. PNG generation briefly slowed the sample window. These are measurements on this machine, not GPU timings or physical-phone benchmarks.
 
 The temporary QA harness lives outside the repository and is not deployed. Gameplay, save version, weather provider, audio, Undo/Redo and postcard formats are preserved.
+
+Final checks: after keyboard orbiting to a low view, the idle test returned to the overview without input (observed after 463 seconds; the transition implementation is fixed at 2.4 seconds). In the separate reduced-motion harness, daylight rain rendered a static scene without rain particles, floating motion or daytime moon/stars. No console warnings/errors were reported. Temporary viewport overrides were reset.
