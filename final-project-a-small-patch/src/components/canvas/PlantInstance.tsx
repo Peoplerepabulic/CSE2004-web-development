@@ -13,6 +13,7 @@ import { getPlantFootprint } from "../../data/gardenEditing";
 import { getGrowthStage } from "../../data/plantGrowth";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useGardenStore } from "../../store/useGardenStore";
+import SeedMarker from "./SeedMarker";
 import GardenPlant from "./GardenPlant";
 import { buildOrganicPlant } from "./organicPlantGeometry";
 import {
@@ -393,6 +394,11 @@ function LivingPlant({
   });
 
   const small = stage === "seed" || stage === "sprout";
+  const pickRadius = small
+    ? getPlantFootprint(plant.id) + 0.025
+    : plant.kind === "tree"
+      ? 1.22 * getPlantRenderScale(plant)
+      : getPlantFootprint(plant.id) + 0.1;
   const proxyHeight = getPlantVisualHeight(plant, stage);
   const labelHeight = Math.max(0.6, proxyHeight + 0.2);
   return (
@@ -424,12 +430,13 @@ function LivingPlant({
           </animated.group>
         </animated.group>
       </animated.group>
-      {small && (
+      {stage === "seed" && <SeedMarker height={proxyHeight} />}
+      {
         <mesh position={[0, proxyHeight / 2, 0]}>
           <cylinderGeometry
             args={[
-              getPlantFootprint(plant.id) + 0.025,
-              getPlantFootprint(plant.id) + 0.025,
+              pickRadius,
+              small || plant.kind !== "tree" ? pickRadius : 0.22,
               proxyHeight,
               8,
             ]}
@@ -441,7 +448,7 @@ function LivingPlant({
             colorWrite={false}
           />
         </mesh>
-      )}
+      }
     </SelectableNode>
   );
 }

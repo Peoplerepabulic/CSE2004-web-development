@@ -10,7 +10,13 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
-import { cameraDefaults } from "../../data/gardenData";
+import {
+  CAMERA_IDLE_MS,
+  IDLE_RETURN_SECONDS,
+  canReturnCamera,
+  idleCameraView,
+} from "./cameraIdle";
+import { cameraDefaults, getOverviewCameraView } from "../../data/gardenData";
 import type { CameraView, Vec3 } from "../../data/gardenData";
 import { useGardenStore } from "../../store/useGardenStore";
 import {
@@ -33,6 +39,9 @@ export type CameraKeyboard = MutableRefObject<
 export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const animation = useRef<CameraView | null>(null);
+  const idleAnimation = useRef<{ from: CameraView; elapsed: number } | null>(
+    null,
+  );
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const gl = useThree((state) => state.gl);
@@ -48,6 +57,7 @@ export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
 
   const cancelTransition = useCallback(() => {
     animation.current = null;
+    idleAnimation.current = null;
     if (controls.current) {
       controls.current.enabled = true;
       controls.current.enableDamping = !reduced;
@@ -70,6 +80,7 @@ export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
     // Stop residual damping before the rig becomes the sole camera writer.
     orbit.enableDamping = false;
     orbit.update();
+    idleAnimation.current = null;
     const goal = boundCameraView(destination);
     if (reduced) {
       animation.current = null;
@@ -92,13 +103,77 @@ export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
       position: camera.position.toArray() as Vec3,
       target: orbit.target.toArray() as Vec3,
     };
-    const next = stepCameraTransition(current, goal, delta, reduced);
+    const idle = idleAnimation.current;
+    if (document.hidden) return;
+    if (idle) idle.elapsed += Math.min(0.05, Math.max(0, delta));
+    const next = idle
+      ? {
+          view: idleCameraView(idle.from, goal, idle.elapsed),
+          settled: idle.elapsed >= IDLE_RETURN_SECONDS,
+        }
+      : stepCameraTransition(current, goal, delta, reduced);
     camera.position.set(...next.view.position);
     orbit.target.set(...next.view.target);
     orbit.update();
     if (next.settled) cancelTransition();
     else invalidate();
   });
+
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>;
+    const restart = () => {
+      clearTimeout(timeout);
+      if (idleAnimation.current) cancelRef.current();
+      if (
+        reduced ||
+        document.hidden ||
+        !canReturnCamera(useGardenStore.getState())
+      )
+        return;
+      timeout = setTimeout(() => {
+        const orbit = controls.current;
+        if (
+          !orbit ||
+          document.hidden ||
+          !canReturnCamera(useGardenStore.getState())
+        )
+          return;
+        idleAnimation.current = {
+          from: {
+            position: camera.position.toArray() as Vec3,
+            target: orbit.target.toArray() as Vec3,
+          },
+          elapsed: 0,
+        };
+        animation.current = boundCameraView(getOverviewCameraView());
+        orbit.enableDamping = false;
+        orbit.enabled = false;
+        invalidate();
+      }, CAMERA_IDLE_MS);
+    };
+    const events = ["pointerdown", "pointermove", "wheel", "keydown"] as const;
+    events.forEach((event) =>
+      window.addEventListener(event, restart, { passive: true }),
+    );
+    document.addEventListener("visibilitychange", restart);
+    const unsubscribe = useGardenStore.subscribe((state, previous) => {
+      // Growth ticks and live-weather refreshes must never retarget the camera.
+      if (
+        state.selectedNodeId !== previous.selectedNodeId ||
+        state.editingMode !== previous.editingMode ||
+        state.isDrawerOpen !== previous.isDrawerOpen ||
+        state.isPostcardMode !== previous.isPostcardMode
+      )
+        restart();
+    });
+    restart();
+    return () => {
+      clearTimeout(timeout);
+      unsubscribe();
+      events.forEach((event) => window.removeEventListener(event, restart));
+      document.removeEventListener("visibilitychange", restart);
+    };
+  }, [camera, invalidate, reduced]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -185,7 +260,6 @@ export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
     <OrbitControls
       ref={controls}
       makeDefault
-      target={cameraDefaults.target}
       minDistance={cameraDefaults.minDistance}
       maxDistance={cameraDefaults.maxDistance}
       minPolarAngle={cameraDefaults.minPolarAngle}

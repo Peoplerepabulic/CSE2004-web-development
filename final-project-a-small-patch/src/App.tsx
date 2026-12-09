@@ -1,3 +1,4 @@
+import { SceneLoading } from "./components/ui/SceneLoading";
 import {
   lazy,
   Suspense,
@@ -250,14 +251,7 @@ export default function App() {
             <div className="scene-viewport">
               <SceneRecoveryContext.Provider value={retryScene}>
                 <PreviewBoundary key={sceneRevision}>
-                  <Suspense
-                    fallback={
-                      <div className="scene-loading" role="status">
-                        <span className="loading-seed" aria-hidden="true" />
-                        <p>Opening your little world…</p>
-                      </div>
-                    }
-                  >
+                  <Suspense fallback={<SceneLoading />}>
                     <Scene
                       onUnavailable={graphicsUnavailable}
                       onCaptureReady={registerCapture}

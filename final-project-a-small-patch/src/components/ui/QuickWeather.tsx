@@ -2,18 +2,22 @@ import { useGardenStore } from "../../store/useGardenStore";
 
 export function QuickWeather() {
   const weather = useGardenStore((state) => state.weather);
+  const live = useGardenStore((state) => state.atmosphereMode === "live");
+  const overridden =
+    "Following real weather. Choose Manual in Atmosphere to change the weather.";
   const setWeather = useGardenStore((state) => state.setWeather);
   return (
     <div
       className="quick-weather"
       role="group"
-      aria-label="Quick weather controls"
+      aria-label={live ? overridden : "Quick weather controls"}
     >
       <button
         type="button"
         aria-label="Sunny weather"
-        title="Clear skies · manual weather"
-        aria-pressed={weather === "clear"}
+        title={live ? overridden : "Clear skies · manual weather"}
+        disabled={live}
+        aria-pressed={!live && weather === "clear"}
         onClick={() => setWeather("clear")}
       >
         <svg
@@ -33,8 +37,9 @@ export function QuickWeather() {
       <button
         type="button"
         aria-label="Rainy weather"
-        title="Gentle rain · manual weather"
-        aria-pressed={weather === "rain"}
+        title={live ? overridden : "Gentle rain · manual weather"}
+        disabled={live}
+        aria-pressed={!live && weather === "rain"}
         onClick={() => setWeather("rain")}
       >
         <svg

@@ -23,9 +23,54 @@
       content="https://a-small-patch-qw.liqiwei152.chatgpt.site"
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <style>
+      .boot-loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1rem;
+        background: #e8f3f8;
+        color: #34554a;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      .boot-loading strong {
+        font-size: 28px;
+        letter-spacing: -0.04em;
+      }
+      .boot-loading p {
+        margin: 0;
+      }
+      .boot-loading span {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #bacac0;
+        border-top-color: #527964;
+        border-radius: 50%;
+        animation: boot-turn 1.6s linear infinite;
+      }
+      @keyframes boot-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-loading span {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-loading" role="status">
+        <strong>a small patch.</strong><span aria-hidden="true"></span>
+        <p>Preparing your island…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,8 @@
 import { Component, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
+import { supportsWebGL2 } from "./webglSupport";
+import { SceneLoading } from "../ui/SceneLoading";
 import { cameraDefaults, gardenZones } from "../../data/gardenData";
 import { useGardenStore } from "../../store/useGardenStore";
 import GardenTerrain from "./GardenTerrain";
@@ -96,12 +98,18 @@ export default function Scene({
   onCaptureReady: CaptureRegistration;
 }) {
   const [unavailable, setUnavailable] = useState(false);
+  const [checked, setChecked] = useState(false);
   const postcard = useGardenStore((state) => state.isPostcardMode);
   const keyboard = useRef<((key: string) => boolean) | null>(null);
   const handleUnavailable = useCallback(() => {
     setUnavailable(true);
     onUnavailable?.();
   }, [onUnavailable]);
+  useEffect(() => {
+    if (!supportsWebGL2()) handleUnavailable();
+    setChecked(true);
+  }, [handleUnavailable]);
+  if (!checked) return <SceneLoading />;
   if (unavailable) return <SceneFallback />;
   return (
     <SceneErrorBoundary onUnavailable={onUnavailable}>
@@ -146,7 +154,6 @@ export default function Scene({
             alpha: true,
             powerPreference: "high-performance",
           }}
-          fallback={<SceneFallback />}
           aria-hidden="true"
         >
           <GraphicsHealth onUnavailable={handleUnavailable} />

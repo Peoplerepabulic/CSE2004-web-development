@@ -26,6 +26,24 @@ function WelcomeMarker() {
           size={0.43}
           color="#799475"
         />
+        <group
+          position={[0, 0, -0.052]}
+          rotation={[0, Math.PI, 0]}
+          scale={[1, 1, 0.12]}
+        >
+          <Leaf
+            position={[0.03, 0.025, 0]}
+            rotation={[0, 0, -0.55]}
+            size={0.43}
+            color="#987650"
+          />
+          <Beam
+            from={[-0.12, -0.12, 0]}
+            to={[0.12, 0.12, 0]}
+            width={0.018}
+            color="#987650"
+          />
+        </group>
         <Beam
           from={[-0.12, -0.12, 0.09]}
           to={[0.12, 0.12, 0.09]}

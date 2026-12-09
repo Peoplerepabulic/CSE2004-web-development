@@ -894,3 +894,19 @@ button.postcard-download {
     gap: 8px;
   }
 }
+
+/* Live weather owns these shortcuts; their sun icon never claims a clear night. */
+.quick-weather button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--garden-ink, #34554a);
+}
+.quick-weather button:disabled:hover {
+  transform: none;
+}
+.scene-loading strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+  color: #34554a;
+}
