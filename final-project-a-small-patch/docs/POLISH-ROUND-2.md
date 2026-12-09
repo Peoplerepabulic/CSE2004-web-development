@@ -9,3 +9,9 @@ Each completed feature is committed separately to the existing course repository
 - The mobile camera uses the clear rectangle between instructions and the dock, retaining normal full-frame postcard capture.
 - Status messages get a readable surface and a separate row above the save indicator.
 - Checked 390 × 844, 390 × 654 and 1440 × 900 layouts, seed selection, atmosphere panel and Escape dismissal. Production build passed; no browser errors observed.
+
+## Planting and watering feedback
+
+New placements have a short spring entrance and a single instanced soil puff (6 particles on small canvases, 10 on desktop). The transient event is excluded from saves and cleared by Undo, Redo and import. Existing/restored plants do not replay it. Water droplets, the optional chime and the spring response share a 320 ms impact timing; chimes replace pending voices and hover velocity is bounded. Reduced-motion mode suppresses the decorative feedback.
+
+Validation: production build; 185 unit tests, including transient history/export and delayed/cancelled audio; browser planting through Find an open spot, watering and Undo with a cleanly removed drawer; no browser warnings/errors.

@@ -1,3 +1,4 @@
+import { WATER_IMPACT_SECONDS } from "../../data/interactionTiming";
 import { GardenIcon } from "./GardenIcon";
 import { useEffect, useId, useRef, useState } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
@@ -32,7 +33,9 @@ export function WaterSoundToggle() {
       if (state.weather !== previous.weather)
         sound.setRain(state.weather === "rain");
       if (state.wateringEvent && state.wateringEvent !== previous.wateringEvent)
-        sound.playWater();
+        sound.playWater(WATER_IMPACT_SECONDS);
+      else if (!state.wateringEvent && previous.wateringEvent)
+        sound.cancelWater();
     });
     const visibility = () => sound.setVisible(!document.hidden);
     document.addEventListener("visibilitychange", visibility);

@@ -248,3 +248,25 @@ test("fallback and workbench render usable care and archive controls without a 3
   assert.match(workbench, /Import garden/);
   assert.equal(useGardenStore.getState().graphicsAvailable, null);
 });
+
+test("planting feedback identifies only the new instance and never survives history or export", () => {
+  const store = createGardenStore();
+  assert.equal(store.getState().plantingEvent, null);
+  assert.equal(store.getState().addToOpenSpot("golden-flowers"), true);
+  const state = store.getState();
+  const event = state.plantingEvent!;
+  assert.equal(event.plantId, state.placements.at(-1)!.id);
+  assert.deepEqual(event.position, state.placements.at(-1)!.position);
+  assert.notEqual(event.position, state.placements.at(-1)!.position);
+  assert.ok(Number.isFinite(event.startedAt));
+  assert.equal("plantingEvent" in state.exportGarden(), false);
+  state.undo();
+  assert.equal(store.getState().plantingEvent, null);
+  store.getState().redo();
+  assert.equal(store.getState().plantingEvent, null);
+  assert.equal(store.getState().placements.at(-1)!.id, event.plantId);
+  store.getState().addToOpenSpot("nursery-gold");
+  assert.ok(store.getState().plantingEvent!.sequence > event.sequence);
+  store.getState().importGarden(store.getState().exportGarden());
+  assert.equal(store.getState().plantingEvent, null);
+});

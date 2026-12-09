@@ -484,3 +484,18 @@ test("reported running status follows actual browser context state", async () =>
   assert.equal(sound.getSnapshot().running, true);
   sound.dispose();
 });
+
+test("watering chimes share the visual impact delay and replace or cancel pending voices", async () => {
+  const { sound, contexts } = fixture();
+  await sound.setEnabled(true);
+  const context = contexts[0];
+  sound.playWater(0.32);
+  assert.equal(context.tones[0].started[0], context.currentTime + 0.32);
+  sound.playWater(0.32);
+  assert.ok(
+    context.tones.slice(0, 2).every((tone) => tone.stopped.includes(undefined)),
+  );
+  sound.cancelWater();
+  assert.ok(context.tones.every((tone) => tone.disconnected > 0));
+  sound.dispose();
+});

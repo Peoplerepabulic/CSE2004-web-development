@@ -280,7 +280,7 @@ export function createGardenAudio(
     publish({ volume: next });
     applyGains();
   }
-  function playWater() {
+  function playWater(delaySeconds = 0) {
     if (
       disposed ||
       !graph ||
@@ -291,8 +291,12 @@ export function createGardenAudio(
     )
       return;
     const current = graph;
+    stopVoices(current);
+    const delay = Number.isFinite(delaySeconds)
+      ? Math.max(0, Math.min(1, delaySeconds))
+      : 0;
     for (const [index, offset] of [0, 0.09].entries()) {
-      const start = current.context.currentTime + offset;
+      const start = current.context.currentTime + delay + offset;
       const tone = current.context.createOscillator();
       const gain = current.context.createGain();
       const voice = { tone, gain };
@@ -323,6 +327,9 @@ export function createGardenAudio(
     setRain,
     setVolume,
     playWater,
+    cancelWater: () => {
+      if (graph) stopVoices(graph);
+    },
     dispose: () => {
       if (disposed) return;
       disposed = true;

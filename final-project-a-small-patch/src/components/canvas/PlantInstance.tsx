@@ -20,6 +20,11 @@ import {
   getPlantVisualHeight,
 } from "../../data/plantAppearance";
 
+import {
+  WATER_IMPACT_SECONDS,
+  FEEDBACK_COOLDOWN_MS,
+} from "../../data/interactionTiming";
+
 interface TapGesture {
   users: number;
   pointers: Set<number>;
@@ -256,6 +261,16 @@ function LivingPlant({
   const sway = useRef<Group>(null);
   const tilt = useRef({ x: 0, z: 0, vx: 0, vz: 0, active: false });
   const previousStage = useRef(stage);
+  const justPlanted = useRef(
+    (() => {
+      const event = useGardenStore.getState().plantingEvent;
+      return (
+        event?.plantId === placement.id &&
+        performance.now() - event.startedAt < 500
+      );
+    })(),
+  );
+  const lastBounce = useRef(-Infinity);
   const watering = useGardenStore((state) =>
     state.wateringEvent?.plantId === placement.id ? state.wateringEvent : null,
   );
@@ -274,6 +289,7 @@ function LivingPlant({
   const [spring, springApi] = useSpring(
     () => ({
       growthScale,
+      entryScale: justPlanted.current && !reduced ? 0.55 : 1,
       bounce: 0,
       config: { mass: 0.7, tension: 230, friction: 21 },
       onStart: () => invalidate(),
@@ -286,10 +302,10 @@ function LivingPlant({
     if (previousStage.current !== stage && !reduced)
       springApi.set({ growthScale: growthScale * 0.88 });
     previousStage.current = stage;
-    void springApi.start({ growthScale, immediate: reduced });
+    void springApi.start({ growthScale, entryScale: 1, immediate: reduced });
     if (reduced) {
       springApi.stop(true);
-      springApi.set({ growthScale, bounce: 0 });
+      springApi.set({ growthScale, entryScale: 1, bounce: 0 });
       tilt.current = { x: 0, z: 0, vx: 0, vz: 0, active: false };
       if (sway.current) {
         sway.current.rotation.x = 0;
@@ -299,20 +315,31 @@ function LivingPlant({
     }
   }, [stage, growthScale, reduced, springApi, invalidate]);
 
-  const bounce = useCallback(() => {
-    if (reduced) return;
-    void springApi.start({
-      from: { bounce: 0 },
-      to: [{ bounce: 1 }, { bounce: 0 }],
-      immediate: false,
-    });
-    invalidate();
-  }, [reduced, springApi, invalidate]);
+  const bounce = useCallback(
+    (delay = 0) => {
+      const now = performance.now();
+      if (reduced || now - lastBounce.current < FEEDBACK_COOLDOWN_MS) return;
+      lastBounce.current = now;
+      springApi.stop(true, "bounce");
+      void springApi.start({
+        delay,
+        to: [{ bounce: 1 }, { bounce: 0 }],
+        immediate: false,
+      });
+      invalidate();
+    },
+    [reduced, springApi, invalidate],
+  );
   useEffect(() => {
-    if (!watering || watering.sequence <= observedWater.current) return;
+    if (!watering) {
+      springApi.stop(true, "bounce");
+      springApi.set({ bounce: 0 });
+      return;
+    }
+    if (watering.sequence <= observedWater.current) return;
     observedWater.current = watering.sequence;
-    bounce();
-  }, [watering, bounce]);
+    bounce(WATER_IMPACT_SECONDS * 1000);
+  }, [watering, bounce, springApi]);
   useEffect(
     () => () => {
       springApi.stop(true);
@@ -323,8 +350,16 @@ function LivingPlant({
   const impulse = useCallback(
     (dx: number, dy: number) => {
       if (reduced || (!dx && !dy)) return;
-      tilt.current.vz -= MathUtils.clamp(dx, -18, 18) * 0.012;
-      tilt.current.vx += MathUtils.clamp(dy, -18, 18) * 0.008;
+      tilt.current.vz = MathUtils.clamp(
+        tilt.current.vz - MathUtils.clamp(dx, -18, 18) * 0.012,
+        -0.45,
+        0.45,
+      );
+      tilt.current.vx = MathUtils.clamp(
+        tilt.current.vx + MathUtils.clamp(dy, -18, 18) * 0.008,
+        -0.35,
+        0.35,
+      );
       tilt.current.active = true;
       invalidate();
     },
@@ -373,14 +408,16 @@ function LivingPlant({
       onHoverImpulse={impulse}
       onHoverEnd={settle}
     >
-      <animated.group scale={spring.growthScale}>
-        <animated.group
-          position-y={spring.bounce.to((amount) => amount * 0.09)}
-          scale-y={spring.bounce.to((amount) => 1 + amount * 0.045)}
-        >
-          <group ref={sway}>
-            <GardenPlant plant={plant} stage={stage} />
-          </group>
+      <animated.group scale={spring.entryScale}>
+        <animated.group scale={spring.growthScale}>
+          <animated.group
+            position-y={spring.bounce.to((amount) => amount * 0.09)}
+            scale-y={spring.bounce.to((amount) => 1 + amount * 0.045)}
+          >
+            <group ref={sway}>
+              <GardenPlant plant={plant} stage={stage} />
+            </group>
+          </animated.group>
         </animated.group>
       </animated.group>
       {small && (

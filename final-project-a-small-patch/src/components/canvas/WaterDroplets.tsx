@@ -10,6 +10,8 @@ import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useSceneActive } from "../../hooks/useSceneActive";
 import { useGardenStore } from "../../store/useGardenStore";
 
+import { WATER_IMPACT_SECONDS } from "../../data/interactionTiming";
+
 interface Burst {
   sequence: number;
   position: Vec3;
@@ -41,7 +43,7 @@ function DropletBurst({
       ? Math.min(0.05, Math.max(0, delta))
       : 0;
     for (let i = 0; i < count; i++) {
-      const age = (elapsed.current - i * 0.018) / 0.82;
+      const age = (elapsed.current - i * 0.012) / (WATER_IMPACT_SECONDS + 0.25);
       if (age < 0 || age >= 1) {
         particle.scale.setScalar(0);
       } else {
@@ -51,7 +53,9 @@ function DropletBurst({
           Math.cos(angle) * radius,
           Math.max(
             0.025,
-            burst.height + 0.65 - (burst.height + 0.72) * age * age,
+            age < 0.56
+              ? burst.height + 0.65 * (1 - (age / 0.56) ** 2)
+              : burst.height * (1 - (age - 0.56) / 0.44),
           ),
           Math.sin(angle) * radius,
         );
@@ -62,7 +66,7 @@ function DropletBurst({
       mesh.current.setMatrixAt(i, particle.matrix);
     }
     mesh.current.instanceMatrix.needsUpdate = true;
-    if (elapsed.current >= 1.08) {
+    if (elapsed.current >= 0.78) {
       complete.current = true;
       onComplete();
     } else invalidate();
@@ -79,7 +83,7 @@ function DropletBurst({
         <meshBasicMaterial
           color="#5f9fbc"
           transparent
-          opacity={0.9}
+          opacity={0.72}
           depthWrite={false}
           toneMapped={false}
         />
@@ -98,7 +102,7 @@ export default function WaterDroplets() {
   const observed = useRef(event?.sequence ?? 0);
   const [burst, setBurst] = useState<Burst | null>(null);
   useEffect(() => {
-    if (reduced || postcard) setBurst(null);
+    if (reduced || postcard || !event) setBurst(null);
     if (!event || event.sequence <= observed.current) return;
     observed.current = event.sequence;
     if (reduced || postcard) return;

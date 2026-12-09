@@ -63,7 +63,12 @@ export interface WateringEvent {
   position: Vec3;
 }
 
+export interface PlantingEvent extends WateringEvent {
+  startedAt: number;
+}
+
 export interface GardenStore extends PersistenceNotice {
+  plantingEvent: PlantingEvent | null;
   selectedPlantId: string | null;
   wateringEvent: WateringEvent | null;
   beginWatering: () => void;
@@ -125,6 +130,7 @@ export interface GardenStore extends PersistenceNotice {
 export function createGardenStore(storage: GardenStorage | null = null) {
   let nextId = 1;
   let wateringSequence = 0;
+  let plantingSequence = 0;
   const lastWatered = new Map<string, number>();
   // Metadata stays attached to the existing, bounded history snapshots. Ordinary
   // layout edits retain live vitality; explicit care/import transactions opt in.
@@ -230,6 +236,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
           past,
           future,
           wateringEvent: null,
+          plantingEvent: null,
           canUndo: past.length > 0,
           canRedo: future.length > 0,
           statusMessage:
@@ -255,6 +262,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         selectedId: string | null,
         message: string,
         continuousPlantId?: string,
+        planted?: GardenPlacement,
       ) => {
         const state = get();
         const cameraView = selectedId
@@ -262,6 +270,14 @@ export function createGardenStore(storage: GardenStorage | null = null) {
           : null;
         set({
           placements,
+          plantingEvent: planted
+            ? {
+                sequence: ++plantingSequence,
+                plantId: planted.id,
+                position: [...planted.position],
+                startedAt: performance.now(),
+              }
+            : null,
           past: [...state.past, clonePlacements(state.placements)].slice(
             -HISTORY_LIMIT,
           ),
@@ -310,6 +326,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
             ? `${plant.label} planted. Choose another open spot or cancel.`
             : `${plant.label} planted.`,
           continuous ? plantId : undefined,
+          placement,
         );
         return true;
       };
@@ -318,6 +335,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         ...persistence.notice,
         selectedPlantId: null,
         wateringEvent: null,
+        plantingEvent: null,
         graphicsAvailable: null,
         setGraphicsAvailable: (available) =>
           set({ graphicsAvailable: available }),
@@ -352,6 +370,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
             manualWeather: saved.weather,
             liveCloudCover: null,
             wateringEvent: null,
+            plantingEvent: null,
             past: [...state.past, previous].slice(-HISTORY_LIMIT),
             future: [],
             canUndo: true,
