@@ -39,3 +39,9 @@ Validation: build; 189 tests, including caption/layout bounds. Both PNG formats 
 The fallback now offers Retry 3D preview beside the workbench and watering controls. Retrying recreates the lazy scene and error boundary while keeping the editor store mounted, including selection, plants, weather and Undo/Redo. Successful recovery returns keyboard focus to the garden. A failed retry keeps the same usable fallback; it never loops automatically or clears storage.
 
 Validation: build and 190 tests, including graphics loss → retry → recovery → loss with unchanged layout, selection, weather, export and history, followed by a successful Undo.
+
+## Quiet butterfly visits
+
+The existing one-or-two butterflies now approach a living bloom, rest for a few seconds with slower wing movement, and drift away. Landing follows the flower tip, instance proportions, rotation and wind rather than a generic height. Rain, night and reduced motion still suppress these visitors. No new models, lights or particles were added.
+
+Validation: build and 191 tests, including continuous bounded approach/rest/departure timing. Final browser checks covered plant names across the workbench/almanac, short-screen layout, rain audio running state, and return to gardening. After a transient preview-unavailable state during viewport changes, the scene returned without a page reload and the workbench retained all six plants. No browser warnings/errors were reported.
