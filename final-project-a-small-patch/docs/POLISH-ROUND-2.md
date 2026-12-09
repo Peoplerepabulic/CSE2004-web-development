@@ -49,3 +49,23 @@ Validation: build and 191 tests, including continuous bounded approach/rest/depa
 ## Release verification
 
 Final production build and all 191 tests pass after correcting the butterfly tip's TypeScript tuple conversion. No framework, dependency, save-schema, API-provider, or hosting-audience changes. Production assets are refreshed together in the release commit. Browser checks are functional/visual checks on this machine, not a claim of measured FPS or physical-device testing. Reduced motion and hidden-tab policies remain in place.
+
+## Scenery composition and inspection — December 9
+
+Broad shallow mounds rise at most 0.33 units above the original lawn. Vertex colors, a curved stone path, a low rock cluster and instanced meadow cover break up the open areas. The closed turf skirt and overlapping rock rim remain watertight. Plants, ghosts, water bursts, rain rings, contact shadows and butterfly visits use the rendered triangles' barycentric height. Saved coordinates remain canonical; no migration or new save fields. Decorations yield to occupied planting spots.
+
+Instanced grass, flowers, roots, edge leaves and small crystals complement three planted satellite rocks. The backdrop uses batched near/far clouds, Points stars, a procedural crescent and two static fog-tinted islands. No new assets, dependencies, dynamic lights or shadow maps. Small canvases reduce instance counts. Reduced motion and hidden-page policies still apply.
+
+The explicit idle threshold is 120 seconds, followed by a 2.4-second smooth return. Pointer, wheel and keyboard input restart the timer. Selecting a plant, editing or framing a postcard prevents automatic return; growth never retargets the camera. Visual-only seed markers disappear at sprout. Separate invisible trunk/canopy volumes improve picking. Live weather disables manual shortcuts with an accessible explanation. Initial HTML and the lazy scene display a loading title. The sign has a leaf on its back.
+
+Canvas no longer mounts a fallback child. WebGL2 creation is checked before scene mounting, and the temporary probe context is released. Actual failure/context loss retains the existing retry and workbench fallback.
+
+Validation:
+
+- Production build and 195 tests, including terrain/raycast agreement, 360-degree seam checks, unchanged legacy coordinates, camera eligibility and duration, growth without camera retargeting, and blocked/thrown context creation.
+- Desktop 1440 × 900 and mobile viewports 390 × 844 / 390 × 654; daylight, rain, sunset, night and low-angle inspection. First-click canopy selection and several minutes of uninterrupted plant inspection.
+- Surface planting, visible seed marker then sprout, Water all, move, remove, Undo/Redo, almanac, JSON export/import and import Undo. Actual Open-Meteo response and disabled quick-weather controls in live mode.
+- Downloaded a real 1200 × 800 landscape PNG. A local-only harness blocked WebGL: fallback, Water all and workbench remained usable. Healthy accessibility tree contains no unavailable-preview message.
+- A non-shipping sampler observed approximately 60 browser frames/second with rain at desktop and mobile sizes; p95 frame intervals approximately 16.8–17.7 ms. PNG generation briefly slowed the sample window. These are measurements on this machine, not GPU timings or physical-phone benchmarks.
+
+The temporary QA harness lives outside the repository and is not deployed. Gameplay, save version, weather provider, audio, Undo/Redo and postcard formats are preserved.

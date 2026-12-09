@@ -432,15 +432,20 @@ function LivingPlant({
         </animated.group>
       </animated.group>
       {stage === "seed" && <SeedMarker height={proxyHeight} />}
-      {
-        <mesh position={[0, proxyHeight / 2, 0]}>
+      {(small || plant.kind !== "tree"
+        ? [{ y: proxyHeight / 2, height: proxyHeight, radius: pickRadius }]
+        : [
+            { y: proxyHeight * 0.29, height: proxyHeight * 0.58, radius: 0.22 },
+            {
+              y: proxyHeight * 0.72,
+              height: proxyHeight * 0.56,
+              radius: pickRadius,
+            },
+          ]
+      ).map((volume, index) => (
+        <mesh key={index} position={[0, volume.y, 0]}>
           <cylinderGeometry
-            args={[
-              pickRadius,
-              small || plant.kind !== "tree" ? pickRadius : 0.22,
-              proxyHeight,
-              8,
-            ]}
+            args={[volume.radius, volume.radius, volume.height, 10]}
           />
           <meshBasicMaterial
             transparent
@@ -449,7 +454,7 @@ function LivingPlant({
             colorWrite={false}
           />
         </mesh>
-      }
+      ))}
     </SelectableNode>
   );
 }
