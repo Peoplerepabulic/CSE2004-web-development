@@ -6,6 +6,7 @@ import { useGardenStore } from "../../store/useGardenStore";
 import GardenTerrain from "./GardenTerrain";
 import Lighting from "./Lighting";
 import CameraRig from "./CameraRig";
+import PlantContactShadows from "./PlantContactShadows";
 import PlantingDust from "./PlantingDust";
 import WaterDroplets from "./WaterDroplets";
 import WeatherParticles from "./WeatherParticles";
@@ -74,6 +75,7 @@ function GardenWorld({ keyboard }: { keyboard: CameraKeyboard }) {
             )}
           </SelectableZone>
         ))}
+        <PlantContactShadows />
         <PlacedPlants />
         <WaterDroplets />
         <PlantingDust />

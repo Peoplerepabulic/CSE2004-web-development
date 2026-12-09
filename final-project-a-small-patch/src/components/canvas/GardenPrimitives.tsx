@@ -64,8 +64,8 @@ export function GlassPanel({ corners }: { corners: [Vec3, Vec3, Vec3, Vec3] }) {
       <meshStandardMaterial
         color="#c7e8e0"
         transparent
-        opacity={0.23}
-        roughness={0.22}
+        opacity={0.16}
+        roughness={0.45}
         side={DoubleSide}
         depthWrite={false}
       />

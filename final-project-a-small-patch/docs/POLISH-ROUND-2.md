@@ -21,3 +21,9 @@ Validation: production build; 185 unit tests, including transient history/export
 A stable hash of each existing placement ID gives slightly different proportions, orientation and sway phases, staying within the existing planting footprint. No random values or new save fields are introduced. The three potted forms are now named Sage coinleaf, Copper sprig and Golden rosette; their descriptions and almanac category match their established silhouettes and shared SVG illustrations. Catalog IDs remain unchanged.
 
 Validation: build and 187 unit tests, including deterministic bounds and export/import preservation. Existing four growth stages and geometry remain shared across the garden, preview and palette.
+
+## Root contact and greenhouse details
+
+A single instanced draw adds soft contact shading beneath living plants, without extra lights or shadow maps. Glass is less opaque and more matte; the greenhouse table has three subtly different wooden boards, and a small low-poly watering can rests inside the non-plantable room. Existing lamp behavior is retained.
+
+Validation: build; desktop 1440 × 900 inspection in clear daylight, gentle rain, sunset and night. Glass reveals the interior, the night lamp warms the table/floor, and the browser reports no warnings or shader errors.
