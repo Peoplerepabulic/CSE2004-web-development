@@ -19,7 +19,7 @@ import { PlantSymbol } from "./PlantSymbol";
 const formLabels: Record<PlantVisualKind, string> = {
   tree: "Tree",
   flower: "Flowers",
-  seedling: "Seedling",
+  seedling: "Potted foliage",
 };
 
 export function PlantAlmanac({
@@ -224,7 +224,7 @@ export function PlantAlmanac({
             <option value="all">All forms</option>
             <option value="tree">Trees</option>
             <option value="flower">Flowers</option>
-            <option value="seedling">Seedlings</option>
+            <option value="seedling">Potted foliage</option>
           </select>
         </label>
       </div>

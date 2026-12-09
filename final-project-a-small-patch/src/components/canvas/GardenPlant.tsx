@@ -9,12 +9,16 @@ import { Pot, Sprout } from "./GardenPrimitives";
 import { buildOrganicPlant } from "./organicPlantGeometry";
 import { useGardenMotion } from "./GardenMotion";
 
+import { getPlantPersonality } from "../../data/plantPersonality";
+
 function PlantForm({
   plant,
   flowering = true,
+  instanceId,
 }: {
   plant: PlantData;
   flowering?: boolean;
+  instanceId?: string;
 }) {
   const geometry = useMemo(
     () => buildOrganicPlant(plant.id, flowering),
@@ -22,9 +26,7 @@ function PlantForm({
   );
   const foliage = useRef<Group>(null);
   const motion = useGardenMotion();
-  const phase =
-    plant.id.split("").reduce((sum, letter) => sum + letter.charCodeAt(0), 0) *
-    0.13;
+  const phase = getPlantPersonality(instanceId ?? plant.id).phase;
   const potted = plant.kind === "seedling";
   useFrame(() => {
     if (!foliage.current) return;
@@ -100,23 +102,31 @@ function YoungSprout({ plant }: { plant: PlantData }) {
 export default function GardenPlant({
   plant,
   stage = "bloom",
+  instanceId,
 }: {
   plant: PlantData;
   stage?: GrowthStage;
+  instanceId?: string;
 }) {
+  const personality = getPlantPersonality(instanceId ?? plant.id);
   return (
     <group scale={getPlantRenderScale(plant)}>
-      {stage === "seed" ? (
-        <SeedMound potted={plant.kind === "seedling"} />
-      ) : stage === "sprout" ? (
-        <YoungSprout plant={plant} />
-      ) : stage === "mature" ? (
-        <PlantForm plant={plant} flowering={false} />
-      ) : (
-        <ModelSlot model={plant.model}>
-          <PlantForm plant={plant} />
-        </ModelSlot>
-      )}
+      <group
+        rotation={[0, personality.yaw, 0]}
+        scale={[personality.width, personality.height, personality.width]}
+      >
+        {stage === "seed" ? (
+          <SeedMound potted={plant.kind === "seedling"} />
+        ) : stage === "sprout" ? (
+          <YoungSprout plant={plant} />
+        ) : stage === "mature" ? (
+          <PlantForm plant={plant} flowering={false} instanceId={instanceId} />
+        ) : (
+          <ModelSlot model={plant.model}>
+            <PlantForm plant={plant} instanceId={instanceId} />
+          </ModelSlot>
+        )}
+      </group>
     </group>
   );
 }

@@ -98,8 +98,9 @@ export const plantCatalog: PlantDefinition[] = [
   {
     id: "nursery-sage",
     zoneId: "nursery",
-    label: "Green seedling",
-    description: "Fresh green leaves rise from a small nursery pot.",
+    label: "Sage coinleaf",
+    description:
+      "Round, coin-like leaves fan outward on gently curved stems. A soft, spreading shape for a quiet corner.",
     position: [-0.95, 0, 0],
     cameraOffset: [6.2, 5.5, 7.2],
     kind: "seedling",
@@ -110,9 +111,9 @@ export const plantCatalog: PlantDefinition[] = [
   {
     id: "nursery-coral",
     zoneId: "nursery",
-    label: "Copper seedling",
+    label: "Copper sprig",
     description:
-      "A compact plant with copper-tinted leaves in a warm clay pot.",
+      "Slender copper stems carry small paired leaves. Its upright, airy silhouette contrasts with rounder plants.",
     position: [0, 0, 0],
     cameraOffset: [6.2, 5.5, 7.2],
     kind: "seedling",
@@ -123,9 +124,9 @@ export const plantCatalog: PlantDefinition[] = [
   {
     id: "nursery-gold",
     zoneId: "nursery",
-    label: "Gold seedling",
+    label: "Golden rosette",
     description:
-      "A small seedling with muted golden foliage in its nursery pot.",
+      "A low rosette of overlapping, pointed leaves, shaded from sage to muted gold. Compact and sculptural.",
     position: [0.95, 0, 0],
     cameraOffset: [6.2, 5.5, 7.2],
     kind: "seedling",

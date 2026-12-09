@@ -15,3 +15,9 @@ Each completed feature is committed separately to the existing course repository
 New placements have a short spring entrance and a single instanced soil puff (6 particles on small canvases, 10 on desktop). The transient event is excluded from saves and cleared by Undo, Redo and import. Existing/restored plants do not replay it. Water droplets, the optional chime and the spring response share a 320 ms impact timing; chimes replace pending voices and hover velocity is bounded. Reduced-motion mode suppresses the decorative feedback.
 
 Validation: production build; 185 unit tests, including transient history/export and delayed/cancelled audio; browser planting through Find an open spot, watering and Undo with a cleanly removed drawer; no browser warnings/errors.
+
+## Individual plants
+
+A stable hash of each existing placement ID gives slightly different proportions, orientation and sway phases, staying within the existing planting footprint. No random values or new save fields are introduced. The three potted forms are now named Sage coinleaf, Copper sprig and Golden rosette; their descriptions and almanac category match their established silhouettes and shared SVG illustrations. Catalog IDs remain unchanged.
+
+Validation: build and 187 unit tests, including deterministic bounds and export/import preservation. Existing four growth stages and geometry remain shared across the garden, preview and palette.

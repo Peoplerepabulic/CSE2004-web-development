@@ -415,7 +415,11 @@ function LivingPlant({
             scale-y={spring.bounce.to((amount) => 1 + amount * 0.045)}
           >
             <group ref={sway}>
-              <GardenPlant plant={plant} stage={stage} />
+              <GardenPlant
+                plant={plant}
+                stage={stage}
+                instanceId={placement.id}
+              />
             </group>
           </animated.group>
         </animated.group>
