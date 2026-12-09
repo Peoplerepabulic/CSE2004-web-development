@@ -10,6 +10,7 @@ import type { CSSProperties } from "react";
 import { MotionConfig } from "framer-motion";
 import { GardenHeader, GardenResetButton } from "./components/ui/GardenHeader";
 import { GardenLibrary } from "./components/ui/GardenLibrary";
+import { GardenMore } from "./components/ui/GardenMore";
 import { QuickWeather } from "./components/ui/QuickWeather";
 import { WaterSoundToggle } from "./components/ui/WaterSoundToggle";
 import { PreviewBoundary } from "./components/ui/PreviewBoundary";
@@ -32,6 +33,11 @@ const Scene = lazy(() => import("./components/canvas/Scene"));
 export default function App() {
   const open = useGardenStore((state) => state.isDrawerOpen);
   const editingMode = useGardenStore((state) => state.editingMode);
+  const plantedCount = useGardenStore((state) => state.placements.length);
+  const [introCompact, setIntroCompact] = useState(plantedCount > 0);
+  useEffect(() => {
+    if (plantedCount > 0) setIntroCompact(true);
+  }, [plantedCount]);
   const graphicsAvailable = useGardenStore((state) => state.graphicsAvailable);
   const statusMessage = useGardenStore((state) => state.statusMessage);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
@@ -86,6 +92,7 @@ export default function App() {
         className={`garden-app zen-garden immersive-garden text-ink${postcard ? " is-postcard" : ""}`}
         data-time={timeOfDay}
         data-weather={weather}
+        data-intro-compact={introCompact}
         data-graphics={graphicsAvailable === false ? "unavailable" : "ready"}
         style={
           cloudCover === null
@@ -136,58 +143,60 @@ export default function App() {
                 </>
               )}
             </span>
-            <QuickWeather />
             <WaterSoundToggle />
-            <EnvironmentHUD realWeather={realWeather} />
-            <button
-              type="button"
-              className="extras-button"
-              onClick={() => setAlmanacOpen(true)}
-              aria-haspopup="dialog"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
+            <GardenMore>
+              <QuickWeather />
+              <EnvironmentHUD realWeather={realWeather} />
+              <button
+                type="button"
+                className="extras-button"
+                onClick={() => setAlmanacOpen(true)}
+                aria-haspopup="dialog"
               >
-                <path
-                  d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Almanac
-            </button>
-            <button
-              type="button"
-              ref={postcardTrigger}
-              className="extras-button postcard-trigger"
-              onClick={() => {
-                setAlmanacOpen(false);
-                enterPostcard();
-              }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Almanac
+              </button>
+              <button
+                type="button"
+                ref={postcardTrigger}
+                className="extras-button postcard-trigger"
+                onClick={() => {
+                  setAlmanacOpen(false);
+                  enterPostcard();
+                }}
               >
-                <path
-                  d="M4 6h16v13H4V6Zm0 10 5-5 4 4 3-3 4 4M16 9h.01"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Postcard
-            </button>
-            <GardenResetButton />
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 6h16v13H4V6Zm0 10 5-5 4 4 3-3 4 4M16 9h.01"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Postcard
+              </button>
+              <GardenResetButton />
+            </GardenMore>
           </nav>
         </div>
         <PlantAlmanac
