@@ -1,3 +1,6 @@
+import { composePostcard } from "./composePostcard";
+import { getPostcardLayout, postcardTitle } from "../../data/postcardLayout";
+import type { PostcardFormat } from "../../data/postcardLayout";
 import { useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import type { CaptureGarden } from "../canvas/PostcardCapture";
@@ -13,11 +16,15 @@ export function PostcardControls({
   const exit = useGardenStore((state) => state.exitPostcard);
   const time = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
+  const [name, setName] = useState("My small patch");
+  const [format, setFormat] = useState<PostcardFormat>("landscape");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [download, setDownload] = useState<{
     url: string;
     name: string;
+    title: string;
+    atmosphere: string;
   } | null>(null);
   const active = useRef(true);
   const busyRef = useRef(false);
@@ -42,19 +49,30 @@ export function PostcardControls({
     setBusy(true);
     setError("");
     try {
-      const blob = await capture.current();
+      const layout = getPostcardLayout(format);
+      const atmosphere = `${time === "day" ? "Daylight" : time === "dusk" ? "Sunset" : "Night"} · ${weather === "rain" ? "Gentle rain" : "Clear skies"}`;
+      const scene = await capture.current({
+        width: layout.imageWidth,
+        height: layout.imageHeight,
+      });
+      if (!active.current) return;
+      const blob = await composePostcard(
+        scene,
+        format,
+        name,
+        atmosphere,
+        new Date(),
+      );
       if (!active.current) return;
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       const url = URL.createObjectURL(blob);
       urlRef.current = url;
-      const name = `a-small-patch-${time}-${weather}.png`;
-      setDownload({ url, name });
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = name;
-      document.body.append(link);
-      link.click();
-      link.remove();
+      setDownload({
+        url,
+        name: `a-small-patch-${format}-${time}-${weather}.png`,
+        title: postcardTitle(name),
+        atmosphere,
+      });
     } catch (cause) {
       if (active.current)
         setError(
@@ -68,14 +86,58 @@ export function PostcardControls({
     }
   };
 
+  const clearPreview = () => {
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    urlRef.current = null;
+    setDownload(null);
+  };
   return (
     <aside className="postcard-controls" aria-label="Postcard controls">
+      {download && (
+        <figure className="postcard-preview">
+          <img
+            src={download.url}
+            alt={`${download.title}. A miniature garden postcard in ${download.atmosphere.toLowerCase()}.`}
+          />
+          <figcaption>This is the image that will be saved.</figcaption>
+        </figure>
+      )}
       <div className="postcard-caption">
         <span className="eyebrow-small">A SMALL PATCH · POSTCARD</span>
-        <p>Find your favorite angle.</p>
+        <p>
+          {download ? "A little moment to keep." : "Find your favorite angle."}
+        </p>
         <small>
           Drag to turn · Scroll to zoom · These controls stay out of the image.
         </small>
+      </div>
+      <div className="postcard-fields">
+        <label>
+          Garden name
+          <input
+            value={name}
+            maxLength={48}
+            disabled={busy}
+            onChange={(event) => {
+              setName(event.target.value);
+              clearPreview();
+            }}
+          />
+        </label>
+        <label>
+          Format
+          <select
+            value={format}
+            disabled={busy}
+            onChange={(event) => {
+              setFormat(event.target.value as PostcardFormat);
+              clearPreview();
+            }}
+          >
+            <option value="landscape">Landscape · 3:2</option>
+            <option value="square">Square · 1:1</option>
+          </select>
+        </label>
       </div>
       <div className="postcard-actions">
         <button
@@ -85,8 +147,21 @@ export function PostcardControls({
           onClick={() => void save()}
           disabled={!ready || busy}
         >
-          {busy ? "Creating postcard…" : "Save PNG"}
+          {busy
+            ? "Creating postcard…"
+            : download
+              ? "Refresh preview"
+              : "Preview postcard"}
         </button>
+        {download && (
+          <a
+            className="garden-button primary"
+            href={download.url}
+            download={download.name}
+          >
+            Download PNG
+          </a>
+        )}
         <button
           type="button"
           ref={returnButton}
@@ -105,13 +180,13 @@ export function PostcardControls({
               : "Your garden keeps growing. Escape returns to editing.")}
       </p>
       {download && (
-        <a
+        <button
           className="postcard-download"
-          href={download.url}
-          download={download.name}
+          type="button"
+          onClick={clearPreview}
         >
-          Download postcard again
-        </a>
+          Back to framing
+        </button>
       )}
     </aside>
   );

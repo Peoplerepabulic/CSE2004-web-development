@@ -27,3 +27,9 @@ Validation: build and 187 unit tests, including deterministic bounds and export/
 A single instanced draw adds soft contact shading beneath living plants, without extra lights or shadow maps. Glass is less opaque and more matte; the greenhouse table has three subtly different wooden boards, and a small low-poly watering can rests inside the non-plantable room. Existing lamp behavior is retained.
 
 Validation: build; desktop 1440 × 900 inspection in clear daylight, gentle rain, sunset and night. Glass reveals the interior, the night lamp warms the table/floor, and the browser reports no warnings or shader errors.
+
+## Personal postcards
+
+Postcards now support a garden name, local date and current scene atmosphere, with landscape (1200 × 800) and square (1000 × 1000) presets. A temporary render target uses the garden's responsive camera framing for the chosen image proportions, then releases its GPU resources and restores the live renderer. The actual composed PNG is shown before download; changing the name/format clears the stale preview. Back to framing and Return to garden remain available.
+
+Validation: build; 189 tests, including caption/layout bounds. Both PNG formats generated and downloaded through the browser; inspected the actual landscape file for color, readable metadata, correct orientation, full island and absence of UI. Mobile 390 × 844 preview, edit and return flow checked. The browser's download-event listener timed out; downloading the already-generated image link succeeded for both formats.
