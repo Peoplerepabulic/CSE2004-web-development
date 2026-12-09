@@ -1,3 +1,4 @@
+import { GardenIcon } from "./GardenIcon";
 import { useEffect, useId, useRef, useState } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
 import {
@@ -164,7 +165,7 @@ export function WaterSoundToggle() {
               aria-label="Close garden sounds"
               onClick={close}
             >
-              ×
+              <GardenIcon name="close" />
             </button>
           </div>
           <p className="garden-audio-description">

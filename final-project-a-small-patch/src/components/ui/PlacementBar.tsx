@@ -1,3 +1,4 @@
+import { WaterAllButton } from "./WaterAllButton";
 import { gardenPlants } from "../../data/gardenData";
 import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden } from "./gardenFocus";
@@ -5,6 +6,7 @@ import { focusGarden } from "./gardenFocus";
 export function PlacementBar() {
   const mode = useGardenStore((s) => s.editingMode);
   const placements = useGardenStore((s) => s.placements);
+  const graphicsAvailable = useGardenStore((s) => s.graphicsAvailable);
   const cancel = useGardenStore((s) => s.cancelEditing);
   const addToOpenSpot = useGardenStore((s) => s.addToOpenSpot);
   if (mode.type === "browse") return null;
@@ -29,13 +31,16 @@ export function PlacementBar() {
         </strong>
         <p>
           {mode.type === "water"
-            ? "Click a plant to water. Observe or Escape to finish."
+            ? graphicsAvailable === false
+              ? "Use Water all, or open Plants to water one at a time."
+              : "Click a plant to water. Observe or Escape to finish."
             : mode.type === "plant"
               ? "Click the grass to keep planting. Observe or Escape to finish."
               : "Choose a new spot. A green preview marks a clear patch."}
         </p>
       </div>
       <div className="placement-actions">
+        {mode.type === "water" && <WaterAllButton />}
         {mode.type === "plant" && (
           <button
             type="button"

@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, InstancedBufferAttribute, Object3D } from "three";
 import type { InstancedMesh } from "three";
+import { createCloudGeometry } from "./cloudGeometry";
 import type { Vec3 } from "../../data/gardenTypes";
 import {
   cloudDensity,
@@ -36,10 +37,10 @@ const cloudFragment = `
   void main() {
     vec3 n = normalize(vNormal);
     float light = clamp(dot(n, normalize(vec3(-0.35, 0.9, 0.3))) * 0.5 + 0.55, 0.0, 1.0);
-    float rim = smoothstep(0.0, 0.27, abs(dot(n, normalize(vView))));
+    float rim = smoothstep(0.0, 0.16, abs(dot(n, normalize(vView))));
     float alpha = uOpacity * vOpacity * rim;
     if (alpha < 0.015) discard;
-    gl_FragColor = vec4(mix(uShade, uLight, light), alpha);
+    gl_FragColor = vec4(mix(uShade, uLight, 0.3 + light * 0.7), alpha);
     #include <colorspace_fragment>
   }
 `;
@@ -50,21 +51,13 @@ const centers: Vec3[] = [
   [6.5, 3.35, 1.3],
   [-4.4, 3.4, 4.7],
 ];
-const puffs = [
-  [0, 0, 0, 1.2, 0.5, 0.65],
-  [-0.9, -0.04, 0.06, 0.75, 0.42, 0.54],
-  [0.9, -0.02, 0.03, 0.78, 0.44, 0.56],
-  [-0.42, 0.29, -0.07, 0.68, 0.56, 0.54],
-  [0.42, 0.32, -0.11, 0.72, 0.58, 0.56],
-  [0.02, 0.12, 0.35, 0.74, 0.4, 0.5],
-];
 const colors = {
   day: { clear: ["#fffdf4", "#c7d9df"], rain: ["#dbe4e9", "#879eaa"] },
   dusk: { clear: ["#f7d3bb", "#b99cae"], rain: ["#d6c4d2", "#8f829e"] },
   night: { clear: ["#9bb8d1", "#445f7b"], rain: ["#879db4", "#354e68"] },
 };
 
-/** Volumetric ellipsoid clusters: shared geometry/material, one draw call. */
+/** One closed shell per cloud: shared geometry/material and one draw call. */
 export default function WeatherClouds() {
   const weather = useGardenStore((state) => state.weather);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
@@ -77,8 +70,8 @@ export default function WeatherClouds() {
   const mesh = useRef<InstancedMesh>(null);
   const elapsed = useRef(0);
   const { density, count } = cloudDensity(weather, cover, width <= 700);
-  const puffCount = width <= 700 ? 4 : puffs.length;
-  const instances = count * puffCount;
+  const instances = count;
+  const geometry = useMemo(createCloudGeometry, []);
   const dummy = useMemo(() => new Object3D(), []);
   const opacities = useMemo(
     () => new InstancedBufferAttribute(new Float32Array(instances).fill(1), 1),
@@ -88,7 +81,7 @@ export default function WeatherClouds() {
     () => ({
       uLight: { value: new Color(colors[timeOfDay][weather][0]) },
       uShade: { value: new Color(colors[timeOfDay][weather][1]) },
-      uOpacity: { value: 0.55 + density * 0.24 },
+      uOpacity: { value: 0.76 + density * 0.16 },
     }),
     [timeOfDay, weather, density],
   );
@@ -108,28 +101,21 @@ export default function WeatherClouds() {
         camera.position.y,
         camera.position.z,
       ]);
-      for (let puff = 0; puff < puffCount; puff++) {
-        const part = puffs[puff];
-        const index = cloud * puffCount + puff;
-        dummy.position.set(
-          center[0] + part[0] * scale,
-          center[1] + part[1] * scale,
-          center[2] + part[2] * scale,
-        );
-        dummy.scale.set(part[3] * scale, part[4] * scale, part[5] * scale);
-        dummy.rotation.set(0, cloud * 0.37, 0);
-        dummy.updateMatrix();
-        mesh.current.setMatrixAt(index, dummy.matrix);
-        opacities.setX(index, opacity);
-      }
+      dummy.position.set(...center);
+      dummy.scale.setScalar(scale);
+      dummy.rotation.set(0, cloud * 0.37, 0);
+      dummy.updateMatrix();
+      mesh.current.setMatrixAt(cloud, dummy.matrix);
+      opacities.setX(cloud, opacity);
     }
     mesh.current.instanceMatrix.needsUpdate = true;
     opacities.needsUpdate = true;
-  }, [camera, count, density, dummy, opacities, puffCount, reduced]);
+  }, [camera, count, density, dummy, opacities, reduced]);
   useLayoutEffect(() => {
+    geometry.setAttribute("aOpacity", opacities);
     update();
     invalidate();
-  }, [update, uniforms, active, invalidate]);
+  }, [update, uniforms, active, invalidate, geometry, opacities]);
   useFrame((_, delta) => {
     if (!active || document.hidden) return;
     elapsed.current += weatherFrameDelta(delta, active, reduced);
@@ -141,19 +127,17 @@ export default function WeatherClouds() {
     <instancedMesh
       key={instances}
       ref={mesh}
+      geometry={geometry}
       args={[undefined, undefined, instances]}
       frustumCulled={false}
       raycast={() => null}
     >
-      <icosahedronGeometry args={[1, 2]}>
-        <primitive attach="attributes-aOpacity" object={opacities} />
-      </icosahedronGeometry>
       <shaderMaterial
         uniforms={uniforms}
         vertexShader={cloudVertex}
         fragmentShader={cloudFragment}
         transparent
-        depthWrite={false}
+        depthWrite
         toneMapped={false}
       />
     </instancedMesh>

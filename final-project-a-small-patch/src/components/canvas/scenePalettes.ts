@@ -12,6 +12,20 @@ export interface ScenePalette {
   greenhouse: number;
 }
 
+/** One local, shadow-free amber light; emissive surfaces carry the visible glow. */
+export const GREENHOUSE_LAMP = { distance: 4.2, decay: 2, color: "#ffcf7a" };
+export function greenhouseLampLevels(strength: number) {
+  const value = Number.isFinite(strength)
+    ? Math.min(5.5, Math.max(0, strength))
+    : 0;
+  return {
+    intensity: value * 0.75,
+    bulb: Math.min(1.6, value * 0.3),
+    shade: value * 0.035,
+    glow: value / 5.5,
+  };
+}
+
 /** Shared with the page surround so an opaque postcard has the same atmosphere. */
 export const SCENE_PALETTES: Record<
   TimeOfDay,

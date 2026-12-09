@@ -40,6 +40,7 @@ class SceneErrorBoundary extends Component<
 function GraphicsHealth({ onUnavailable }: { onUnavailable: () => void }) {
   const gl = useThree((state) => state.gl);
   useEffect(() => {
+    useGardenStore.getState().setGraphicsAvailable(true);
     const element = gl.domElement;
     element.tabIndex = -1;
     const lost = (event: Event) => {
@@ -127,7 +128,8 @@ export default function Scene({
       >
         <Canvas
           frameloop="demand"
-          dpr={[1, 1.5]}
+          // Keep native resolution below 1× and cap high-DPR displays at 1.5×.
+          dpr={[0, 1.5]}
           shadows
           camera={{
             position: cameraDefaults.position,

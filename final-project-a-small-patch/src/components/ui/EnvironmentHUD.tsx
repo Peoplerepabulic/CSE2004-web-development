@@ -1,3 +1,4 @@
+import { GardenIcon } from "./GardenIcon";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
@@ -6,9 +7,9 @@ import type { WeatherLocation } from "../../data/weather";
 import type { useRealWeather } from "../../hooks/useRealWeather";
 
 const times = [
-  { id: "day", label: "Daylight", symbol: "☀" },
-  { id: "dusk", label: "Sunset", symbol: "◒" },
-  { id: "night", label: "Night", symbol: "☾" },
+  { id: "day", label: "Daylight" },
+  { id: "dusk", label: "Sunset" },
+  { id: "night", label: "Night" },
 ] as const;
 
 function placeDetail(location: WeatherLocation) {
@@ -183,7 +184,7 @@ export function EnvironmentHUD({
         onClick={() => setOpen(!open)}
       >
         <span className="atmosphere-symbol" aria-hidden="true">
-          {times.find((item) => item.id === time)?.symbol}
+          <GardenIcon name={time} />
         </span>
         Atmosphere
       </button>
@@ -207,7 +208,7 @@ export function EnvironmentHUD({
                 trigger.current?.focus();
               }}
             >
-              ×
+              <GardenIcon name="close" />
             </button>
           </div>
           <fieldset>
@@ -361,7 +362,9 @@ export function EnvironmentHUD({
                         onChange={() => setTime(item.id)}
                       />
                       <span>
-                        <span aria-hidden="true">{item.symbol}</span>
+                        <span aria-hidden="true">
+                          <GardenIcon name={item.id} />
+                        </span>
                         {item.label}
                       </span>
                     </label>

@@ -1,3 +1,4 @@
+import { GardenIcon } from "./GardenIcon";
 import {
   useEffect,
   useId,
@@ -176,7 +177,7 @@ export function PlantAlmanac({
           onClick={() => close()}
           aria-label="Close plant almanac"
         >
-          ×
+          <GardenIcon name="close" />
         </button>
       </header>
 

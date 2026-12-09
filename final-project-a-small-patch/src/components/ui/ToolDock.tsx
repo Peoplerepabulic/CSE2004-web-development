@@ -1,3 +1,4 @@
+import { GardenIcon } from "./GardenIcon";
 import { useEffect, useRef, useState } from "react";
 import { gardenPlants } from "../../data/gardenData";
 import { MAX_PLANTS } from "../../data/gardenEditing";
@@ -116,7 +117,7 @@ export function ToolDock() {
                 seedButton.current?.focus();
               }}
             >
-              ×
+              <GardenIcon name="close" />
             </button>
           </div>
           <ul className="seed-tray-grid">

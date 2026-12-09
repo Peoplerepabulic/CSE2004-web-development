@@ -3,7 +3,7 @@ import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden } from "./gardenFocus";
 
 export function ZoneOverview() {
-  const selectNode = useGardenStore((s) => s.selectNode);
+  const visitZone = useGardenStore((s) => s.visitZone);
   const selected = useGardenStore((s) => s.selectedNodeId);
   return (
     <section
@@ -31,7 +31,7 @@ export function ZoneOverview() {
               className="zone-summary zone-button"
               aria-pressed={selected === zone.id}
               onClick={() => {
-                selectNode(zone.id);
+                visitZone(zone.id);
                 focusGarden();
               }}
             >
@@ -44,6 +44,7 @@ export function ZoneOverview() {
                 <p className="mt-1 text-sm leading-relaxed text-slate">
                   {zone.description}
                 </p>
+                <span className="zone-explore">Explore area</span>
               </div>
             </button>
           </li>

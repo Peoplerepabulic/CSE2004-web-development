@@ -1,3 +1,6 @@
+import { GardenTransfer } from "./GardenTransfer";
+import { WaterAllButton } from "./WaterAllButton";
+import { GardenIcon } from "./GardenIcon";
 import { gardenPlants } from "../../data/gardenData";
 import { MAX_PLANTS } from "../../data/gardenEditing";
 import { getGrowthStage, GROWTH_STAGE_LABELS } from "../../data/plantGrowth";
@@ -31,7 +34,8 @@ export function GardenWorkbench() {
           </h2>
           <p>Choose a plant, then find it a spot on the island.</p>
         </div>
-        <div className="history-controls" aria-label="Garden edit history">
+        <div className="history-controls" aria-label="Garden care and history">
+          <WaterAllButton />
           <button
             className="garden-button secondary"
             type="button"
@@ -83,7 +87,7 @@ export function GardenWorkbench() {
                       </small>
                     </span>
                     <span className="palette-add" aria-hidden="true">
-                      +
+                      <GardenIcon name="plus" />
                     </span>
                   </button>
                 </li>
@@ -148,6 +152,7 @@ export function GardenWorkbench() {
         </div>
       </div>
       <SaveStatus />
+      <GardenTransfer />
     </section>
   );
 }

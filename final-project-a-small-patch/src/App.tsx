@@ -32,6 +32,7 @@ const Scene = lazy(() => import("./components/canvas/Scene"));
 export default function App() {
   const open = useGardenStore((state) => state.isDrawerOpen);
   const editingMode = useGardenStore((state) => state.editingMode);
+  const graphicsAvailable = useGardenStore((state) => state.graphicsAvailable);
   const statusMessage = useGardenStore((state) => state.statusMessage);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
@@ -85,6 +86,7 @@ export default function App() {
         className={`garden-app zen-garden immersive-garden text-ink${postcard ? " is-postcard" : ""}`}
         data-time={timeOfDay}
         data-weather={weather}
+        data-graphics={graphicsAvailable === false ? "unavailable" : "ready"}
         style={
           cloudCover === null
             ? undefined

@@ -352,7 +352,10 @@ test("undo snapshots do not share coordinate arrays and display preferences surv
   store.getState().undo();
   assert.equal(store.getState().timeOfDay, "night");
   assert.equal(store.getState().viewMode, "list");
-  assert.deepEqual(store.getState().cameraView, overview);
+  assert.deepEqual(
+    store.getState().cameraView,
+    getNodeCameraView("coral-flowers", store.getState().placements),
+  );
 });
 
 test("invalid IDs and invalid rotations cannot create placements or undo entries", () => {

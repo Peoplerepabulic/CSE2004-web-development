@@ -1,3 +1,4 @@
+import { GardenIcon } from "./GardenIcon";
 import { useEffect, useRef } from "react";
 import { GardenWorkbench } from "./GardenWorkbench";
 import { ZoneOverview } from "./ZoneOverview";
@@ -29,7 +30,12 @@ export function GardenLibrary() {
       const id = event instanceof CustomEvent ? event.detail : "planting-title";
       const target = document.getElementById(id);
       target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: "start", behavior: "instant" });
+      const body = element.querySelector<HTMLElement>(
+        ".garden-library-content",
+      );
+      if (id === "planting-title" || id === "garden-workbench") {
+        if (body) body.scrollTop = 0;
+      } else target?.scrollIntoView({ block: "start", behavior: "instant" });
     };
     const leave = () => close(false);
     const hash = () => {
@@ -90,11 +96,16 @@ export function GardenLibrary() {
             onClick={() => close()}
             aria-label="Close plant library"
           >
-            Back to garden <span aria-hidden="true">×</span>
+            Back to garden{" "}
+            <span aria-hidden="true">
+              <GardenIcon name="close" />
+            </span>
           </button>
         </div>
-        <GardenWorkbench />
-        <ZoneOverview />
+        <div className="garden-library-content">
+          <GardenWorkbench />
+          <ZoneOverview />
+        </div>
       </div>
     </dialog>
   );

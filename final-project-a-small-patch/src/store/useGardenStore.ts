@@ -14,6 +14,7 @@ import type {
 } from "./gardenPersistence";
 import {
   gardenPlants,
+  gardenZones,
   getNodeCameraView,
   getOverviewCameraView,
 } from "../data/gardenData";
@@ -67,6 +68,12 @@ export interface GardenStore extends PersistenceNotice {
   wateringEvent: WateringEvent | null;
   beginWatering: () => void;
   waterPlant: (id: string, nowMs?: number) => boolean;
+  waterAll: () => boolean;
+  exportGarden: () => SavedGarden;
+  importGarden: (garden: unknown) => boolean;
+  graphicsAvailable: boolean | null;
+  setGraphicsAvailable: (available: boolean) => void;
+  visitZone: (id: string) => void;
   advanceGrowth: (deltaSeconds: number) => void;
   retrySave: () => boolean;
   placements: GardenPlacement[];
@@ -119,6 +126,12 @@ export function createGardenStore(storage: GardenStorage | null = null) {
   let nextId = 1;
   let wateringSequence = 0;
   const lastWatered = new Map<string, number>();
+  // Metadata stays attached to the existing, bounded history snapshots. Ordinary
+  // layout edits retain live vitality; explicit care/import transactions opt in.
+  type HistoryEffect =
+    | { type: "water"; ids: string[] }
+    | { type: "import"; settings: Omit<SavedGarden, "placements"> };
+  const historyEffects = new WeakMap<GardenPlacement[], HistoryEffect>();
   const persistence = createGardenPersistence(storage);
   // Live conditions are transient; save the visitor's retained manual choices.
   const partialize = (state: GardenStore): SavedGarden => ({
@@ -144,6 +157,87 @@ export function createGardenStore(storage: GardenStorage | null = null) {
       });
       const resetOverview = () =>
         set({ ...overviewState(), statusMessage: "Garden overview restored." });
+      const snapshot = (state: GardenStore, effect?: HistoryEffect) => {
+        const placements = clonePlacements(state.placements);
+        if (effect) historyEffects.set(placements, effect);
+        return placements;
+      };
+      const savedSettings = (state: GardenStore) => {
+        const { placements: _placements, ...settings } = partialize(state);
+        return {
+          ...settings,
+          weatherLocation: { ...settings.weatherLocation },
+        };
+      };
+      const travelHistory = (direction: "undo" | "redo") => {
+        const state = get();
+        if (state.isPostcardMode) return;
+        const target =
+          direction === "undo" ? state.past.at(-1) : state.future[0];
+        if (!target) return;
+        const effect = historyEffects.get(target);
+        let placements =
+          effect?.type === "import"
+            ? clonePlacements(target)
+            : restoreLayoutWithVitality(target, state.placements);
+        if (effect?.type === "water") {
+          const moisture = new Map(
+            target.map((plant) => [plant.id, plant.moisture]),
+          );
+          placements = placements.map((plant) =>
+            effect.ids.includes(plant.id)
+              ? { ...plant, moisture: moisture.get(plant.id)! }
+              : plant,
+          );
+        }
+        const inverse = snapshot(
+          state,
+          effect?.type === "import"
+            ? { type: "import", settings: savedSettings(state) }
+            : effect,
+        );
+        const past =
+          direction === "undo"
+            ? state.past.slice(0, -1)
+            : [...state.past, inverse].slice(-HISTORY_LIMIT);
+        const future =
+          direction === "redo"
+            ? state.future.slice(1)
+            : [inverse, ...state.future].slice(0, HISTORY_LIMIT);
+        const cameraView = state.selectedNodeId
+          ? getNodeCameraView(state.selectedNodeId, placements)
+          : null;
+        if (effect?.type === "import") lastWatered.clear();
+        set({
+          ...overviewState(),
+          ...(effect?.type === "import"
+            ? {
+                ...effect.settings,
+                manualTimeOfDay: effect.settings.timeOfDay,
+                manualWeather: effect.settings.weather,
+                liveCloudCover: null,
+              }
+            : {}),
+          ...(state.isDrawerOpen && cameraView
+            ? {
+                selectedNodeId: state.selectedNodeId,
+                cameraView,
+                isDrawerOpen: true,
+                overviewRevision: state.overviewRevision,
+              }
+            : {}),
+          placements,
+          past,
+          future,
+          wateringEvent: null,
+          canUndo: past.length > 0,
+          canRedo: future.length > 0,
+          statusMessage:
+            direction === "undo"
+              ? "Undid the last change."
+              : "Redid the last change.",
+        });
+      };
       const finishSelection = (id: string, message: string) => {
         const cameraView = getNodeCameraView(id, get().placements);
         if (!cameraView) return false;
@@ -224,6 +318,49 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         ...persistence.notice,
         selectedPlantId: null,
         wateringEvent: null,
+        graphicsAvailable: null,
+        setGraphicsAvailable: (available) =>
+          set({ graphicsAvailable: available }),
+        visitZone: (id) => {
+          const zone = gardenZones.find((item) => item.id === id);
+          if (!zone || get().isPostcardMode) return;
+          finishSelection(id, `${zone.label}. ${zone.description}`);
+          if (get().graphicsAvailable === false) set({ isDrawerOpen: false });
+        },
+        exportGarden: () => {
+          const state = partialize(get());
+          return {
+            ...state,
+            placements: clonePlacements(state.placements),
+            weatherLocation: { ...state.weatherLocation },
+          };
+        },
+        importGarden: (value) => {
+          const state = get();
+          if (state.isPostcardMode) return false;
+          const saved = validateSavedGarden(value);
+          if (!saved) return false;
+          const previous = snapshot(state, {
+            type: "import",
+            settings: savedSettings(state),
+          });
+          lastWatered.clear();
+          set({
+            ...overviewState(),
+            ...saved,
+            manualTimeOfDay: saved.timeOfDay,
+            manualWeather: saved.weather,
+            liveCloudCover: null,
+            wateringEvent: null,
+            past: [...state.past, previous].slice(-HISTORY_LIMIT),
+            future: [],
+            canUndo: true,
+            canRedo: false,
+            statusMessage:
+              "Garden imported. Undo restores your previous garden.",
+          });
+          return true;
+        },
         retrySave: () => persistence.retry(partialize(get())),
         placements: createInitialPlacements(),
         editingMode: { type: "browse" },
@@ -440,6 +577,34 @@ export function createGardenStore(storage: GardenStorage | null = null) {
           });
           return true;
         },
+        waterAll: () => {
+          const state = get();
+          if (state.isPostcardMode) return false;
+          const thirsty = state.placements.filter(
+            (plant) => plant.moisture < 1,
+          );
+          if (!thirsty.length) return false;
+          const previous = snapshot(state, {
+            type: "water",
+            ids: thirsty.map((plant) => plant.id),
+          });
+          set({
+            placements: state.placements.map((plant) =>
+              plant.moisture < 1 ? { ...plant, moisture: 1 } : plant,
+            ),
+            past: [...state.past, previous].slice(-HISTORY_LIMIT),
+            future: [],
+            canUndo: true,
+            canRedo: false,
+            wateringEvent: {
+              sequence: ++wateringSequence,
+              plantId: thirsty[0].id,
+              position: [...thirsty[0].position],
+            },
+            statusMessage: `${thirsty.length} ${thirsty.length === 1 ? "plant" : "plants"} watered. Undo can restore the previous moisture.`,
+          });
+          return true;
+        },
         advanceGrowth: (deltaSeconds) => {
           if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) return;
           const { placements, weather } = get();
@@ -545,43 +710,8 @@ export function createGardenStore(storage: GardenStorage | null = null) {
           );
           return true;
         },
-        undo: () => {
-          const state = get();
-          if (state.isPostcardMode) return;
-          const snapshot = state.past.at(-1);
-          if (!snapshot) return;
-          const past = state.past.slice(0, -1);
-          set({
-            ...overviewState(),
-            placements: restoreLayoutWithVitality(snapshot, state.placements),
-            past,
-            future: [clonePlacements(state.placements), ...state.future].slice(
-              0,
-              HISTORY_LIMIT,
-            ),
-            canUndo: past.length > 0,
-            canRedo: true,
-            statusMessage: "Undid the last change.",
-          });
-        },
-        redo: () => {
-          const state = get();
-          if (state.isPostcardMode) return;
-          const snapshot = state.future[0];
-          if (!snapshot) return;
-          const future = state.future.slice(1);
-          set({
-            ...overviewState(),
-            placements: restoreLayoutWithVitality(snapshot, state.placements),
-            past: [...state.past, clonePlacements(state.placements)].slice(
-              -HISTORY_LIMIT,
-            ),
-            future,
-            canUndo: true,
-            canRedo: future.length > 0,
-            statusMessage: "Redid the last change.",
-          });
-        },
+        undo: () => travelHistory("undo"),
+        redo: () => travelHistory("redo"),
       };
     },
     {

@@ -1,11 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { GardenIcon } from "./GardenIcon";
+import { useEffect, useLayoutEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useIsPresent,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { gardenPlants, gardenZones } from "../../data/gardenData";
 import type { GardenPlant, GardenPlacement } from "../../data/gardenData";
 import { getGrowthStage, GROWTH_STAGE_LABELS } from "../../data/plantGrowth";
@@ -100,7 +96,7 @@ function PositionEditor({ placement }: { placement: GardenPlacement }) {
     String(Number(placement.position[2].toFixed(2))),
   );
   const [error, setError] = useState("");
-  useEffect(() => {
+  useLayoutEffect(() => {
     setAcross(String(Number(placement.position[0].toFixed(2))));
     setDepth(String(Number(placement.position[2].toFixed(2))));
     setError("");
@@ -251,7 +247,6 @@ function DrawerContents({
     : undefined;
   const zone = gardenZones.find((z) => z.id === selectedId);
   const heading = useRef<HTMLHeadingElement>(null);
-  const present = useIsPresent();
   const reduced = useReducedMotion();
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -260,10 +255,8 @@ function DrawerContents({
     <motion.aside
       className="plant-drawer"
       aria-labelledby="drawer-title"
-      inert={!present}
       initial={{ opacity: 0, x: reduced ? 0 : 28 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: reduced ? 0 : 20 }}
       transition={{ duration: reduced ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="drawer-heading">
@@ -281,7 +274,7 @@ function DrawerContents({
           onClick={close}
           aria-label="Close details"
         >
-          ×
+          <GardenIcon name="close" />
         </button>
       </div>
       {plant && placement ? (
@@ -358,15 +351,12 @@ export function PlantDrawer() {
     }
     wasOpen.current = open;
   }, [open]);
-  return (
-    <AnimatePresence initial={false}>
-      {open && selectedId && (
-        <DrawerContents
-          key="plant-details"
-          selectedId={selectedId}
-          placement={placements.find((p) => p.id === selectedId)}
-        />
-      )}
-    </AnimatePresence>
-  );
+  const placement = placements.find((plant) => plant.id === selectedId);
+  if (
+    !open ||
+    !selectedId ||
+    (!placement && !gardenZones.some((zone) => zone.id === selectedId))
+  )
+    return null;
+  return <DrawerContents selectedId={selectedId} placement={placement} />;
 }

@@ -26,7 +26,7 @@ Initial plants and migrated v1 saves start at growth **1** and moisture **0**; n
 
 Moist plants also grow gradually at catalog rates based on **60–180 seconds of active watered time**. In clear weather, full moisture drains over 60 active seconds and dry plants pause without dying. Gentle rain adds moisture at 1/45 per active second and allows gradual growth; it does not apply the manual 0.22 boost or trigger watering sounds. One shared one-second clock runs while any plant has moisture, or while rain is selected and the garden contains plants. Hidden tabs pause it, and returning/reloading does not apply time spent away. Each tick is capped at two seconds.
 
-Watering and growth are separate from layout undo. Undoing a move or rotation preserves surviving plants' current growth/moisture; undoing removal restores the removed snapshot. Growth updates do not clear redo history.
+Individual watering and automatic growth are separate from layout undo. Undoing a move or rotation preserves surviving plants' current growth/moisture; undoing removal restores the removed snapshot. Growth updates do not clear redo history. Water all is a single undoable moisture change; importing a garden is a single undoable layout, care and saved-settings change. The workbench provides local JSON export/import with validation. See [UX interaction polish](docs/UX-INTERACTION-POLISH.md) for the seven improvements, changed files and verification steps.
 
 ## Development
 
