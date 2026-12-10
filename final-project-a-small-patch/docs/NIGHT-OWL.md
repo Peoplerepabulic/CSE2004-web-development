@@ -4,7 +4,9 @@ An original low-poly tawny owl perches on the sign immediately to the right of t
 
 ## Appearance
 
-`NightOwl.tsx` mounts inside the sign's tilted local transform. Its toes meet the top of the board. `owlGeometry.ts` builds four merged, vertex-colored meshes: body, head, eyes and feet, totaling **2,248 triangles**. The muted gray/sage/tan palette and roughness 0.93 reuse the scene's existing lighting without new textures, dependencies or light sources. It cannot intercept plant-placement or entrance pointer events.
+`NightOwl.tsx` mounts inside the sign's tilted local transform. Its toes meet the top of the board. `owlGeometry.ts` builds four merged, vertex-colored meshes: body, head, eyes and feet, totaling **1,796 triangles**. The muted gray/sage/tan palette and roughness 0.93 reuse the scene's existing lighting without new textures, dependencies or light sources. It cannot intercept plant-placement or entrance pointer events.
+
+The refined silhouette is about **0.37 scene units tall**, roughly half the original height, next to the 0.98-unit-wide sign. A tapered body, compact rounded crown, shallow facial discs, small inset eyes and close-folded wings replace the original oversized head, ear tufts and round belly. Short fine toes meet the board edge; muted gray-brown feathers keep the visitor understated.
 
 The shared active scene clock drives subtle breathing, brief blinks and occasional small head turns. Reduced motion produces a still owl. The entrance hover label is raised slightly to clear the owl. Daylight and sunset unmount the model.
 
@@ -26,3 +28,5 @@ Two original synthesized stereo hoot phrases use rounded 310–390 Hz tones, sof
 Browser checks at 1440×900 and 390×844 verified the perch, nighttime/daytime visibility and rain. A temporary local-only audio diagnostic confirmed actual scheduled Web Audio sources: one completed call, one pending successor, cancellation on daylight, and a closed context on mute. No console errors or warnings were observed. The diagnostic is excluded from the shipped app. Physical-device frame-rate and speaker-quality comparisons were not performed.
 
 To try it: select **Atmosphere → Night**, look at the entrance sign, and enable garden sounds. **Plants → Garden entrance** focuses the camera closer to the owl.
+
+The proportion revision passes the same 216 tests and production build, including the tighter world-space perch/size bounds and lower geometry budget. Audio, persistence, layout history and planting logic are unchanged.

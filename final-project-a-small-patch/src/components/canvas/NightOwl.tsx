@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group, Mesh } from "three";
 import { useGardenStore } from "../../store/useGardenStore";
-import { owlPose, OWL_PERCH } from "../../data/nightOwl";
+import { owlPose, OWL_PERCH, OWL_SCALE, OWL_HEAD_HEIGHT } from "../../data/nightOwl";
 import { useGardenMotion } from "./GardenMotion";
 import { createOwlGeometry } from "./owlGeometry";
 
@@ -25,21 +25,20 @@ function PerchedOwl() {
     <meshStandardMaterial vertexColors roughness={0.93} flatShading />
   );
   return (
-    <group position={[...OWL_PERCH]} rotation={[0, 0.65, 0]} name="night-owl">
+    <group position={[...OWL_PERCH]} rotation={[0, 0.65, 0]} scale={OWL_SCALE} name="night-owl">
       <mesh geometry={geometry.feet} castShadow raycast={() => null}>
         {material}
       </mesh>
       <mesh ref={body} geometry={geometry.body} castShadow raycast={() => null}>
         {material}
       </mesh>
-      <group ref={head} position={[0, 0.51, 0]}>
+      <group ref={head} position={[0, OWL_HEAD_HEIGHT, 0]}>
         <mesh geometry={geometry.head} castShadow raycast={() => null}>
           {material}
         </mesh>
         <mesh
           ref={eyes}
           geometry={geometry.eyes}
-          position={[0, 0.018, 0]}
           raycast={() => null}
         >
           {material}

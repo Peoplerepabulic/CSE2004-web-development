@@ -1,5 +1,8 @@
 /** Local coordinates inside the tilted entrance sign: feet meet its top edge. */
-export const OWL_PERCH = [0.12, 0.216, 0] as const;
+export const OWL_PERCH = [0.12, 0.213, 0] as const;
+/** A small visitor: about 0.37 units tall beside the 0.98-unit-wide sign. */
+export const OWL_SCALE = 0.58;
+export const OWL_HEAD_HEIGHT = 0.505;
 
 /** Slow, bounded idle poses; the caller supplies the shared active scene clock. */
 export function owlPose(time: number, moving = true) {

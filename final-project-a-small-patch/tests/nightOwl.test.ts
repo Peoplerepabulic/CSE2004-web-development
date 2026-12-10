@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { owlPose, OWL_PERCH } from "../src/data/nightOwl";
+import { owlPose, OWL_PERCH, OWL_SCALE, OWL_HEAD_HEIGHT } from "../src/data/nightOwl";
 import { createOwlGeometry } from "../src/components/canvas/owlGeometry";
 
 test("the owl remains small, finite and grounded on the entrance sign with a bounded mesh budget", () => {
@@ -17,15 +17,18 @@ test("the owl remains small, finite and grounded on the entrance sign with a bou
       geometry.boundingBox!.max.x < 0.35 && geometry.boundingBox!.min.x > -0.35,
     );
   }
-  assert.ok(triangles < 2500);
+  assert.ok(triangles < 1900);
   assert.ok(
-    OWL_PERCH[1] + parts.feet.boundingBox!.min.y < 0.215,
+    Math.abs(OWL_PERCH[1] + OWL_SCALE * parts.feet.boundingBox!.min.y - 0.21) < 0.002,
     "toes meet the 0.21-high board edge",
   );
   assert.ok(
-    OWL_PERCH[1] + 0.51 + parts.head.boundingBox!.max.y < 1,
-    "head stays inside the entrance's label clearance",
+    OWL_SCALE * (OWL_HEAD_HEIGHT + parts.head.boundingBox!.max.y) < 0.4,
+    "the perched owl stays shorter than the sign board is tall",
   );
+  const headWidth = parts.head.boundingBox!.max.x - parts.head.boundingBox!.min.x;
+  const bodyWidth = parts.body.boundingBox!.max.x - parts.body.boundingBox!.min.x;
+  assert.ok(headWidth <= bodyWidth, "the head must not exceed the folded-wing silhouette");
   Object.values(parts).forEach((geometry) => geometry.dispose());
 });
 

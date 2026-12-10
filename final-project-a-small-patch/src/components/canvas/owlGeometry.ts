@@ -1,4 +1,10 @@
-import { BufferGeometry, ConeGeometry, IcosahedronGeometry } from "three";
+import {
+  BufferGeometry,
+  ConeGeometry,
+  IcosahedronGeometry,
+  LatheGeometry,
+  Vector2,
+} from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Vec3 } from "../../data/gardenTypes";
 import { add, makeLeaf, stem, type Pieces } from "./plantGeometryPrimitives";
@@ -18,70 +24,55 @@ function merge(pieces: Pieces): BufferGeometry {
   return result;
 }
 
-/** Original tawny owl, split only where breathing, head turns and blinking need it. */
+/** A compact, naturally proportioned owl; only moving parts need separate meshes. */
 export function createOwlGeometry() {
   const body: Pieces = [],
     head: Pieces = [],
     eyes: Pieces = [],
     feet: Pieces = [];
-  oval(body, [0, 0.28, 0], [0.19, 0.245, 0.15], "#9b9685");
-  oval(body, [0, 0.255, 0.104], [0.135, 0.185, 0.065], "#c3baa1");
-  for (const side of [-1, 1]) {
-    const wing = makeLeaf(0.32, 0.14, 0.025, true);
-    wing.rotateZ(side * 0.23 + Math.PI);
-    wing.rotateY(side * 0.85);
-    add(body, wing, "#7f8174", [side * 0.145, 0.4, 0.006]);
-    // Tiny toes straddle the sign instead of a floating oval body.
-    stem(
-      feet,
-      [side * 0.075, 0.075, 0],
-      [side * 0.075, 0.014, 0.025],
-      0.014,
-      "#aa976f",
-      0,
-    );
-    for (const spread of [-1, 0, 1])
-      stem(
-        feet,
-        [side * 0.075, 0.016, 0.02],
-        [side * 0.075 + spread * 0.022, 0, 0.075],
-        0.009,
-        "#aa976f",
-        0,
-      );
-  }
-  const tail = makeLeaf(0.2, 0.105, 0.018);
-  tail.rotateX(Math.PI + 0.5);
-  add(body, tail, "#7f8174", [0, 0.18, -0.09]);
-  for (let i = 0; i < 5; i++) {
-    const feather = makeLeaf(0.055, 0.024, 0.003);
-    feather.rotateZ(Math.PI);
-    add(body, feather, "#a19c87", [
-      ((i % 3) - 1) * 0.055,
-      0.31 - Math.floor(i / 3) * 0.08,
-      0.162,
-    ]);
-  }
 
-  // Head and eye geometry are relative to the head pivot at y = 0.51.
-  oval(head, [0, 0, 0], [0.207, 0.17, 0.16], "#93917f");
+  // A tapered feathered body, with shoulders blending into the smaller round head.
+  // The front is gently flattened so the chest reads as plumage, not a second ball.
+  const torso = new LatheGeometry(
+    [
+      [0, 0.045], [0.068, 0.062], [0.112, 0.13], [0.145, 0.25],
+      [0.151, 0.35], [0.127, 0.445], [0.085, 0.495], [0, 0.515],
+    ].map(([radius, height]) => new Vector2(radius, height)),
+    10,
+  );
+  torso.scale(1, 1, 0.8);
+  add(body, torso, "#969184");
+  // A shallow cream breast follows the body instead of projecting forward.
+  const breast = makeLeaf(0.32, 0.19, 0.016, true);
+  breast.rotateZ(Math.PI);
+  add(body, breast, "#b3aa95", [0, 0.405, 0.102]);
+
   for (const side of [-1, 1]) {
-    oval(head, [side * 0.083, 0.018, 0.134], [0.113, 0.118, 0.048], "#d0c7ac");
-    const tuft = makeLeaf(0.095, 0.065, 0.015);
-    tuft.rotateZ(side * -0.3);
-    add(head, tuft, "#858878", [side * 0.145, 0.116, -0.025]);
-    oval(eyes, [side * 0.085, 0, 0.181], [0.043, 0.048, 0.017], "#c7b77b");
-    oval(eyes, [side * 0.085, 0, 0.196], [0.023, 0.032, 0.009], "#293e38");
-    oval(
-      eyes,
-      [side * 0.085 - 0.008, 0.012, 0.203],
-      [0.006, 0.008, 0.003],
-      "#eee6cb",
-    );
+    const wing = makeLeaf(0.39, 0.17, 0.027);
+    wing.rotateZ(Math.PI - side * 0.13);
+    wing.rotateY(side * 1.12);
+    add(body, wing, "#797b70", [side * 0.126, 0.438, -0.005]);
+    // Short tarsi emerge from the belly; fine toes curl across the board edge.
+    stem(feet, [side * 0.055, 0.064, 0.007], [side * 0.055, 0.012, 0.022], 0.009, "#9e9074", 0);
+    for (const spread of [-1, 0, 1])
+      stem(feet, [side * 0.055, 0.015, 0.018], [side * 0.055 + spread * 0.016, -0.003, 0.064], 0.005, "#9e9074", 0);
   }
-  const beak = new ConeGeometry(0.029, 0.07, 4);
+  const tail = makeLeaf(0.23, 0.09, 0.012);
+  tail.rotateX(Math.PI + 0.38);
+  add(body, tail, "#797b70", [0, 0.195, -0.082]);
+
+  // Rounded crown without oversized ear tufts. Facial discs are shallow and inset.
+  // All head parts use the shared OWL_HEAD_HEIGHT pivot in NightOwl.
+  oval(head, [0, 0, 0], [0.153, 0.135, 0.12], "#8b887b");
+  for (const side of [-1, 1]) {
+    oval(head, [side * 0.062, -0.012, 0.101], [0.079, 0.085, 0.021], "#bcb39c");
+    oval(eyes, [side * 0.063, 0, 0.121], [0.027, 0.029, 0.006], "#9a8b62");
+    oval(eyes, [side * 0.063, 0, 0.127], [0.018, 0.021, 0.004], "#283630");
+    oval(eyes, [side * 0.063 - 0.005, 0.007, 0.131], [0.003, 0.0035, 0.0015], "#d4cbb5");
+  }
+  const beak = new ConeGeometry(0.016, 0.045, 4);
   beak.rotateX(Math.PI);
-  add(head, beak, "#bca46e", [0, -0.046, 0.18]);
+  add(head, beak, "#857858", [0, -0.046, 0.125]);
   return {
     body: merge(body),
     head: merge(head),
