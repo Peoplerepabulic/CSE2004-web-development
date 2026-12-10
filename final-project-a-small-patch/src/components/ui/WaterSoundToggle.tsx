@@ -19,6 +19,7 @@ export function WaterSoundToggle() {
   });
   const raining = useGardenStore((state) => state.weather === "rain");
   const daylight = useGardenStore((state) => state.timeOfDay === "day");
+  const night = useGardenStore((state) => state.timeOfDay === "night");
   const engine = useRef<ReturnType<typeof createGardenAudio> | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -65,7 +66,7 @@ export function WaterSoundToggle() {
     trigger.current?.focus({ preventScroll: true });
   };
   const status = !audio.enabled
-    ? "Sounds are off. Water, birds and rain are optional."
+    ? "Sounds are off. Water, birds, an owl and rain are optional."
     : audio.pending
       ? "Starting garden sounds…"
       : !audio.running
@@ -74,11 +75,15 @@ export function WaterSoundToggle() {
           : "Sounds are paused. Mute and enable them again to retry."
         : audio.volume === 0
           ? "Volume is zero. Raise it to hear your garden."
-          : raining
-            ? "Soft rain and a fuller waterfall. Watering adds a gentle chime."
-            : daylight
-              ? "A gentle waterfall with occasional birdsong. Watering chimes are on."
-              : "A quiet waterfall. The birds are resting. Watering chimes are on.";
+          : night
+            ? raining
+              ? "Soft rain, a fuller waterfall and an occasional owl hoot. Watering chimes are on."
+              : "A quiet waterfall and occasional owl hoots from the entrance. Watering chimes are on."
+            : raining
+              ? "Soft rain and a fuller waterfall. Watering adds a gentle chime."
+              : daylight
+                ? "A gentle waterfall with occasional birdsong. Watering chimes are on."
+                : "A quiet waterfall. The birds are resting. Watering chimes are on.";
   return (
     <div
       className="garden-audio"
@@ -178,7 +183,7 @@ export function WaterSoundToggle() {
             </button>
           </div>
           <p className="garden-audio-description">
-            Flowing water, daytime birds &amp; soft rain.
+            Flowing water, daytime birds, a nighttime owl &amp; soft rain.
           </p>
           <button
             type="button"

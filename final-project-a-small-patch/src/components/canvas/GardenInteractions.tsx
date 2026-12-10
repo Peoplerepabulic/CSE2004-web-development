@@ -28,7 +28,7 @@ export function SelectableZone({
     greenhouse: { height: 3.05, radius: 1.75 },
     flowerbeds: { height: 0.6, radius: 1.25 },
     nursery: { height: 1.55, radius: 1.25 },
-    welcome: { height: 1.65, radius: 0.65 },
+    welcome: { height: 2.05, radius: 0.65 },
   }[zone.id];
   return (
     <SelectableNode

@@ -6,7 +6,55 @@ export function soundscapeLevels(time: SoundTime, rain: boolean) {
   return {
     waterfall: base * (rain ? 1.55 : 1),
     birds: time === "day" && !rain ? 0.55 : 0,
+    owl: time === "night" ? 0.68 : 0,
   };
+}
+
+export const OWL_FIRST_CALL_DELAY = 6.5;
+export const OWL_CALL_GAPS = [26, 39, 31, 45] as const;
+
+/** Original soft hoots, not a looping recording. No network audio is fetched. */
+export function createOwlPhrase(context: BaseAudioContext, variation: number) {
+  const buffer = context.createBuffer(
+    2,
+    Math.ceil(context.sampleRate * 3.2),
+    context.sampleRate,
+  );
+  const notes =
+    variation % 2 === 0
+      ? [
+          [0, 0.52, 390, 350],
+          [0.91, 0.93, 365, 320],
+        ]
+      : [
+          [0, 0.45, 375, 345],
+          [0.73, 0.36, 390, 360],
+          [1.39, 0.88, 355, 310],
+        ];
+  const left = buffer.getChannelData(0),
+    right = buffer.getChannelData(1);
+  for (const [offset, duration, from, to] of notes) {
+    let phase = 0;
+    const length = Math.floor(duration * context.sampleRate);
+    for (let i = 0; i < length; i++) {
+      const progress = i / (length - 1),
+        t = i / context.sampleRate;
+      const breath = Math.sin(Math.PI * progress) ** 1.2;
+      const frequency =
+        from + (to - from) * progress + Math.sin(t * Math.PI * 10) * breath * 4;
+      phase += (Math.PI * 2 * frequency) / context.sampleRate;
+      const sample =
+        (Math.sin(phase) +
+          0.16 * Math.sin(phase * 2) +
+          0.035 * Math.sin(phase * 3)) *
+        breath *
+        0.13;
+      const at = Math.floor(offset * context.sampleRate) + i;
+      left[at] += sample * 0.82;
+      right[at] += sample;
+    }
+  }
+  return buffer;
 }
 
 /** Original, short synthesized calls, with breath-shaped envelopes and pitch bends.

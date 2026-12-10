@@ -6,6 +6,10 @@ import {
   RAIN_FADE_SECONDS,
 } from "../src/audio/gardenAudio.ts";
 import type { GardenAudioSnapshot } from "../src/audio/gardenAudio.ts";
+import {
+  createOwlPhrase,
+  OWL_FIRST_CALL_DELAY,
+} from "../src/audio/gardenSoundscape.ts";
 
 class Param {
   value = 0;
@@ -573,4 +577,112 @@ test("watering and Undo cancel only watering voices, leaving the ambient bird sc
   assert.equal(bird.disconnected, 0);
   assert.equal(contexts[0].tones.length, 2);
   sound.dispose();
+});
+
+test("the nighttime owl owns one sparse call, shares volume and remains during gentle rain", async () => {
+  const { sound, contexts } = fixture();
+  sound.setTimeOfDay("night");
+  await sound.setEnabled(true);
+  const context = contexts[0];
+  const first = context.sources.find((source) => !source.loop)!;
+  assert.equal(first.started[0], context.currentTime + OWL_FIRST_CALL_DELAY);
+  assert.equal(first.buffer!.length, context.sampleRate * 3.2);
+  assert.equal(first.connections[0].connections[0], context.gains[0]);
+  const count = context.sources.length;
+  sound.setRain(true);
+  sound.setVolume(0.3);
+  sound.playWater();
+  sound.cancelWater();
+  assert.equal(
+    context.sources.length,
+    count,
+    "rain, volume and watering must not duplicate calls",
+  );
+  assert.equal(first.stopped.length, 0);
+  context.currentTime += 10;
+  first.onended?.();
+  const next = context.sources.at(-1)!;
+  assert.equal(next.started[0] - context.currentTime, 26);
+  assert.notEqual(next.buffer, first.buffer);
+  context.currentTime += 30;
+  next.onended?.();
+  assert.equal(context.sources.at(-1)!.started[0] - context.currentTime, 39);
+  assert.equal(context.sources.filter((source) => source.loop).length, 4);
+  sound.dispose();
+});
+
+test("owl calls cannot survive day, sunset, zero volume, hide, mute or disposal", async () => {
+  for (const action of [
+    "day",
+    "dusk",
+    "zero",
+    "hide",
+    "mute",
+    "dispose",
+  ] as const) {
+    const { sound, contexts } = fixture();
+    sound.setTimeOfDay("night");
+    await sound.setEnabled(true);
+    const context = contexts[0];
+    const owl = context.sources.find((source) => !source.loop)!;
+    const staleEnd = owl.onended!;
+    if (action === "day" || action === "dusk") sound.setTimeOfDay(action);
+    if (action === "zero") sound.setVolume(0);
+    if (action === "hide") sound.setVisible(false);
+    if (action === "mute") await sound.setEnabled(false);
+    if (action === "dispose") sound.dispose();
+    assert.ok(owl.stopped.includes(undefined));
+    assert.equal(owl.onended, null);
+    assert.ok(owl.disconnected > 0);
+    const count = context.sources.length;
+    staleEnd();
+    assert.equal(
+      context.sources.length,
+      count,
+      "stale callbacks cannot resurrect a hoot",
+    );
+    sound.dispose();
+  }
+});
+
+test("returning to a night garden schedules a fresh owl call without replaying a hidden tail", async () => {
+  const { sound, contexts } = fixture();
+  sound.setTimeOfDay("night");
+  await sound.setEnabled(true);
+  const context = contexts[0];
+  const first = context.sources.at(-1)!;
+  sound.setVisible(false);
+  await settle();
+  assert.equal(context.state, "suspended");
+  context.currentTime += 100;
+  sound.setVisible(true);
+  await settle();
+  assert.equal(contexts.length, 1);
+  const fresh = context.sources.at(-1)!;
+  assert.notEqual(fresh, first);
+  assert.equal(fresh.started[0], context.currentTime + OWL_FIRST_CALL_DELAY);
+  assert.equal(first.onended, null);
+  sound.dispose();
+});
+
+test("original owl phrases are finite, quiet stereo buffers with silent gaps and tapered ends", () => {
+  const context = new Context() as unknown as BaseAudioContext;
+  for (const variant of [0, 1]) {
+    const phrase = createOwlPhrase(context, variant);
+    assert.equal(phrase.numberOfChannels, 2);
+    for (const channel of [0, 1]) {
+      const data = phrase.getChannelData(channel);
+      assert.equal(data[0], 0);
+      assert.equal(data.at(-1), 0);
+      assert.ok(
+        data.every(
+          (sample) => Number.isFinite(sample) && Math.abs(sample) < 0.16,
+        ),
+      );
+      assert.ok(data.some((sample) => Math.abs(sample) > 0.05));
+      assert.ok(
+        data.filter((sample) => sample === 0).length > data.length * 0.45,
+      );
+    }
+  }
 });

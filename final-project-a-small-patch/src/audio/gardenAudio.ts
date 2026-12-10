@@ -1,6 +1,9 @@
 import {
   createBirdPhrase,
+  createOwlPhrase,
   fillWaterNoise,
+  OWL_FIRST_CALL_DELAY,
+  OWL_CALL_GAPS,
   soundscapeLevels,
 } from "./gardenSoundscape";
 import type { SoundTime } from "./gardenSoundscape";
@@ -27,6 +30,10 @@ interface Graph {
   birdBuffers: AudioBuffer[];
   bird: AudioBufferSourceNode | null;
   birdIndex: number;
+  owl: GainNode;
+  owlBuffers: AudioBuffer[];
+  owlCall: AudioBufferSourceNode | null;
+  owlIndex: number;
   sources: AudioBufferSourceNode[];
   nodes: AudioNode[];
   voices: Set<Voice>;
@@ -95,7 +102,9 @@ export function createGardenAudio(
     setGain(current.rain.gain, 0, current.context);
     setGain(current.waterfall.gain, 0, current.context);
     setGain(current.birds.gain, 0, current.context);
+    setGain(current.owl.gain, 0, current.context);
     stopBird(current);
+    stopOwl(current);
     stopVoices(current);
   }
   function release() {
@@ -130,6 +139,49 @@ export function createGardenAudio(
     setGain(graph.birds.gain, levels.birds, graph.context, 0.12);
     if (levels.birds > 0 && snapshot.volume > 0) queueBird(graph);
     else stopBird(graph);
+    setGain(graph.owl.gain, levels.owl, graph.context, 0.12);
+    if (levels.owl > 0 && snapshot.volume > 0) queueOwl(graph);
+    else stopOwl(graph);
+  }
+  function stopOwl(current: Graph) {
+    const call = current.owlCall;
+    current.owlCall = null;
+    if (!call) return;
+    call.onended = null;
+    try {
+      call.stop();
+    } catch {
+      /* Already ended. */
+    }
+    call.disconnect();
+  }
+  function queueOwl(current: Graph, delay = OWL_FIRST_CALL_DELAY) {
+    if (
+      current.owlCall ||
+      graph !== current ||
+      disposed ||
+      !visible ||
+      !snapshot.enabled ||
+      snapshot.volume <= 0 ||
+      current.context.state !== "running" ||
+      !soundscapeLevels(timeOfDay, raining).owl
+    )
+      return;
+    const source = current.context.createBufferSource();
+    source.buffer = current.owlBuffers[current.owlIndex % 2];
+    current.owlIndex++;
+    current.owlCall = source;
+    source.connect(current.owl);
+    source.onended = () => {
+      source.disconnect();
+      if (current.owlCall !== source) return;
+      current.owlCall = null;
+      queueOwl(
+        current,
+        OWL_CALL_GAPS[(current.owlIndex - 1) % OWL_CALL_GAPS.length],
+      );
+    };
+    source.start(current.context.currentTime + delay);
   }
   function stopBird(current: Graph) {
     const bird = current.bird;
@@ -188,6 +240,10 @@ export function createGardenAudio(
       birds.gain.value = 0;
       waterfall.connect(master);
       birds.connect(master);
+      const owl = context.createGain();
+      nodes.push(owl);
+      owl.gain.value = 0;
+      owl.connect(master);
       // Independent stereo loops: a soft low/mid body plus quieter fine rain.
       for (const layer of [
         {
@@ -268,6 +324,10 @@ export function createGardenAudio(
         ],
         bird: null,
         birdIndex: 0,
+        owl,
+        owlBuffers: [createOwlPhrase(context, 0), createOwlPhrase(context, 1)],
+        owlCall: null,
+        owlIndex: 0,
         sources,
         nodes,
         voices: new Set(),
