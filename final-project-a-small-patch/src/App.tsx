@@ -41,11 +41,6 @@ export default function App() {
   const recovering = useRef(false);
   const open = useGardenStore((state) => state.isDrawerOpen);
   const editingMode = useGardenStore((state) => state.editingMode);
-  const plantedCount = useGardenStore((state) => state.placements.length);
-  const [introCompact, setIntroCompact] = useState(plantedCount > 0);
-  useEffect(() => {
-    if (plantedCount > 0) setIntroCompact(true);
-  }, [plantedCount]);
   const graphicsAvailable = useGardenStore((state) => state.graphicsAvailable);
   const statusMessage = useGardenStore((state) => state.statusMessage);
   const magic = useGardenStore((s) => s.magicMode);
@@ -115,7 +110,6 @@ export default function App() {
         data-time={timeOfDay}
         data-magic={magic}
         data-weather={weather}
-        data-intro-compact={introCompact}
         data-graphics={graphicsAvailable === false ? "unavailable" : "ready"}
         style={
           cloudCover === null
@@ -234,20 +228,10 @@ export default function App() {
             className={`garden-stage${open ? " has-drawer" : ""}${editing ? " is-editing" : ""}`}
             aria-labelledby="garden-title"
           >
+            <h1 id="garden-title" className="sr-only">
+              A Small Patch
+            </h1>
             <div className="stage-chrome" hidden={postcard}>
-              <div
-                className="garden-intro"
-                aria-hidden={open || editing}
-                inert={open || editing}
-              >
-                <h1 id="garden-title" className="garden-title">
-                  A little space to just be.
-                </h1>
-                <p className="garden-description text-slate">
-                  Open the seed tray. Plant something. Take your time.
-                </p>
-              </div>
-
               <SaveStatus compact />
               <PlantDrawer />
               <PlacementBar />

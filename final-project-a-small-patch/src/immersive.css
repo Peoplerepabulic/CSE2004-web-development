@@ -35,21 +35,6 @@
   background: #f7fbf36b;
   backdrop-filter: blur(16px);
 }
-.immersive-garden .garden-intro {
-  top: 94px;
-  left: 28px;
-  padding: 20px 22px;
-  max-width: 300px;
-  border: 1px solid #ffffff69;
-  border-radius: 24px;
-  background: #f6fbf373;
-  box-shadow: 0 8px 35px #264c4510;
-  backdrop-filter: blur(18px);
-}
-.immersive-garden .garden-description {
-  margin-top: 9px;
-  line-height: 1.6;
-}
 .immersive-garden .garden-extras {
   position: absolute;
   top: max(26px, env(safe-area-inset-top));
@@ -189,7 +174,7 @@
   top: 110px;
 }
 .immersive-garden[data-time="night"]
-  :is(.brand-link, .garden-intro, .atmosphere-summary) {
+  :is(.brand-link, .atmosphere-summary) {
   background: #203e52a3;
   border-color: #c2d8e72e;
 }
@@ -324,21 +309,6 @@
   .immersive-garden .atmosphere-summary {
     display: none;
   }
-  .immersive-garden .garden-intro {
-    top: 126px;
-    left: 14px;
-    right: auto;
-    width: min(255px, calc(100% - 84px));
-    padding: 14px 16px;
-    border-radius: 20px;
-  }
-  .immersive-garden .garden-title {
-    font-size: 1.2rem;
-  }
-  .immersive-garden .garden-description {
-    font-size: 0.75rem;
-    margin-top: 6px;
-  }
   .immersive-garden .save-badge {
     left: 14px;
     bottom: 145px;
@@ -428,11 +398,6 @@
   }
 }
 @media (max-height: 560px) and (min-width: 701px) {
-  .immersive-garden .garden-intro {
-    top: 88px;
-    max-width: 230px;
-    padding: 14px;
-  }
   .immersive-garden .plant-drawer {
     top: 90px;
     max-height: calc(100dvh - 210px);
@@ -662,7 +627,6 @@
   }
 }
 /* In the text fallback, the editor owns the same safe region as the preview. */
-.immersive-garden[data-graphics="unavailable"] .garden-intro,
 .immersive-garden[data-graphics="unavailable"] .scene-instructions,
 .immersive-garden :is(.has-drawer, .is-editing) .scene-fallback {
   visibility: hidden;
@@ -680,7 +644,7 @@
   .garden-app.immersive-garden {
     --floating-top: max(76px, calc(env(safe-area-inset-top) + 60px));
     --floating-bottom: max(150px, calc(env(safe-area-inset-bottom) + 134px));
-    --scene-top: 170px;
+    --scene-top: var(--floating-top);
     --scene-bottom: 150px;
   }
   .immersive-garden .garden-extras {
@@ -733,29 +697,6 @@
   }
   .immersive-garden .garden-more-panel .environment-panel {
     z-index: 40;
-  }
-  .immersive-garden .garden-intro {
-    top: 76px;
-    left: 14px;
-    right: 14px;
-    width: auto;
-    max-width: none;
-    padding: 10px 14px;
-    pointer-events: none;
-  }
-  .immersive-garden .garden-title {
-    font-size: 1rem;
-  }
-  .immersive-garden .garden-description {
-    font-size: 0.875rem;
-    line-height: 1.4;
-    margin-top: 4px;
-  }
-  .immersive-garden[data-intro-compact="true"] {
-    --scene-top: 125px;
-  }
-  .immersive-garden[data-intro-compact="true"] .garden-description {
-    display: none;
   }
   .garden-app.immersive-garden .garden-stage .scene-viewport {
     top: var(--scene-top);
@@ -928,13 +869,13 @@ button.postcard-download {
 @media (prefers-reduced-motion: reduce) { .magic-mode-button { transition: none; } }
 
 /* Keep readable glass UI independent of the renderer's temporary palette. */
-.immersive-garden[data-magic="true"] :is(.brand-link, .garden-intro, .atmosphere-summary) {
+.immersive-garden[data-magic="true"] :is(.brand-link, .atmosphere-summary) {
   background: #f1f5eceb;
   color: #233e46;
 }
-.immersive-garden[data-magic="true"] :is(.garden-description, .atmosphere-summary, .brand-link) { color: #34554a; }
+.immersive-garden[data-magic="true"] :is(.atmosphere-summary, .brand-link) { color: #34554a; }
 .immersive-garden[data-magic="true"] .garden-stage .scene-instructions { color: #e8edf7; }
 
-.garden-app.immersive-garden[data-magic="true"] :is(.brand-name, .garden-title, .garden-intro h1) { color: #233e46; }
+.garden-app.immersive-garden[data-magic="true"] .brand-name { color: #233e46; }
 
 .garden-status:empty { visibility: hidden; }

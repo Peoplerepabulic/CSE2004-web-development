@@ -2,22 +2,6 @@
   height: max(650px, calc(100svh - 80px));
   min-height: 0;
 }
-.zen-garden .garden-intro {
-  top: 18px;
-  left: 36px;
-  max-width: 270px;
-}
-.zen-garden .garden-title {
-  font-size: 1.65rem;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
-}
-.zen-garden .garden-description {
-  max-width: 240px;
-  margin-top: 12px;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
 .zen-garden .scene-viewport {
   left: 0;
   top: 0;
@@ -339,20 +323,6 @@
   .zen-garden .garden-stage.has-drawer {
     height: max(610px, calc(100svh - 64px));
     --drawer-height: min(36svh, 320px);
-  }
-  .zen-garden .garden-intro {
-    top: 40px;
-    left: 24px;
-    right: 24px;
-    max-width: none;
-  }
-  .zen-garden .garden-title {
-    font-size: 1.4rem;
-  }
-  .zen-garden .garden-description {
-    margin-top: 5px;
-    max-width: 290px;
-    font-size: 0.875rem;
   }
   .zen-garden .scene-viewport {
     top: 115px;

@@ -50,12 +50,6 @@ button:disabled {
   font-weight: 600;
   letter-spacing: 0.12em;
 }
-.garden-stage.has-drawer .garden-intro,
-.garden-stage.is-editing .garden-intro {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
 .has-drawer .scene-viewport {
   left: 0;
   right: 395px;
