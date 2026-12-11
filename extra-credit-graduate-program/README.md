@@ -2,6 +2,8 @@
 
 Optional CSE2004 extra-credit assignment: redesign one real WashU graduate program page for prospective students.
 
+**Public submission:** [Open the redesigned program page](https://peoplerepabulic.github.io/CSE2004-web-development/extra-credit-graduate-program/dist/). No login is required.
+
 ## Run locally
 
 From this folder:
@@ -38,7 +40,8 @@ OpenAI Codex assisted with research, implementation, visual review and deploymen
 
 ## Hosting
 
-Existing Sites deployment: https://washu-cs-next-qiwei.liqiwei152.chatgpt.site (private access).
+Use the public GitHub Pages URL above when submitting the assignment or sharing it with an instructor.
 
-GitHub Pages path, once the repository's Pages deployment includes this commit:
-https://peoplerepabulic.github.io/CSE2004-web-development/extra-credit-graduate-program/dist/
+On December 11, 2026, anonymous HTTP requests returned 200 for the page, CSS, JavaScript, logo and all three photographs. Asset URLs are relative so the site works under the course repository's subdirectory.
+
+The [Sites preview](https://washu-cs-next-qiwei.liqiwei152.chatgpt.site) remains owner-private; it is not the instructor submission link.
