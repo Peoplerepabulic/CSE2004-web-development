@@ -16,7 +16,7 @@ Open http://localhost:4173. No installation or build step is required. The `dist
 
 ## Project
 
-- One responsive page covering program fit, coursework/project/thesis options, research, costs, campus life and application planning.
+- One responsive page covering program fit, a persistent degree-path comparison, three real course examples, faculty research, costs, campus life and application planning.
 - Keyboard-accessible degree tabs, research accordions, native FAQ disclosures, a source-notes dialog.
 - Content remains fully visible while scrolling. Brief CSS hover and accordion transitions respect reduced-motion preferences; no animation library is required.
 - WashU's colors, official logo, real university photographs and documented system-font alternatives preserve brand recognition.

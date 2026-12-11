@@ -56,3 +56,12 @@ One page, plain HTML/CSS/JavaScript. Locally bundled logo and photo. Responsive 
 
 Degree comparison refinement — December 11, 2026
 A persistent comparison above the detailed tabs shows coursework units, capstone units and defense requirements for all three paths. The project column keeps 27/24 course units paired with 3/6 capstone units. Values were checked against the official MSCS page. On narrow screens only the labeled, keyboard-focusable comparison region scrolls horizontally; detailed tabs remain available below.
+
+Course and faculty examples — verified December 11, 2026
+Graduate catalog: https://bulletin.wustl.edu/grad/engineering/computerscience/
+Examples: CSE 5107 Machine Learning; CSE 5506 Human-Computer Interaction Methods; CSE 5203 Systems Security. Each is listed as 3 units. Course descriptions are condensed paraphrases. The current catalog uses CSE 5107 for Machine Learning; do not substitute old numbering found in search results. Availability, prerequisites and breadth applicability remain subject to official advice.
+Faculty profiles:
+https://engineering.washu.edu/faculty/Roman-Garnett.html — Bayesian active learning and scientific discovery.
+https://engineering.washu.edu/faculty/Alvitta-Ottley.html — personalized visualization and visual analytics.
+https://engineering.washu.edu/faculty/Umar-Iqbal.html — web privacy, AI security and technology policy.
+Examples illustrate departmental work and do not claim that these faculty are accepting MS students. The three area links and all-research route remain available.
