@@ -1,18 +1,22 @@
+import { getLawnHeight } from "../../../data/gardenTerrain";
 import GardenMaterial from "../GardenMaterial";
 import type { GardenModel } from "../../../data/gardenData";
 import ModelSlot from "../ModelSlot";
 import { Beam, Leaf } from "../GardenPrimitives";
 
 function WelcomeMarker() {
+  const base = getLawnHeight(1.5, 2.7);
+  const signY = getLawnHeight(1.93, 2.7) - base;
+  const mailY = getLawnHeight(.9, 2.52) - base;
   return (
     <group>
       <Beam
-        from={[0.43, 0, 0]}
-        to={[0.43, 1.04, 0]}
+        from={[0.43, signY - .09, 0]}
+        to={[0.43, signY + 1.04, 0]}
         width={0.105}
         color="#a78b68"
       />
-      <group position={[0.43, 0.95, 0]} rotation={[0, -0.15, -0.025]}>
+      <group position={[0.43, signY + 0.95, 0]} rotation={[0, -0.15, -0.025]}>
         <mesh castShadow>
           <boxGeometry args={[0.98, 0.42, 0.09]} />
           <GardenMaterial color="#deb28a" roughness={0.94} />
@@ -56,8 +60,8 @@ function WelcomeMarker() {
           color="#789371"
         />
       </group>
-      <group position={[-0.6, 0, -0.18]} rotation={[0, -0.15, 0]}>
-        <Beam from={[0, 0, 0]} to={[0, 0.83, 0]} width={0.09} color="#a98d6b" />
+      <group position={[-0.6, mailY, -0.18]} rotation={[0, -0.15, 0]}>
+        <Beam from={[0, -.09, 0]} to={[0, 0.83, 0]} width={0.09} color="#a98d6b" />
         <mesh position={[0, 0.92, 0]} castShadow>
           <boxGeometry args={[0.46, 0.29, 0.57]} />
           <GardenMaterial color="#b77f72" roughness={0.86} />

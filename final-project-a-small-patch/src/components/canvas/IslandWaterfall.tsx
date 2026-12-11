@@ -61,6 +61,7 @@ const palette = {
 /** Three small batches: flowing water, fine spray, and stone banks.
  * No textures, extra lights, shadow maps, timers or changes to the saved garden. */
 export default function IslandWaterfall() {
+  const magic = useGardenStore((state) => state.magicMode);
   const weather = useGardenStore((state) => state.weather);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const compact = useThree((state) => state.size.width <= 700);
@@ -76,8 +77,8 @@ export default function IslandWaterfall() {
   const geometry = useMemo(createWaterfallGeometry, []);
   const stamp = useMemo(() => new Object3D(), []);
   const targets = useMemo(
-    () => palette[timeOfDay].map((color) => new Color(color)),
-    [timeOfDay],
+    () => (magic ? ["#7b8cd3", "#374695", "#efe5ac"] : palette[timeOfDay]).map((color) => new Color(color)),
+    [timeOfDay, magic],
   );
   const uniforms = useMemo(
     () => ({
@@ -189,7 +190,7 @@ export default function IslandWaterfall() {
       >
         <icosahedronGeometry args={[1, 0]} />
         <meshBasicMaterial
-          color={palette[timeOfDay][2]}
+          color={magic ? "#efe5ac" : palette[timeOfDay][2]}
           transparent
           opacity={0.62}
           depthWrite={false}
@@ -202,7 +203,7 @@ export default function IslandWaterfall() {
         receiveShadow
       >
         <icosahedronGeometry args={[1, 0]} />
-        <GardenMaterial color="#b0b8a6" roughness={1} flatShading />
+        <GardenMaterial role="stone" color="#b0b8a6" roughness={1} flatShading />
       </instancedMesh>
     </group>
   );

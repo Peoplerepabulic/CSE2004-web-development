@@ -1,13 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PerspectiveCamera, Vector3 } from "three";
 import {
   birdFlight,
   BIRD_CYCLE_SECONDS,
-  MOON_POSITION,
+  NIGHT_MOON_UV, createNightStars,
 } from "../src/data/skyLife";
-import { cameraDefaults } from "../src/data/gardenData";
-import { getCameraFov } from "../src/components/canvas/cameraTransition";
 
 test("distant birds leave most of each cycle empty and fade smoothly at the boundaries", () => {
   let visible = 0;
@@ -24,31 +21,17 @@ test("distant birds leave most of each cycle empty and fade smoothly at the boun
   assert.notEqual(birdFlight(8, 0).heading, birdFlight(46, 0).heading);
 });
 
-test("the raised moon sits visibly above the greenhouse in desktop and portrait overviews", () => {
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 844],
-    [441, 654],
-  ]) {
-    const camera = new PerspectiveCamera(
-      getCameraFov(width / height, false),
-      width / height,
-      0.1,
-      70,
-    );
-    camera.position.set(...cameraDefaults.position);
-    camera.lookAt(...cameraDefaults.target);
-    camera.updateMatrixWorld();
-    const moon = new Vector3(...MOON_POSITION).project(camera);
-    const roof = new Vector3(-1.2, 2.88, -1.1).project(camera);
-    assert.ok(moon.y > roof.y);
-    assert.ok(
-      moon.y < 0.9 && moon.y > -0.9,
-      "Moon remains inside the overview frame",
-    );
-    assert.ok(
-      Math.abs(moon.x - roof.x) < 0.2,
-      "Moon is over the greenhouse, not off beside it",
-    );
+test("normal night has a frame-bounded moon and a dense field in every overview", () => {
+  for (const aspect of [1440/900,390/844,441/654]) {
+    const [x,y]=NIGHT_MOON_UV, radius=.031;
+    assert.ok(x-radius/aspect>0.05 && x+radius/aspect<.95);
+    assert.ok(y-radius>.1 && y+radius<.9);
+  }
+  for(const count of [110,230]) {
+    const stars=createNightStars(count);
+    assert.equal(stars.length/3,count);
+    for(let i=0;i<count;i++) {
+      assert.ok(Math.abs(stars[i*3])<1 && Math.abs(stars[i*3+1])<1);
+    }
   }
 });

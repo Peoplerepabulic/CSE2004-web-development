@@ -1,17 +1,19 @@
 import GardenMaterial from "../GardenMaterial";
 import { useMemo } from "react";
-import { CylinderGeometry } from "three";
-import { getLawnHeight } from "../../../data/gardenTerrain";
+import { BufferGeometry, Float32BufferAttribute } from "three";
+import { getLawnHeight, lawnTriangles } from "../../../data/gardenTerrain";
 export default function FlowerbedsZone() {
   const base = getLawnHeight(-2.8, 1.5);
   const bed = useMemo(() => {
-    const geometry = new CylinderGeometry(1, 1.02, 0.05, 24, 3);
-    geometry.scale(1.75, 1, 1.35);
-    const p = geometry.getAttribute("position");
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i) - 0.1, z = p.getZ(i) + 0.25;
-      p.setXYZ(i, x, p.getY(i) + 0.025 + getLawnHeight(x - 2.8, z + 1.5) - base, z);
+    // Reuse the exact lawn triangles; a broad cylinder cap bridges slopes and hovers.
+    const geometry = new BufferGeometry();
+    const vertices: number[] = [];
+    for (const face of lawnTriangles()) {
+      const x = face.reduce((v,p) => v+p[0],0)/3, z = face.reduce((v,p) => v+p[2],0)/3;
+      if (Math.hypot((x+2.9)/1.75,(z-1.75)/1.35)>1) continue;
+      for (const point of face) vertices.push(point[0]+2.8,point[1]-base+.006,point[2]-1.5);
     }
+    geometry.setAttribute("position", new Float32BufferAttribute(vertices,3));
     geometry.computeVertexNormals();
     return geometry;
   }, [base]);
@@ -38,7 +40,7 @@ export default function FlowerbedsZone() {
             castShadow
           >
             <dodecahedronGeometry args={[1, 0]} />
-            <GardenMaterial
+            <GardenMaterial role="stone"
               color={i % 2 ? "#dfd0b3" : "#d1c5af"}
               roughness={1}
               flatShading

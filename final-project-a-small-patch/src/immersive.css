@@ -936,3 +936,5 @@ button.postcard-download {
 .immersive-garden[data-magic="true"] .garden-stage .scene-instructions { color: #e8edf7; }
 
 .garden-app.immersive-garden[data-magic="true"] :is(.brand-name, .garden-title, .garden-intro h1) { color: #233e46; }
+
+.garden-status:empty { visibility: hidden; }

@@ -1,3 +1,4 @@
+import { useGardenStatusExpiry } from "./hooks/useGardenStatusExpiry";
 import { MagicModeButton } from "./components/ui/MagicModeButton";
 import { SceneLoading } from "./components/ui/SceneLoading";
 import {
@@ -34,6 +35,7 @@ import { getScenePalette } from "./components/canvas/scenePalettes";
 const makeScene = () => lazy(() => import("./components/canvas/Scene"));
 
 export default function App() {
+  useGardenStatusExpiry();
   const [Scene, setScene] = useState(makeScene);
   const [sceneRevision, setSceneRevision] = useState(0);
   const recovering = useRef(false);

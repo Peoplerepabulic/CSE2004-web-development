@@ -371,6 +371,11 @@ export function PlantAlmanac({
           </article>
         )}
       </div>
+      <footer className="almanac-art-credit">
+        <a href="https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" target="_blank" rel="noreferrer">
+          Sky after Vincent van Gogh, The Starry Night (1889), public domain.
+        </a>
+      </footer>
     </dialog>
   );
 }

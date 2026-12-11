@@ -1,7 +1,16 @@
 import type { Vec3 } from "./gardenTypes";
 
-/** Above the greenhouse ridge in the overview, rather than beside the island. */
-export const MOON_POSITION: Vec3 = [-7, 1, -8];
+/** Camera-independent background coordinates: the moon cannot orbit out of frame. */
+export const NIGHT_MOON_UV = [0.74, 0.80] as const;
+export function createNightStars(count: number) {
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const x = ((i * .61803398875 + .13) % 1) * .96 + .02;
+    const y = ((i * .41421356237 + .27) % 1) * .89 + .08;
+    positions.set([x * 2 - 1, y * 2 - 1, 0], i * 3);
+  }
+  return positions;
+}
 export const BIRD_PASS_SECONDS = 11;
 export const BIRD_CYCLE_SECONDS = 38;
 

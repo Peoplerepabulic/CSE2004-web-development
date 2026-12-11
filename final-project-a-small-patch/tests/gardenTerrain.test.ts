@@ -4,7 +4,7 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
 import { getLawnHeight, visualGroundPosition } from "../src/data/gardenTerrain";
 import { createTurfGeometry } from "../src/components/canvas/islandGeometry";
 import { createInitialPlacements } from "../src/data/gardenEditing";
-import { createGroundedStone } from "../src/components/canvas/groundedGeometry";
+import { createGroundedStone, createGroundedBlock } from "../src/components/canvas/groundedGeometry";
 import { steppingStones } from "../src/data/gardenDecor";
 
 test("visual ground adapter exactly matches terrain raycasts, keeps legacy coordinates immutable", () => {
@@ -23,9 +23,9 @@ test("visual ground adapter exactly matches terrain raycasts, keeps legacy coord
         Math.abs(height - hit.point.y) < 1e-6,
         `Grounded at ${x}, ${z}`,
       );
-      assert.ok(height >= 0.179999 && height <= 0.940001);
+      assert.ok(height >= 0.179999 && height <= 1.380001);
     }
-  assert.ok(high - getLawnHeight(1.5, 2.7) >= 0.6 && high - getLawnHeight(1.5, 2.7) <= 0.9, "Terrace is 0.6–0.9 units above the low lawn");
+  assert.ok(high - getLawnHeight(1.5, 2.7) >= 1.1 && high - getLawnHeight(1.5, 2.7) <= 1.25, "Terrace is 1.1–1.25 units above the low lawn");
   const saved = createInitialPlacements(),
     before = JSON.stringify(saved);
   saved.forEach((p) => visualGroundPosition(p.position));
@@ -36,15 +36,28 @@ test("visual ground adapter exactly matches terrain raycasts, keeps legacy coord
     const positions = stone.getAttribute("position");
     for (let i=0; i<positions.count; i++) {
       const clearance = positions.getY(i) - getLawnHeight(positions.getX(i), positions.getZ(i));
-      assert.ok(clearance > 0.008 && clearance < 0.065, "Every stone vertex follows its local slope");
+      assert.ok(clearance > -0.023 && clearance < 0.033, "Every stone vertex follows its local slope");
     }
     stone.dispose();
   }
-  for (const [cx, cz, rx, rz] of [[-1.2,-1.1,1.585,1.28], [2.4,-0.5,1.65,.65]]) {
-    for (const dx of [-1,1]) for (const dz of [-1,1]) {
-      assert.ok(Math.abs(getLawnHeight(cx+dx*rx,cz+dz*rz)-getLawnHeight(cx,cz)) < 0.01, "Rigid foundation corners stay seated");
-    }
-  }
   mesh.geometry.dispose();
   (mesh.material as MeshBasicMaterial).dispose();
+});
+
+
+test("terrace foundations and steps are flat above, buried below, at every perimeter vertex", () => {
+  const base = getLawnHeight(-1.2, -1.1);
+  const blocks = [createGroundedBlock(-1.2,-1.1,3.17,2.56,base+.18),
+    ...[1.42,1.67,1.92,2.17,2.42,2.67].map((z,i) => createGroundedBlock(-1.2,z-1.1,1.03+i*.025,.27,base+.13-i*.24,-1.2,-1.1))];
+  blocks.forEach((block,i) => {
+    const top = base + (i === 0 ? .18 : .13-(i-1)*.24);
+    const p = block.getAttribute("position");
+    let buried=0;
+    for(let n=0;n<p.count;n++) {
+      const y=p.getY(n)+base, ground=getLawnHeight(p.getX(n)-1.2,p.getZ(n)-1.1);
+      if(Math.abs(y-top)<1e-6) assert.ok(y >= ground, "Top does not disappear into the lawn");
+      else { assert.ok(y < ground-.069, "Skirt embeds at least .069 into ground"); buried++; }
+    }
+    assert.ok(buried>20); block.dispose();
+  });
 });

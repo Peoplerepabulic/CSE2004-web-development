@@ -63,7 +63,7 @@ export default function IslandBase() {
             raycast={() => null}
           >
             <dodecahedronGeometry args={[1, 0]} />
-            <GardenMaterial
+            <GardenMaterial role="stone"
               color={i % 2 ? "#b4b9a7" : "#c6c8b5"}
               roughness={0.95}
               flatShading
@@ -73,8 +73,8 @@ export default function IslandBase() {
       })}
       {[-3.9, -2.95, -2, -1.05, -0.1].map((x, i) => (
         <group key={x} position={[x, getLawnHeight(x, -2.72), -2.72]}>
-          <mesh position={[0, 0.37, 0]} castShadow>
-            <boxGeometry args={[0.1, 0.74 + (i % 2) * 0.06, 0.1]} />
+          <mesh position={[0, 0.32, 0]} castShadow>
+            <boxGeometry args={[0.1, 0.84 + (i % 2) * 0.06, 0.1]} />
             <GardenMaterial color="#e4d5b7" roughness={0.95} />
           </mesh>
           {i < 4 &&
@@ -99,7 +99,7 @@ export default function IslandBase() {
           castShadow
         >
           <dodecahedronGeometry args={[1, 0]} />
-          <GardenMaterial
+          <GardenMaterial role="rock"
             color={i % 2 ? "#c5b29b" : "#d7c3a9"}
             roughness={1}
             flatShading

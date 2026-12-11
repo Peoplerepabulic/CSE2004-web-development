@@ -86,6 +86,8 @@ export interface GardenStore extends PersistenceNotice {
   placements: GardenPlacement[];
   editingMode: EditingMode;
   statusMessage: string;
+  statusRevision: number;
+  announceStatus: (message: string) => void;
   past: GardenPlacement[][];
   future: GardenPlacement[][];
   canUndo: boolean;
@@ -153,7 +155,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
   const creator = persist<GardenStore, [], [], SavedGarden>(
     (set, get) => {
       const fail = (message: string) => {
-        set({ statusMessage: message });
+        set((state) => ({ statusMessage: message, statusRevision: state.statusRevision + 1 }));
         return false;
       };
       const overviewState = () => ({
@@ -388,6 +390,8 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         placements: createInitialPlacements(),
         editingMode: { type: "browse" },
         statusMessage: "",
+        statusRevision: 0,
+        announceStatus: (message) => { fail(message); },
         past: [],
         future: [],
         canUndo: false,

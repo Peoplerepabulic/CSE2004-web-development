@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import { getLawnHeight } from "../../../data/gardenTerrain";
+import { createGroundedBlock } from "../groundedGeometry";
 import GardenMaterial from "../GardenMaterial";
 import type { GardenModel } from "../../../data/gardenData";
 import ModelSlot from "../ModelSlot";
@@ -5,15 +8,18 @@ import GreenhouseLamp from "../GreenhouseLamp";
 import { Beam, GlassPanel, Pot, Sprout } from "../GardenPrimitives";
 
 function Greenhouse() {
+  const base = getLawnHeight(-1.2, -1.1);
+  const foundation = useMemo(() => createGroundedBlock(-1.2, -1.1, 3.17, 2.56, base + .18), [base]);
+  const steps = useMemo(() => [1.42, 1.67, 1.92, 2.17, 2.42, 2.67].map((z, i) =>
+    createGroundedBlock(-1.2, z - 1.1, 1.03 + i * .025, .27, base + .13 - i * .24, -1.2, -1.1)), [base]);
   const x = 1.48;
   const z = 1.18;
   const eave = 1.85;
   const ridge = 2.7;
   return (
     <group>
-      <mesh position={[0, 0.09, 0]} castShadow receiveShadow>
-        <boxGeometry args={[3.17, 0.18, 2.56]} />
-        <GardenMaterial color="#dbc3a1" roughness={0.95} />
+      <mesh geometry={foundation} castShadow receiveShadow>
+        <GardenMaterial role="stone" color="#b7ab92" roughness={0.95} flatShading />
       </mesh>
       <mesh position={[0, 0.19, 0]} receiveShadow>
         <boxGeometry args={[2.87, 0.035, 2.25]} />
@@ -161,10 +167,11 @@ function Greenhouse() {
           <GardenMaterial color="#6d8d7e" roughness={0.9} flatShading />
         </mesh>
       </group>
-      <mesh position={[0, 0.105, z + 0.35]} receiveShadow>
-        <boxGeometry args={[1.03, 0.15, 0.5]} />
-        <GardenMaterial color="#e6cfad" roughness={1} />
-      </mesh>
+      {steps.map((geometry, i) => (
+        <mesh key={i} geometry={geometry} castShadow receiveShadow>
+          <GardenMaterial role="stone" color={i % 2 ? "#c6b89d" : "#d3c3a5"} roughness={1} flatShading />
+        </mesh>
+      ))}
     </group>
   );
 }

@@ -26,14 +26,15 @@ const boxDistance = (
 function moundHeight(x: number, z: number) {
   const bump = (cx: number, cz: number, rx: number, rz: number) =>
     Math.exp(-(((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2));
-  // Broad, readable terraces. Expanded flat foundations keep rigid props seated.
-  const greenhouse = 0.76 * (1 - smooth(boxDistance(x, z, -1.2, -1.1, 1.95, 1.65) / 1.3));
+  // A distinct greenhouse knoll above the low front lawn; masonry seats the
+  // rigid room on the slope instead of flattening most of the island.
+  const greenhouse = 1.2 * (1 - smooth(boxDistance(x, z, -1.2, -1.1, 1.25, 1.0) / 1.2));
   const nursery = 1 - smooth(boxDistance(x, z, 2.4, -0.5, 1.74, 0.8) / 0.24);
   const ridge = 0.56 * bump(0.95, -2.75, 1.35, 1.05)
     + 0.22 * bump(3.75, 1.1, 1.3, 1.35);
   const edge = smooth((1 - Math.hypot(x / 5.45, z / 3.93)) / 0.15);
   const height = Math.max(greenhouse, ridge);
-  return 0.18 + (height * (1 - nursery) + 0.58 * nursery) * edge;
+  return 0.18 + (height * (1 - nursery) + 0.46 * nursery) * edge;
 }
 export function lawnVertex(sector: number, ring: number): Vec3 {
   const i = ((sector % LAWN_SECTORS) + LAWN_SECTORS) % LAWN_SECTORS;

@@ -197,9 +197,7 @@ export function SelectableNode({
     ) {
       event.stopPropagation();
       if (event.delta <= 5 && !gesture.blocked && gesture.start)
-        useGardenStore.setState({
-          statusMessage: "Leave a little space around the garden props.",
-        });
+        state.announceStatus("Leave a little space around the garden props.");
       return;
     }
     const water = isPlant && state.editingMode.type === "water";

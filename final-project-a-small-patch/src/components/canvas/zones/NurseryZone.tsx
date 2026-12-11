@@ -1,11 +1,15 @@
+import { useMemo } from "react";
+import { getLawnHeight } from "../../../data/gardenTerrain";
+import { createGroundedBlock } from "../groundedGeometry";
 import GardenMaterial from "../GardenMaterial";
 import { Beam, Pot } from "../GardenPrimitives";
 
 export default function NurseryZone() {
+  const base = getLawnHeight(2.4, -.5);
+  const foundation = useMemo(() => createGroundedBlock(2.4, -.5, 3.3, 1.3, base + .07), [base]);
   return (
     <group>
-      <mesh position={[0, 0.035, 0]} receiveShadow castShadow>
-        <boxGeometry args={[3.3, 0.07, 1.3]} />
+      <mesh geometry={foundation} receiveShadow castShadow>
         <GardenMaterial color="#dbc6a5" roughness={0.98} />
       </mesh>
       {[-0.43, -0.21, 0.01, 0.23, 0.45].map((z) => (
@@ -46,7 +50,7 @@ export default function NurseryZone() {
           />
         </mesh>
       ))}
-      <Pot position={[1.55, 0.01, 0.72]} size={0.6} color="#c48e76" />
+      <Pot position={[1.55, getLawnHeight(3.95, .22) - base, 0.72]} size={0.6} color="#c48e76" />
     </group>
   );
 }

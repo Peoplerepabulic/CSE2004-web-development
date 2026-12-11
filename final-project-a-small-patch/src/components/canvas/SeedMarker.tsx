@@ -19,20 +19,23 @@ export default function SeedMarker({ height }: { height: number }) {
       !reduced && motion.current.enabled && !document.hidden
         ? Math.sin(motion.current.time * 1.7)
         : 0;
-    group.current?.scale.setScalar(1 + pulse * 0.09);
-    if (ring.current) ring.current.opacity = 0.48 + pulse * 0.12;
+    if (group.current) {
+      group.current.scale.setScalar(1 + pulse * 0.06);
+      group.current.position.y = pulse * .065;
+    }
+    if (ring.current) ring.current.opacity = 0.75 + pulse * 0.08;
   });
   if (postcard) return null;
   return (
-    <Billboard position={[0, height + 0.32, 0]}>
+    <Billboard position={[0, height + 0.43, 0]}>
       <group ref={group}>
         <mesh raycast={() => null}>
-          <ringGeometry args={[0.23, 0.255, 24]} />
+          <ringGeometry args={[0.29, 0.325, 24]} />
           <meshBasicMaterial
             ref={ring}
-            color="#d2a765"
+            color={magic ? "#f2cf65" : "#7d431e"}
             transparent
-            opacity={0.48}
+            opacity={0.75}
             depthWrite={false}
             toneMapped={false}
           />
@@ -42,8 +45,8 @@ export default function SeedMarker({ height }: { height: number }) {
           rotation={[0, 0, -0.45]}
           raycast={() => null}
         >
-          <circleGeometry args={[0.175, 4]} />
-          <meshBasicMaterial color={magic ? "#F2C230" : "#fff5db"} toneMapped={false} />
+          <circleGeometry args={[0.25, 4]} />
+          <meshBasicMaterial color={magic ? "#F2C230" : "#e99126"} toneMapped={false} />
         </mesh>
       </group>
     </Billboard>

@@ -15,14 +15,14 @@ export default function GardenMaterial({ role = "prop", ...props }: Props) {
   const compile = useCallback<MeshStandardMaterial["onBeforeCompile"]>((shader) => {
     shader.uniforms.uGardenMagic = mode.current;
     if (texture) shader.uniforms.uGardenBrush = { value: texture };
-    shader.vertexShader = "varying vec2 vGardenUV;\n" + shader.vertexShader;
-    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvGardenUV = position.xz * vec2(0.0909, 0.125) + 0.5;");
-    shader.fragmentShader = `uniform float uGardenMagic; varying vec2 vGardenUV; ${texture ? "uniform sampler2D uGardenBrush;" : ""}\n` + shader.fragmentShader;
+    shader.vertexShader = "varying vec2 vGardenUV; varying float vGardenHeight;\n" + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvGardenHeight = position.y;\nvGardenUV = position.xz * vec2(0.0909, 0.125) + 0.5;");
+    shader.fragmentShader = `uniform float uGardenMagic; varying vec2 vGardenUV; varying float vGardenHeight; ${texture ? "uniform sampler2D uGardenBrush;" : ""}\n` + shader.fragmentShader;
     const surface = role === "ground" ? "texture2D(uGardenBrush, vGardenUV).rgb"
       : role === "cypress" ? "mix(vec3(.004,.017,.023), vec3(.018,.065,.072), lightness)"
       : role === "foliage" || role === "plant" ? "mix(vec3(.012,.043,.19), vec3(.105,.115,.48), lightness)"
-      : role === "rock" ? "mix(vec3(.009,.018,.07), vec3(.107,.11,.28), lightness)"
-      : role === "stone" ? "mix(vec3(.14,.22,.35), vec3(.43,.54,.68), lightness)"
+      : role === "rock" ? "mix(vec3(.012,.025,.075), vec3(.10,.17,.29), lightness) * (.73 + .27 * smoothstep(-3.4, .4, vGardenHeight)) * (.91 + .09 * sin(vGardenHeight * 7.))"
+      : role === "stone" ? "mix(vec3(.045,.075,.13), vec3(.18,.26,.37), lightness) * (.86 + .14 * sin(vGardenHeight * 9.))"
       : role === "glass" ? "vec3(.34,.22,.055)"
       : "mix(vec3(.016,.033,.09), vec3(.22,.32,.48), lightness)";
     const bloom = role === "plant"
@@ -48,5 +48,5 @@ export default function GardenMaterial({ role = "prop", ...props }: Props) {
     `);
   }, [role, texture]);
   return <meshStandardMaterial {...props} onBeforeCompile={compile}
-    customProgramCacheKey={() => `garden-magic-${role}-v1`} />;
+    customProgramCacheKey={() => `garden-magic-${role}-v2`} />;
 }

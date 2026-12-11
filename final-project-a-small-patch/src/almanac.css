@@ -407,3 +407,12 @@
     scroll-behavior: auto;
   }
 }
+
+.almanac-art-credit {
+  padding: 1rem 1.4rem;
+  font-size: .72rem;
+  line-height: 1.5;
+  color: #52665b;
+  border-top: 1px solid #73857930;
+}
+.almanac-art-credit a { color: inherit; text-underline-offset: .2em; }

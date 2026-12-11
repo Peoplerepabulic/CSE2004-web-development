@@ -117,7 +117,7 @@ export function validatePlacement(
     const nearRock = meadowRocks.some(([rx, rz, size]) =>
       Math.hypot(x - rx, z - rz) < size + radius + 0.08);
     if (nearBox(0.9, 2.52, 0.28, 0.33) || nearBox(1.93, 2.7, 0.5, 0.12)
-      || nearBox(-2, -2.72, 2.05, 0.08) || nearStone || nearRock)
+      || nearBox(-2, -2.72, 2.05, 0.08) || nearBox(-1.2, .945, .59, .76) || nearStone || nearRock)
       return invalid("Leave a little space around the props, rocks and stepping stones.");
   }
   if (

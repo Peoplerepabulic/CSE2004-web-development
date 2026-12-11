@@ -113,7 +113,7 @@ export function PlacementGround() {
           ? moving
             ? "Move here"
             : "Plant here"
-          : (validation.reason ?? "Choose another spot"),
+          : "",
       );
       ringMaterial.current?.color.set(color);
       fillMaterial.current?.color.set(color);
@@ -233,7 +233,7 @@ export function PlacementGround() {
         />
       </mesh>
       <group ref={preview} visible={false}>
-        {previewShown && (
+        {previewShown && placementHint && !status && (
           <Html
             center
             position={[0, 0.14, 0]}
