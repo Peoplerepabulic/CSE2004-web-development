@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -59,7 +60,7 @@ export default function PlantingDust() {
       raycast={() => null}
     >
       <tetrahedronGeometry args={[1]} />
-      <meshStandardMaterial color="#a18464" roughness={1} flatShading />
+      <GardenMaterial color="#a18464" roughness={1} flatShading />
     </instancedMesh>
   );
 }

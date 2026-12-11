@@ -1,3 +1,4 @@
+import { STARRY_PALETTE } from "./magicPalette";
 import type { TimeOfDay, Weather } from "../../store/useGardenStore";
 
 export interface ScenePalette {
@@ -121,7 +122,9 @@ export function getScenePalette(
   timeOfDay: TimeOfDay,
   weather: Weather,
   cloudCover: number | null = null,
+  magic = false,
 ): ScenePalette {
+  if (magic) return STARRY_PALETTE;
   const base = SCENE_PALETTES[timeOfDay][weather];
   if (cloudCover === null || !Number.isFinite(cloudCover) || weather === "rain")
     return base;

@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../src/data/gardenTerrain";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -116,7 +117,7 @@ test("all four regions have camera targets and a lightweight fallback selection"
     store.getState().setGraphicsAvailable(true);
     store.getState().visitZone(zone.id);
     assert.equal(store.getState().selectedNodeId, zone.id);
-    assert.deepEqual(store.getState().cameraView.target, zone.position);
+    assert.deepEqual(store.getState().cameraView.target, visualGroundPosition(zone.position));
     assert.equal(store.getState().isDrawerOpen, true);
     store.getState().setGraphicsAvailable(false);
     store.getState().visitZone(zone.id);

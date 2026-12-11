@@ -2,9 +2,8 @@ import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import {
   PerspectiveCamera,
-  SRGBColorSpace,
+  Vector2,
   Vector4,
-  WebGLRenderTarget,
 } from "three";
 import { getCameraFov } from "./cameraTransition";
 
@@ -14,8 +13,9 @@ export type CaptureGarden = (size: {
 }) => Promise<Blob>;
 export type CaptureRegistration = (capture: CaptureGarden | null) => void;
 
-/** A temporary render target gives both postcard formats their own clean framing.
- * The live camera and renderer state are restored; there is no persistent buffer. */
+/** Render both postcard formats through the same display/color pipeline as the
+ * live canvas. Resize and restore synchronously before the browser can paint;
+ * no persistent buffer, second renderer, or offscreen tone-mapping mismatch. */
 export default function PostcardCapture({
   onReady,
 }: {
@@ -42,9 +42,8 @@ export default function PostcardCapture({
           // Sizes come from the postcard presets; cap allocation even for a bad caller.
           const w = Math.min(1600, Math.max(1, Math.round(width) || 1));
           const h = Math.min(1600, Math.max(1, Math.round(height) || 1));
-          const target = new WebGLRenderTarget(w, h, { depthBuffer: true });
-          target.texture.colorSpace = SRGBColorSpace;
-          target.samples = Math.min(2, gl.capabilities.maxSamples);
+          const previousSize = gl.getSize(new Vector2());
+          const previousPixelRatio = gl.getPixelRatio();
           const previousTarget = gl.getRenderTarget();
           const previousViewport = gl.getViewport(new Vector4());
           const previousScissor = gl.getScissor(new Vector4());
@@ -54,11 +53,13 @@ export default function PostcardCapture({
             shot.aspect = w / h;
             shot.fov = getCameraFov(shot.aspect, true);
             shot.updateProjectionMatrix();
-            gl.setRenderTarget(target);
+            gl.setRenderTarget(null);
+            gl.setDrawingBufferSize(w, h, 1);
             gl.setScissorTest(false);
             gl.render(scene, shot);
             const pixels = new Uint8Array(w * h * 4);
-            gl.readRenderTargetPixels(target, 0, 0, w, h, pixels);
+            const webgl = gl.getContext();
+            webgl.readPixels(0, 0, w, h, webgl.RGBA, webgl.UNSIGNED_BYTE, pixels);
             const canvas = document.createElement("canvas");
             canvas.width = w;
             canvas.height = h;
@@ -87,11 +88,16 @@ export default function PostcardCapture({
               ),
             );
           } finally {
+            gl.setDrawingBufferSize(
+              previousSize.x,
+              previousSize.y,
+              previousPixelRatio,
+            );
             gl.setRenderTarget(previousTarget);
             gl.setViewport(previousViewport);
             gl.setScissor(previousScissor);
             gl.setScissorTest(previousScissorTest);
-            target.dispose();
+            if (alive && !gl.getContext().isContextLost()) gl.render(scene, camera);
           }
         }),
     );

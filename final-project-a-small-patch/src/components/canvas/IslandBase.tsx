@@ -1,3 +1,6 @@
+import GardenMaterial from "./GardenMaterial";
+import { createGroundedStone } from "./groundedGeometry";
+import { Beam } from "./GardenPrimitives";
 import { getLawnHeight } from "../../data/gardenTerrain";
 import MeadowCover from "./MeadowCover";
 import IslandRim from "./IslandRim";
@@ -12,29 +15,27 @@ import { useGardenStore } from "../../store/useGardenStore";
 export default function IslandBase() {
   const geometry = useMemo(createRockGeometry, []);
   const turf = useMemo(createTurfGeometry, []);
+  const path = useMemo(() => steppingStones.map(([x, z, sx, sz], i) => createGroundedStone(x, z, sx, sz, i * 0.53)), []);
   const placements = useGardenStore((state) => state.placements);
   return (
     <group>
       <mesh geometry={geometry} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.96} flatShading />
+        <GardenMaterial role="rock" vertexColors roughness={0.96} flatShading />
       </mesh>
       <mesh geometry={turf} receiveShadow castShadow>
-        <meshStandardMaterial vertexColors roughness={1} flatShading />
+        <GardenMaterial role="ground" vertexColors roughness={1} flatShading />
       </mesh>
       <IslandPebbles />
       <MeadowCover />
       <IslandRim />
-      {steppingStones.map(([x, z, sx, sz], i) => (
+      {path.map((stone, i) => (
         <mesh
           key={i}
-          position={[x, getLawnHeight(x, z) + 0.036, z]}
-          rotation={[0, i * 0.53, 0]}
-          scale={[sx, 1, sz]}
+          geometry={stone}
           castShadow
           receiveShadow
         >
-          <cylinderGeometry args={[1, 1.02, 0.055, 6]} />
-          <meshStandardMaterial
+          <GardenMaterial role="stone"
             color={i % 3 === 0 ? "#eedac0" : "#e8d3b7"}
             roughness={0.98}
             flatShading
@@ -62,7 +63,7 @@ export default function IslandBase() {
             raycast={() => null}
           >
             <dodecahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
+            <GardenMaterial
               color={i % 2 ? "#b4b9a7" : "#c6c8b5"}
               roughness={0.95}
               flatShading
@@ -71,17 +72,16 @@ export default function IslandBase() {
         );
       })}
       {[-3.9, -2.95, -2, -1.05, -0.1].map((x, i) => (
-        <group key={x} position={[x, 0.18, -2.72]}>
+        <group key={x} position={[x, getLawnHeight(x, -2.72), -2.72]}>
           <mesh position={[0, 0.37, 0]} castShadow>
             <boxGeometry args={[0.1, 0.74 + (i % 2) * 0.06, 0.1]} />
-            <meshStandardMaterial color="#e4d5b7" roughness={0.95} />
+            <GardenMaterial color="#e4d5b7" roughness={0.95} />
           </mesh>
           {i < 4 &&
             [0.26, 0.56].map((y) => (
-              <mesh key={y} position={[0.48, y, 0]} castShadow>
-                <boxGeometry args={[0.96, 0.08, 0.065]} />
-                <meshStandardMaterial color="#e9dec5" roughness={0.95} />
-              </mesh>
+              <Beam key={y} from={[0, y, 0]}
+                to={[0.95, y + getLawnHeight(x + 0.95, -2.72) - getLawnHeight(x, -2.72), 0]}
+                width={0.08} color="#e9dec5" />
             ))}
         </group>
       ))}
@@ -99,7 +99,7 @@ export default function IslandBase() {
           castShadow
         >
           <dodecahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial
+          <GardenMaterial
             color={i % 2 ? "#c5b29b" : "#d7c3a9"}
             roughness={1}
             flatShading

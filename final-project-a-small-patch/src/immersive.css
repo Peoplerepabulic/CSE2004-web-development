@@ -910,3 +910,29 @@ button.postcard-download {
   letter-spacing: -0.04em;
   color: #34554a;
 }
+
+/* Square painterly toggle stays visible next to Sound on small screens. */
+.magic-mode-button {
+  width: 44px; height: 44px; flex: 0 0 44px; padding: 0;
+  border: 2px solid #9faeb2; border-radius: 12px; overflow: hidden;
+  background: #0b1e4b; cursor: pointer;
+  box-shadow: 0 3px 12px #0b1e4b26;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.magic-mode-button svg { display: block; width: 100%; height: 100%; }
+.magic-mode-button:hover { transform: translateY(-2px); border-color: #f7e08b; }
+.magic-mode-button[aria-pressed="true"] { border-color: #f7e08b; box-shadow: 0 0 0 3px #f2c23055, 0 3px 14px #0b1e4b66; }
+.magic-mode-button:focus-visible { outline: 3px solid #f7e08b; outline-offset: 4px; }
+.magic-mode-button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.immersive-garden[data-magic="true"] { --atmosphere-sky: #0b1e4b; }
+@media (prefers-reduced-motion: reduce) { .magic-mode-button { transition: none; } }
+
+/* Keep readable glass UI independent of the renderer's temporary palette. */
+.immersive-garden[data-magic="true"] :is(.brand-link, .garden-intro, .atmosphere-summary) {
+  background: #f1f5eceb;
+  color: #233e46;
+}
+.immersive-garden[data-magic="true"] :is(.garden-description, .atmosphere-summary, .brand-link) { color: #34554a; }
+.immersive-garden[data-magic="true"] .garden-stage .scene-instructions { color: #e8edf7; }
+
+.garden-app.immersive-garden[data-magic="true"] :is(.brand-name, .garden-title, .garden-intro h1) { color: #233e46; }

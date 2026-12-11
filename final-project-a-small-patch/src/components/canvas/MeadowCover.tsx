@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import {
@@ -13,6 +14,7 @@ import {
   getLawnHeight,
   lawnVertex,
   LAWN_RINGS,
+  LAWN_SECTORS,
 } from "../../data/gardenTerrain";
 import { getPlantFootprint } from "../../data/gardenEditing";
 import { steppingStones } from "../../data/gardenDecor";
@@ -62,7 +64,7 @@ export default function MeadowCover() {
       yaw: number;
       flower: boolean;
     }[] = [];
-    const wanted = compact ? 125 : 220;
+    const wanted = compact ? 170 : 300;
     for (let i = 1; i < 2500 && result.length < wanted; i++) {
       const x = (random(i, 1) * 2 - 1) * 5.2,
         z = (random(i, 2) * 2 - 1) * 3.8;
@@ -82,22 +84,17 @@ export default function MeadowCover() {
         )
       )
         continue;
-      const clustered =
-        pathDistance < 0.65 ||
-        Math.hypot(x + 3.1, z - 0.9) < 2.1 ||
-        (z < 0.6 && x < 0.7);
-      if (!clustered && random(i, 3) > 0.34) continue;
       result.push({
         x,
         z,
         size: 0.55 + random(i, 4) * 0.65,
         yaw: random(i, 5) * Math.PI * 2,
-        flower: clustered && random(i, 6) > 0.8,
+        flower: random(i, 6) > 0.78,
       });
     }
     // Rooted just inside the exact polygon edge; blades lean beyond its outline.
     for (let i = 0; i < (compact ? 32 : 52); i++) {
-      const sector = (i * 18) / (compact ? 32 : 52),
+      const sector = (i * LAWN_SECTORS) / (compact ? 32 : 52),
         a = lawnVertex(Math.floor(sector), LAWN_RINGS),
         b = lawnVertex(Math.floor(sector) + 1, LAWN_RINGS),
         t = sector % 1;
@@ -152,11 +149,11 @@ export default function MeadowCover() {
       <instancedMesh
         ref={grass}
         geometry={geometry}
-        args={[undefined, undefined, 280]}
+        args={[undefined, undefined, 370]}
         frustumCulled={false}
         raycast={() => null}
       >
-        <meshStandardMaterial
+        <GardenMaterial role="foliage"
           roughness={1}
           flatShading
           side={DoubleSide}
@@ -165,12 +162,12 @@ export default function MeadowCover() {
       </instancedMesh>
       <instancedMesh
         ref={flowers}
-        args={[undefined, undefined, 80]}
+        args={[undefined, undefined, 120]}
         frustumCulled={false}
         raycast={() => null}
       >
         <icosahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial roughness={1} flatShading />
+        <GardenMaterial role="flower" roughness={1} flatShading />
       </instancedMesh>
     </>
   );

@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, MathUtils, Object3D } from "three";
@@ -201,7 +202,7 @@ export default function IslandWaterfall() {
         receiveShadow
       >
         <icosahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#b0b8a6" roughness={1} flatShading />
+        <GardenMaterial color="#b0b8a6" roughness={1} flatShading />
       </instancedMesh>
     </group>
   );

@@ -15,9 +15,10 @@ import {
 /** One small, visible lantern moves with the island and warms its glass room. */
 export default function GreenhouseLamp() {
   const time = useGardenStore((state) => state.timeOfDay);
+  const magic = useGardenStore((s) => s.magicMode);
   const weather = useGardenStore((state) => state.weather);
   const cloudCover = useGardenStore((state) => state.liveCloudCover);
-  const target = getScenePalette(time, weather, cloudCover).greenhouse;
+  const target = getScenePalette(time, weather, cloudCover, magic).greenhouse;
   const light = useRef<PointLight>(null);
   const bulb = useRef<MeshStandardMaterial>(null);
   const shade = useRef<MeshStandardMaterial>(null);

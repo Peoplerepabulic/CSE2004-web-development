@@ -190,6 +190,18 @@ export function SelectableNode({
   const choose = (event: ThreeEvent<MouseEvent>) => {
     const state = useGardenStore.getState();
     if (state.isPostcardMode) return;
+    if (
+      !isPlant &&
+      (id === "greenhouse" || id === "welcome") &&
+      (state.editingMode.type === "plant" || state.editingMode.type === "move")
+    ) {
+      event.stopPropagation();
+      if (event.delta <= 5 && !gesture.blocked && gesture.start)
+        useGardenStore.setState({
+          statusMessage: "Leave a little space around the garden props.",
+        });
+      return;
+    }
     const water = isPlant && state.editingMode.type === "water";
     if (state.editingMode.type !== "browse" && !water) return;
     event.stopPropagation();

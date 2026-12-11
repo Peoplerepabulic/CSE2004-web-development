@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
@@ -53,7 +54,8 @@ function PlantForm({
       {potted && <Pot color={potColor(plant)} />}
       <group ref={foliage} position={[0, potted ? 0.5 : 0, 0]}>
         <mesh geometry={geometry} castShadow receiveShadow>
-          <meshStandardMaterial
+          <GardenMaterial
+            role={plant.id === "coral-flowers" ? "cypress" : "plant"}
             vertexColors
             roughness={0.88}
             metalness={0}
@@ -81,7 +83,7 @@ function SeedMound({ plant }: { plant: PlantData }) {
         receiveShadow
       >
         <icosahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial color="#967a58" roughness={1} flatShading />
+        <GardenMaterial color="#967a58" roughness={1} flatShading />
       </mesh>
       <mesh
         position={[0.025, potted ? 0.57 : 0.16, 0.01]}
@@ -90,7 +92,7 @@ function SeedMound({ plant }: { plant: PlantData }) {
         castShadow
       >
         <icosahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial color="#d6bb88" roughness={0.95} flatShading />
+        <GardenMaterial color="#d6bb88" roughness={0.95} flatShading />
       </mesh>
     </group>
   );

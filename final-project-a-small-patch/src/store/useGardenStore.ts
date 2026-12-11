@@ -68,6 +68,8 @@ export interface PlantingEvent extends WateringEvent {
 }
 
 export interface GardenStore extends PersistenceNotice {
+  magicMode: boolean;
+  toggleMagicMode: () => void;
   plantingEvent: PlantingEvent | null;
   selectedPlantId: string | null;
   wateringEvent: WateringEvent | null;
@@ -333,6 +335,8 @@ export function createGardenStore(storage: GardenStorage | null = null) {
 
       return {
         ...persistence.notice,
+        magicMode: false,
+        toggleMagicMode: () => set({ magicMode: !get().magicMode }),
         selectedPlantId: null,
         wateringEvent: null,
         plantingEvent: null,
@@ -448,8 +452,15 @@ export function createGardenStore(storage: GardenStorage | null = null) {
             return;
           set({
             atmosphereMode: mode,
-            timeOfDay: state.manualTimeOfDay,
-            weather: state.manualWeather,
+            timeOfDay:
+              mode === "manual" ? state.timeOfDay : state.manualTimeOfDay,
+            weather: mode === "manual" ? state.weather : state.manualWeather,
+            ...(mode === "manual"
+              ? {
+                  manualTimeOfDay: state.timeOfDay,
+                  manualWeather: state.weather,
+                }
+              : {}),
             liveCloudCover: null,
           });
         },

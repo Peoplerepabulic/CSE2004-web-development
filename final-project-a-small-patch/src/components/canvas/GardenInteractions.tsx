@@ -34,7 +34,7 @@ export function SelectableZone({
     <SelectableNode
       id={zone.id}
       label={zone.label}
-      position={zone.position}
+      position={visualGroundPosition(zone.position)}
       labelHeight={dimensions.height}
       radius={dimensions.radius}
     >
@@ -57,6 +57,7 @@ export function PlacedPlants() {
 export function PlacementGround() {
   const terrain = useMemo(createTurfGeometry, []);
   const mode = useGardenStore((state) => state.editingMode);
+  const status = useGardenStore((state) => state.statusMessage);
   const placements = useGardenStore((state) => state.placements);
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
@@ -174,8 +175,14 @@ export function PlacementGround() {
     };
   }, [active, modeKey, gl, invalidate]);
 
-  // Continuous seed mode keeps the guide at the pointer after a commit, then
-  // rechecks the now-occupied spot without a timer or a per-frame store update.
+  useEffect(() => {
+    lastPoint.current = null;
+    if (preview.current) preview.current.visible = false;
+    setPreviewShown(false);
+  }, [status]);
+
+  // Revalidate after external layout edits. A committed click clears lastPoint first,
+  // so its success toast cannot compete with a now-occupied preview hint.
   useEffect(() => {
     if (lastPoint.current)
       updatePreview(lastPoint.current.x, lastPoint.current.z);
@@ -212,6 +219,9 @@ export function PlacementGround() {
             Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5
           )
             return;
+          lastPoint.current = null;
+          if (preview.current) preview.current.visible = false;
+          setPreviewShown(false);
           useGardenStore.getState().placeAt(event.point.x, event.point.z);
         }}
       >

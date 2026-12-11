@@ -65,6 +65,7 @@ const colors = {
 
 /** One closed shell per cloud: shared geometry/material and one draw call. */
 export default function WeatherClouds() {
+  const magic = useGardenStore((s) => s.magicMode);
   const weather = useGardenStore((state) => state.weather);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const cover = useGardenStore((state) => state.liveCloudCover);
@@ -86,11 +87,11 @@ export default function WeatherClouds() {
   );
   const uniforms = useMemo(
     () => ({
-      uLight: { value: new Color(colors[timeOfDay][weather][0]) },
-      uShade: { value: new Color(colors[timeOfDay][weather][1]) },
-      uOpacity: { value: 0.76 + density * 0.16 },
+      uLight: { value: new Color(magic ? "#3E63C8" : colors[timeOfDay][weather][0]) },
+      uShade: { value: new Color(magic ? "#0B1E4B" : colors[timeOfDay][weather][1]) },
+      uOpacity: { value: magic ? 0.26 : 0.76 + density * 0.16 },
     }),
-    [timeOfDay, weather, density],
+    [timeOfDay, weather, density, magic],
   );
   const update = useCallback(() => {
     if (!mesh.current) return;

@@ -77,8 +77,10 @@ test("manual defaults are isolated and live mode uses the retained pair until a 
   assert.equal(store.getState().manualTimeOfDay, "dusk");
   assert.equal(store.getState().manualWeather, "clear");
   store.getState().setAtmosphereMode("manual");
-  assert.equal(store.getState().timeOfDay, "dusk");
-  assert.equal(store.getState().weather, "clear");
+  assert.equal(store.getState().timeOfDay, "night");
+  assert.equal(store.getState().weather, "rain");
+  assert.equal(store.getState().manualTimeOfDay, "night");
+  assert.equal(store.getState().manualWeather, "rain");
   assert.equal(store.getState().liveCloudCover, null);
   const before = store.getState();
   store.getState().setAtmosphereMode("manual");
@@ -172,8 +174,8 @@ test("reselecting the current live city preserves its report, while the same cit
   store.getState().setAtmosphereMode("manual");
   store.getState().setWeatherLocation({ ...ST_LOUIS_LOCATION });
   assert.equal(store.getState().atmosphereMode, "live");
-  assert.equal(store.getState().timeOfDay, "dusk");
-  assert.equal(store.getState().weather, "clear");
+  assert.equal(store.getState().timeOfDay, "night");
+  assert.equal(store.getState().weather, "rain");
   assert.equal(store.getState().liveCloudCover, null);
 });
 

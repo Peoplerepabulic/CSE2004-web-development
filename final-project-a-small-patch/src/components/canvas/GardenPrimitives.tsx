@@ -1,3 +1,5 @@
+import { useGardenStore } from "../../store/useGardenStore";
+import GardenMaterial from "./GardenMaterial";
 import { useMemo } from "react";
 import {
   BufferGeometry,
@@ -43,12 +45,13 @@ export function Beam({
       receiveShadow
     >
       <boxGeometry args={[width, shape.length, width]} />
-      <meshStandardMaterial color={color} roughness={0.85} />
+      <GardenMaterial color={color} roughness={0.85} />
     </mesh>
   );
 }
 
 export function GlassPanel({ corners }: { corners: [Vec3, Vec3, Vec3, Vec3] }) {
+  const magic = useGardenStore((state) => state.magicMode);
   const geometry = useMemo(() => {
     const surface = new BufferGeometry();
     surface.setAttribute(
@@ -61,10 +64,11 @@ export function GlassPanel({ corners }: { corners: [Vec3, Vec3, Vec3, Vec3] }) {
   }, [corners]);
   return (
     <mesh geometry={geometry}>
-      <meshStandardMaterial
+      <GardenMaterial role="glass"
         color="#c7e8e0"
         transparent
-        opacity={0.16}
+        opacity={magic ? 0.36 : 0.16}
+        toneMapped={!magic}
         roughness={0.45}
         side={DoubleSide}
         depthWrite={false}
@@ -93,7 +97,7 @@ export function Leaf({
       geometry={geometry}
       castShadow
     >
-      <meshStandardMaterial color={color} roughness={0.88} flatShading />
+      <GardenMaterial role="foliage" color={color} roughness={0.88} flatShading />
     </mesh>
   );
 }
@@ -125,11 +129,11 @@ export function Pot({
     <group position={position} scale={size}>
       <mesh castShadow receiveShadow>
         <latheGeometry args={[profile, 10]} />
-        <meshStandardMaterial color={color} roughness={0.89} flatShading />
+        <GardenMaterial color={color} roughness={0.89} flatShading />
       </mesh>
       <mesh position={[0, 0.47, 0]} receiveShadow>
         <cylinderGeometry args={[0.281, 0.281, 0.016, 10]} />
-        <meshStandardMaterial color="#77634c" roughness={1} />
+        <GardenMaterial color="#77634c" roughness={1} />
       </mesh>
     </group>
   );
@@ -156,7 +160,7 @@ export function Sprout({
     <group>
       <mesh castShadow>
         <tubeGeometry args={[curve, 8, 0.024, 5, false]} />
-        <meshStandardMaterial color="#69805c" roughness={0.9} flatShading />
+        <GardenMaterial color="#69805c" roughness={0.9} flatShading />
       </mesh>
       <Leaf
         position={[-0.01, height * 0.55, 0]}

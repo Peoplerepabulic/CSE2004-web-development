@@ -1,6 +1,8 @@
 import { gardenPlants, gardenZones } from "./gardenData";
 import type { GardenPlacement, Vec3 } from "./gardenData";
 
+import { meadowRocks, steppingStones } from "./gardenDecor";
+
 export const MAX_GARDEN_PLANTS = 24;
 export const MAX_PLANTS = MAX_GARDEN_PLANTS;
 export const HISTORY_LIMIT = 30;
@@ -72,6 +74,7 @@ export function validatePlacement(
   z: number,
   placements: readonly GardenPlacement[],
   ignoreId?: string,
+  checkProps = true,
 ): PlacementValidation {
   const invalid = (reason: string): PlacementValidation => ({
     valid: false,
@@ -106,6 +109,17 @@ export function validatePlacement(
   );
   if (Math.hypot(dx, dz) < radius + GREENHOUSE_BOUNDS.margin)
     return invalid("Leave a little room around the greenhouse.");
+  if (checkProps) {
+    const nearBox = (cx: number, cz: number, halfX: number, halfZ: number) =>
+      Math.hypot(Math.max(0, Math.abs(x - cx) - halfX), Math.max(0, Math.abs(z - cz) - halfZ)) < radius + 0.08;
+    const nearStone = steppingStones.some(([sx, sz, rx, rz]) =>
+      Math.hypot(x - sx, z - sz) < Math.max(rx, rz) + radius + 0.06);
+    const nearRock = meadowRocks.some(([rx, rz, size]) =>
+      Math.hypot(x - rx, z - rz) < size + radius + 0.08);
+    if (nearBox(0.9, 2.52, 0.28, 0.33) || nearBox(1.93, 2.7, 0.5, 0.12)
+      || nearBox(-2, -2.72, 2.05, 0.08) || nearStone || nearRock)
+      return invalid("Leave a little space around the props, rocks and stepping stones.");
+  }
   if (
     neighbors.some(
       (placement) =>

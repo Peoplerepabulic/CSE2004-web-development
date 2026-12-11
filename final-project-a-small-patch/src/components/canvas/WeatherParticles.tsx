@@ -137,6 +137,7 @@ function Rain({
         const index = i * 6 + end;
         positions[index * 3] = Math.cos(angle) * radius * 5.3;
         positions[index * 3 + 2] = Math.sin(angle) * radius * 3.8;
+        positions[index * 3 + 1] = getLawnHeight(positions[index * 3], positions[index * 3 + 2]);
         phases[index] = fraction((i + 1) * 0.754877666);
         corners[index * 2] = quad[end][0];
         corners[index * 2 + 1] = quad[end][1];
@@ -324,20 +325,21 @@ function Fireflies({ count, active }: { count: number; active: boolean }) {
 }
 
 export default function WeatherParticles() {
+  const magic = useGardenStore((s) => s.magicMode);
   const weather = useGardenStore((state) => state.weather);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const width = useThree((state) => state.size.width);
   const reduced = useReducedMotion();
   const active = useSceneActive();
-  if (reduced) return null;
+
   if (weather === "rain")
     return (
       <>
         <Rain
           count={width <= 700 ? 80 : 180}
-          active={active}
+          active={active && !reduced}
           color={
-            timeOfDay === "day"
+            magic ? "#b8cef7" : timeOfDay === "day"
               ? "#7199b4"
               : timeOfDay === "dusk"
                 ? "#b3c5de"
@@ -346,12 +348,12 @@ export default function WeatherParticles() {
         />
         <RainRipples
           count={width <= 700 ? 18 : 42}
-          active={active}
+          active={active && !reduced}
           color={timeOfDay === "night" ? "#9ebed2" : "#6d9ba9"}
         />
       </>
     );
-  if (timeOfDay === "night")
-    return <Fireflies count={width <= 700 ? 18 : 38} active={active} />;
+  if (timeOfDay === "night" && !reduced)
+    return <Fireflies count={width <= 700 ? 18 : 38} active={active && !reduced} />;
   return null;
 }

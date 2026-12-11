@@ -1,3 +1,4 @@
+import GardenMaterial from "../GardenMaterial";
 import { Beam, Pot } from "../GardenPrimitives";
 
 export default function NurseryZone() {
@@ -5,12 +6,12 @@ export default function NurseryZone() {
     <group>
       <mesh position={[0, 0.035, 0]} receiveShadow castShadow>
         <boxGeometry args={[3.3, 0.07, 1.3]} />
-        <meshStandardMaterial color="#dbc6a5" roughness={0.98} />
+        <GardenMaterial color="#dbc6a5" roughness={0.98} />
       </mesh>
       {[-0.43, -0.21, 0.01, 0.23, 0.45].map((z) => (
         <mesh key={z} position={[0, 0.077, z]} receiveShadow>
           <boxGeometry args={[3.24, 0.017, 0.18]} />
-          <meshStandardMaterial color="#e6d4b7" roughness={1} />
+          <GardenMaterial color="#e6d4b7" roughness={1} />
         </mesh>
       ))}
       <Beam
@@ -39,7 +40,7 @@ export default function NurseryZone() {
           castShadow
         >
           <boxGeometry args={[0.22, 0.17, 0.025]} />
-          <meshStandardMaterial
+          <GardenMaterial
             color={["#d9a18b", "#a9b995", "#e1c78f"][i]}
             roughness={0.95}
           />

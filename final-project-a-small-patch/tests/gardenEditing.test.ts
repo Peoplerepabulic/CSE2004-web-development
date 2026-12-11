@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../src/data/gardenTerrain";
 import { getPlantVisualHeight } from "../src/data/plantAppearance.ts";
 import { getGrowthStage } from "../src/data/plantGrowth.ts";
 import assert from "node:assert/strict";
@@ -238,7 +239,7 @@ test("moving preserves instance identity, uses live world focus and commits exac
   );
   assert.deepEqual(store.getState().cameraView.target, [
     spot[0],
-    spot[1] + height * 0.45,
+    visualGroundPosition(spot)[1] + height * 0.45,
     spot[2],
   ]);
   store.getState().undo();

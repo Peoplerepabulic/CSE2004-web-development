@@ -1,3 +1,4 @@
+import { visualGroundPosition } from "../src/data/gardenTerrain";
 import assert from "node:assert/strict";
 import { getPlantVisualHeight } from "../src/data/plantAppearance.ts";
 import { test } from "node:test";
@@ -63,8 +64,9 @@ test("selecting a zone opens its drawer and focuses on its world anchor", () => 
   const state = store.getState();
   assert.equal(state.selectedNodeId, "greenhouse");
   assert.equal(state.isDrawerOpen, true);
-  assert.deepEqual(state.cameraView.target, [-1.2, 0.18, -1.1]);
-  assert.deepEqual(state.cameraView.position, [6.8, 7.18, 7.9]);
+  const target = visualGroundPosition([-1.2, 0.18, -1.1]);
+  assert.deepEqual(state.cameraView.target, target);
+  assert.deepEqual(state.cameraView.position, target.map((value, i) => value + [8,7,9][i]));
   assert.equal(state.overviewRevision, 0);
 });
 
@@ -79,7 +81,7 @@ test("plant focus centers the enlarged canopy above its world position before ap
       (value, index) => value + plant.position[index],
     );
     target[1] =
-      getGroundHeight(target[0], target[2]) +
+      visualGroundPosition([target[0], getGroundHeight(target[0], target[2]), target[2]])[1] +
       getPlantVisualHeight(plant, "bloom") * 0.45;
     assert.equal(state.selectedNodeId, id);
     assert.equal(state.isDrawerOpen, true);

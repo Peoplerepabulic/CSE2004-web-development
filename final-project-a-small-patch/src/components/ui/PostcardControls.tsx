@@ -14,6 +14,7 @@ export function PostcardControls({
   ready: boolean;
 }) {
   const exit = useGardenStore((state) => state.exitPostcard);
+  const magic = useGardenStore((s) => s.magicMode);
   const time = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
   const [name, setName] = useState("My small patch");
@@ -50,7 +51,7 @@ export function PostcardControls({
     setError("");
     try {
       const layout = getPostcardLayout(format);
-      const atmosphere = `${time === "day" ? "Daylight" : time === "dusk" ? "Sunset" : "Night"} · ${weather === "rain" ? "Gentle rain" : "Clear skies"}`;
+      const atmosphere = `${magic ? "Starry Night" : time === "day" ? "Daylight" : time === "dusk" ? "Sunset" : "Night"} · ${weather === "rain" ? "Gentle rain" : "Clear skies"}`;
       const scene = await capture.current({
         width: layout.imageWidth,
         height: layout.imageHeight,

@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { createTuftGeometry } from "./MeadowCover";
 import { useLayoutEffect, useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -41,7 +42,7 @@ export function IslandPebbles() {
               scale={1.5}
               raycast={() => null}
             >
-              <meshStandardMaterial
+              <GardenMaterial role="rock"
                 color="#8fa77c"
                 side={2}
                 roughness={1}
@@ -57,7 +58,7 @@ export function IslandPebbles() {
             raycast={() => null}
           >
             <icosahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
+            <GardenMaterial role="rock"
               color={i % 2 ? "#b68c77" : "#c39a80"}
               roughness={1}
               flatShading

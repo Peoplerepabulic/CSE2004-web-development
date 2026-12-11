@@ -1,3 +1,4 @@
+import GardenMaterial from "../GardenMaterial";
 import type { GardenModel } from "../../../data/gardenData";
 import ModelSlot from "../ModelSlot";
 import GreenhouseLamp from "../GreenhouseLamp";
@@ -12,11 +13,11 @@ function Greenhouse() {
     <group>
       <mesh position={[0, 0.09, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.17, 0.18, 2.56]} />
-        <meshStandardMaterial color="#dbc3a1" roughness={0.95} />
+        <GardenMaterial color="#dbc3a1" roughness={0.95} />
       </mesh>
       <mesh position={[0, 0.19, 0]} receiveShadow>
         <boxGeometry args={[2.87, 0.035, 2.25]} />
-        <meshStandardMaterial color="#ead8ba" roughness={0.95} />
+        <GardenMaterial color="#ead8ba" roughness={0.95} />
       </mesh>
       {[-x, x].map((side) => (
         <group key={side}>
@@ -112,7 +113,7 @@ function Greenhouse() {
         />
         <mesh position={[0.65, 0.98, 0.06]}>
           <sphereGeometry args={[0.055, 8, 6]} />
-          <meshStandardMaterial
+          <GardenMaterial
             color="#a48553"
             roughness={0.5}
             metalness={0.35}
@@ -122,7 +123,7 @@ function Greenhouse() {
       {[-0.95, -0.72, -0.49].map((x, index) => (
         <mesh key={x} position={[x, 0.66, -0.15]} castShadow receiveShadow>
           <boxGeometry args={[0.215, 0.09, 1.5]} />
-          <meshStandardMaterial
+          <GardenMaterial
             color={index % 2 ? "#b69c78" : "#bea481"}
             roughness={0.95}
           />
@@ -149,20 +150,20 @@ function Greenhouse() {
       <group position={[0.9, 0.21, 0.55]} rotation={[0, -0.45, 0]}>
         <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.16, 0.19, 0.32, 10]} />
-          <meshStandardMaterial color="#91a99b" roughness={0.9} flatShading />
+          <GardenMaterial color="#91a99b" roughness={0.9} flatShading />
         </mesh>
         <mesh position={[-0.19, 0.2, 0]} rotation={[0, 0, 0.6]} castShadow>
           <cylinderGeometry args={[0.045, 0.07, 0.36, 6]} />
-          <meshStandardMaterial color="#91a99b" roughness={0.9} flatShading />
+          <GardenMaterial color="#91a99b" roughness={0.9} flatShading />
         </mesh>
         <mesh position={[0.18, 0.2, 0]} castShadow>
           <torusGeometry args={[0.13, 0.023, 4, 12]} />
-          <meshStandardMaterial color="#6d8d7e" roughness={0.9} flatShading />
+          <GardenMaterial color="#6d8d7e" roughness={0.9} flatShading />
         </mesh>
       </group>
       <mesh position={[0, 0.105, z + 0.35]} receiveShadow>
         <boxGeometry args={[1.03, 0.15, 0.5]} />
-        <meshStandardMaterial color="#e6cfad" roughness={1} />
+        <GardenMaterial color="#e6cfad" roughness={1} />
       </mesh>
     </group>
   );

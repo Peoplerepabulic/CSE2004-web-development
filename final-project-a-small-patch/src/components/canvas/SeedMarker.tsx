@@ -12,6 +12,7 @@ export default function SeedMarker({ height }: { height: number }) {
   const ring = useRef<MeshBasicMaterial>(null);
   const motion = useGardenMotion();
   const reduced = useReducedMotion();
+  const magic = useGardenStore((s) => s.magicMode);
   const postcard = useGardenStore((state) => state.isPostcardMode);
   useFrame(() => {
     const pulse =
@@ -26,7 +27,7 @@ export default function SeedMarker({ height }: { height: number }) {
     <Billboard position={[0, height + 0.32, 0]}>
       <group ref={group}>
         <mesh raycast={() => null}>
-          <ringGeometry args={[0.17, 0.19, 24]} />
+          <ringGeometry args={[0.23, 0.255, 24]} />
           <meshBasicMaterial
             ref={ring}
             color="#d2a765"
@@ -41,8 +42,8 @@ export default function SeedMarker({ height }: { height: number }) {
           rotation={[0, 0, -0.45]}
           raycast={() => null}
         >
-          <circleGeometry args={[0.105, 4]} />
-          <meshBasicMaterial color="#d2a765" toneMapped={false} />
+          <circleGeometry args={[0.175, 4]} />
+          <meshBasicMaterial color={magic ? "#F2C230" : "#fff5db"} toneMapped={false} />
         </mesh>
       </group>
     </Billboard>

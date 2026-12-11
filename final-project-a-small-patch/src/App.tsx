@@ -1,3 +1,4 @@
+import { MagicModeButton } from "./components/ui/MagicModeButton";
 import { SceneLoading } from "./components/ui/SceneLoading";
 import {
   lazy,
@@ -45,6 +46,7 @@ export default function App() {
   }, [plantedCount]);
   const graphicsAvailable = useGardenStore((state) => state.graphicsAvailable);
   const statusMessage = useGardenStore((state) => state.statusMessage);
+  const magic = useGardenStore((s) => s.magicMode);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
   const atmosphereMode = useGardenStore((state) => state.atmosphereMode);
@@ -109,6 +111,7 @@ export default function App() {
       <div
         className={`garden-app zen-garden immersive-garden text-ink${postcard ? " is-postcard" : ""}`}
         data-time={timeOfDay}
+        data-magic={magic}
         data-weather={weather}
         data-intro-compact={introCompact}
         data-graphics={graphicsAvailable === false ? "unavailable" : "ready"}
@@ -161,6 +164,7 @@ export default function App() {
                 </>
               )}
             </span>
+            <MagicModeButton />
             <WaterSoundToggle />
             <GardenMore>
               <QuickWeather />

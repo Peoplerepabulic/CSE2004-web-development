@@ -114,6 +114,7 @@ export function validateSavedGarden(
           item.position[2],
           placements,
           item.id,
+          false, // Existing layouts predate prop clearance; keep them readable.
         ).valid,
     )
   )

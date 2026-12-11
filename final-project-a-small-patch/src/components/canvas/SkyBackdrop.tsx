@@ -11,6 +11,7 @@ import { MOON_POSITION } from "../../data/skyLife";
 
 /** Backdrop only: one Points field, one moon, two batched distant silhouettes. */
 export default function SkyBackdrop() {
+  const magic = useGardenStore((s) => s.magicMode);
   const time = useGardenStore((s) => s.timeOfDay),
     weather = useGardenStore((s) => s.weather),
     cover = useGardenStore((s) => s.liveCloudCover);
@@ -19,20 +20,20 @@ export default function SkyBackdrop() {
   const active = useSceneActive(),
     reduced = useReducedMotion();
   const target =
-    time !== "night"
+    !magic && time !== "night"
       ? 0
       : weather === "rain"
-        ? 0.12
-        : 0.8 * (1 - (cover ?? 0) / 160);
+        ? 0.32
+        : 1.0 * (1 - (cover ?? 0) / 210);
   const fade = useRef(target);
   const starsMaterial = useRef<ShaderMaterial>(null),
     moonMaterial = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(() => ({ uOpacity: { value: target } }), [target]);
-  const palette = getScenePalette(time, weather, cover);
+  const palette = getScenePalette(time, weather, cover, magic);
   const islands = useRef<InstancedMesh>(null),
     caps = useRef<InstancedMesh>(null);
   const starPositions = useMemo(() => {
-    const count = compact ? 140 : 240,
+    const count = compact ? 240 : 420,
       values = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const angle = i * 2.399963,
@@ -74,7 +75,7 @@ export default function SkyBackdrop() {
       [-17, -3, -9, 1.1],
       [1, -3, -18, 0.72],
     ].forEach(([x, y, z, size], i) => {
-      stamp.position.set(x, y, z);
+      stamp.position.set(x, y - size * 0.7, z);
       stamp.rotation.set(0.03, i * 0.6, 0.02);
       stamp.scale.set(size, size * 0.8, size * 0.68);
       stamp.updateMatrix();
@@ -88,17 +89,17 @@ export default function SkyBackdrop() {
     caps.current.instanceMatrix.needsUpdate = true;
   }, []);
   const rockTint = new Color(palette.background).lerp(
-    new Color(time === "night" ? "#3c5055" : "#82988d"),
+    new Color(magic ? "#0E2A33" : time === "night" ? "#3c5055" : "#82988d"),
     weather === "rain" ? 0.16 : 0.27,
   );
   const grassTint = new Color(palette.background).lerp(
-    new Color("#7d967c"),
+    new Color(magic ? "#1D3A8F" : "#7d967c"),
     weather === "rain" ? 0.18 : 0.32,
   );
   return (
     <>
       <points
-        visible={time === "night"}
+        visible={magic || time === "night"}
         frustumCulled={false}
         raycast={() => null}
       >
@@ -114,11 +115,11 @@ export default function SkyBackdrop() {
           transparent
           depthWrite={false}
           toneMapped={false}
-          vertexShader={`varying float vBright; void main(){ vBright=.55+.45*fract(position.x*13.7); vec4 view=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*view; gl_PointSize=1.8+vBright*1.8; }`}
+          vertexShader={`varying float vBright; void main(){ vBright=.55+.45*fract(position.x*13.7); vec4 view=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*view; gl_PointSize=2.4+vBright*2.4; }`}
           fragmentShader={`uniform float uOpacity; varying float vBright; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=(1.-smoothstep(.1,1.,d))*uOpacity*vBright; if(a<.005) discard; gl_FragColor=vec4(.94,.96,.88,a); }`}
         />
       </points>
-      <Billboard visible={time === "night"} position={MOON_POSITION}>
+      <Billboard visible={!magic && time === "night"} position={MOON_POSITION}>
         <mesh raycast={() => null}>
           <planeGeometry args={[1.35, 1.35]} />
           <shaderMaterial
@@ -138,8 +139,8 @@ export default function SkyBackdrop() {
         frustumCulled={false}
         raycast={() => null}
       >
-        <cylinderGeometry args={[2.5, 0.25, 1.6, 7]} />
-        <meshBasicMaterial color={rockTint} fog />
+        <cylinderGeometry args={[2.5, 0.12, 3.35, 7]} />
+        <meshStandardMaterial color={rockTint} roughness={1} flatShading fog />
       </instancedMesh>
       <instancedMesh
         ref={caps}
@@ -148,7 +149,7 @@ export default function SkyBackdrop() {
         raycast={() => null}
       >
         <cylinderGeometry args={[2.25, 2.5, 1, 7]} />
-        <meshBasicMaterial color={grassTint} fog />
+        <meshStandardMaterial color={grassTint} roughness={1} flatShading fog />
       </instancedMesh>
     </>
   );

@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { CatmullRomCurve3, TubeGeometry, Vector3, Object3D } from "three";
 import type { InstancedMesh } from "three";
@@ -79,7 +80,7 @@ export default function IslandRim() {
         frustumCulled={false}
         raycast={() => null}
       >
-        <meshStandardMaterial color="#766b4c" roughness={1} flatShading />
+        <GardenMaterial color="#766b4c" roughness={1} flatShading />
       </instancedMesh>
       <instancedMesh
         ref={leaves}
@@ -87,7 +88,7 @@ export default function IslandRim() {
         frustumCulled={false}
         raycast={() => null}
       >
-        <meshStandardMaterial
+        <GardenMaterial
           color="#7d966f"
           roughness={1}
           flatShading
@@ -102,7 +103,7 @@ export default function IslandRim() {
         raycast={() => null}
       >
         <coneGeometry args={[1, 1, 5]} />
-        <meshStandardMaterial
+        <GardenMaterial role="crystal"
           color="#c4d4c5"
           emissive="#bddbcf"
           emissiveIntensity={0.1}

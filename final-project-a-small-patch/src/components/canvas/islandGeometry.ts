@@ -1,7 +1,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from "three";
 import type { Vec3 } from "../../data/gardenTypes";
 
-import { ISLAND_EDGE, lawnTriangles } from "../../data/gardenTerrain";
+import { ISLAND_EDGE, LAWN_SECTORS, lawnTriangles } from "../../data/gardenTerrain";
 export { ISLAND_EDGE } from "../../data/gardenTerrain";
 
 interface Ring {
@@ -51,20 +51,26 @@ function shell(
       colors.push(tint.r, tint.g, tint.b);
     }
   };
-  const count = ISLAND_EDGE.length;
+  const count = lawn ? LAWN_SECTORS : ISLAND_EDGE.length;
+  const point = (ring: Ring, index: number): Vec3 => {
+    const coarse = index * ISLAND_EDGE.length / count;
+    const a = islandRingPoint(ring, Math.floor(coarse));
+    const b = islandRingPoint(ring, Math.floor(coarse) + 1);
+    return a.map((value, axis) => value + (b[axis] - value) * (coarse % 1)) as Vec3;
+  };
   for (let i = 0; i < count; i++) {
     if (!lawn)
       face(
         [0, rings[0].y, 0],
-        islandRingPoint(rings[0], i + 1),
-        islandRingPoint(rings[0], i),
+        point(rings[0], i + 1),
+        point(rings[0], i),
         top,
       );
     for (let band = 0; band < rings.length - 1; band++) {
-      const a = islandRingPoint(rings[band], i),
-        b = islandRingPoint(rings[band], i + 1);
-      const c = islandRingPoint(rings[band + 1], i),
-        d = islandRingPoint(rings[band + 1], i + 1);
+      const a = point(rings[band], i),
+        b = point(rings[band], i + 1);
+      const c = point(rings[band + 1], i),
+        d = point(rings[band + 1], i + 1);
       const palette = sides[Math.min(band, sides.length - 1)];
       const shade = (n: number) => palette[(i + n) % palette.length];
       if (i % 2) {
@@ -76,8 +82,8 @@ function shell(
       }
     }
     face(
-      islandRingPoint(rings.at(-1)!, i),
-      islandRingPoint(rings.at(-1)!, i + 1),
+      point(rings.at(-1)!, i),
+      point(rings.at(-1)!, i + 1),
       bottom,
       sides.at(-1)!.at(-1)!,
     );

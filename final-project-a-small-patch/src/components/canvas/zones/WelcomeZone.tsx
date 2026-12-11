@@ -1,3 +1,4 @@
+import GardenMaterial from "../GardenMaterial";
 import type { GardenModel } from "../../../data/gardenData";
 import ModelSlot from "../ModelSlot";
 import { Beam, Leaf } from "../GardenPrimitives";
@@ -14,11 +15,11 @@ function WelcomeMarker() {
       <group position={[0.43, 0.95, 0]} rotation={[0, -0.15, -0.025]}>
         <mesh castShadow>
           <boxGeometry args={[0.98, 0.42, 0.09]} />
-          <meshStandardMaterial color="#deb28a" roughness={0.94} />
+          <GardenMaterial color="#deb28a" roughness={0.94} />
         </mesh>
         <mesh position={[0, 0, 0.051]}>
           <boxGeometry args={[0.81, 0.29, 0.018]} />
-          <meshStandardMaterial color="#edcf9f" roughness={1} />
+          <GardenMaterial color="#edcf9f" roughness={1} />
         </mesh>
         <Leaf
           position={[0.03, 0.025, 0.09]}
@@ -29,19 +30,23 @@ function WelcomeMarker() {
         <group
           position={[0, 0, -0.052]}
           rotation={[0, Math.PI, 0]}
-          scale={[1, 1, 0.12]}
+
         >
+          <mesh position={[0, 0, 0.003]}>
+            <boxGeometry args={[0.81, 0.29, 0.006]} />
+            <GardenMaterial color="#edcf9f" roughness={1} />
+          </mesh>
           <Leaf
-            position={[0.03, 0.025, 0]}
+            position={[0.03, 0.025, 0.01]}
             rotation={[0, 0, -0.55]}
             size={0.43}
-            color="#987650"
+            color="#799475"
           />
           <Beam
             from={[-0.12, -0.12, 0]}
             to={[0.12, 0.12, 0]}
             width={0.018}
-            color="#987650"
+            color="#799475"
           />
         </group>
         <Beam
@@ -55,17 +60,17 @@ function WelcomeMarker() {
         <Beam from={[0, 0, 0]} to={[0, 0.83, 0]} width={0.09} color="#a98d6b" />
         <mesh position={[0, 0.92, 0]} castShadow>
           <boxGeometry args={[0.46, 0.29, 0.57]} />
-          <meshStandardMaterial color="#b77f72" roughness={0.86} />
+          <GardenMaterial color="#b77f72" roughness={0.86} />
         </mesh>
         <mesh position={[0, 1.06, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
           <cylinderGeometry
             args={[0.23, 0.23, 0.57, 8, 1, false, 0, Math.PI]}
           />
-          <meshStandardMaterial color="#cd9682" roughness={0.88} flatShading />
+          <GardenMaterial color="#cd9682" roughness={0.88} flatShading />
         </mesh>
         <mesh position={[0, 0.965, 0.291]}>
           <boxGeometry args={[0.24, 0.022, 0.012]} />
-          <meshStandardMaterial color="#795e54" roughness={1} />
+          <GardenMaterial color="#795e54" roughness={1} />
         </mesh>
         <Beam
           from={[0.25, 0.92, 0]}
@@ -75,7 +80,7 @@ function WelcomeMarker() {
         />
         <mesh position={[0.34, 1.24, 0]} castShadow>
           <boxGeometry args={[0.2, 0.12, 0.04]} />
-          <meshStandardMaterial color="#92a98b" roughness={0.9} />
+          <GardenMaterial color="#92a98b" roughness={0.9} />
         </mesh>
       </group>
     </group>

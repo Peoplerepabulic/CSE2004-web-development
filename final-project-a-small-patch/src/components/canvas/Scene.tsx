@@ -1,3 +1,4 @@
+import StarrySky from "./StarrySky";
 import { Component, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
@@ -89,6 +90,7 @@ function GardenWorld({ keyboard }: { keyboard: CameraKeyboard }) {
         <GardenButterflies />
         <SkyBirds />
       </GardenMotion>
+      <StarrySky />
       <SkyBackdrop />
       <WeatherClouds />
       <CameraRig keyboard={keyboard} />

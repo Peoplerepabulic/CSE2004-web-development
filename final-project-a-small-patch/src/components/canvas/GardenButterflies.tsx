@@ -1,3 +1,4 @@
+import GardenMaterial from "./GardenMaterial";
 import { visualGroundPosition } from "../../data/gardenTerrain";
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -79,7 +80,7 @@ function Butterfly({
     <group ref={flight}>
       <group ref={left}>
         <mesh geometry={wing} raycast={() => null}>
-          <meshStandardMaterial
+          <GardenMaterial
             color={index ? "#d9a57e" : "#f0d6a0"}
             roughness={0.9}
             side={DoubleSide}
@@ -89,7 +90,7 @@ function Butterfly({
       </group>
       <group ref={right} rotation={[0, Math.PI, 0]}>
         <mesh geometry={wing} raycast={() => null}>
-          <meshStandardMaterial
+          <GardenMaterial
             color={index ? "#e8bb96" : "#f7e2b5"}
             roughness={0.9}
             side={DoubleSide}

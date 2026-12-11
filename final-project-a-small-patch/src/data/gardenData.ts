@@ -108,7 +108,7 @@ export function getNodeCameraView(
   }
   const node = getGardenNode(id);
   if (!node) return null;
-  let target: Vec3 = [...node.position];
+  let target: Vec3 = visualGroundPosition(node.position);
   if ("zoneId" in node) {
     const zone = gardenZones.find((candidate) => candidate.id === node.zoneId);
     if (!zone) return null;
@@ -117,6 +117,7 @@ export function getNodeCameraView(
       zone.position[1] + node.position[1],
       zone.position[2] + node.position[2],
     ];
+    target = visualGroundPosition(target);
     target[1] += getPlantVisualHeight(node, "bloom") * 0.45;
   }
   return {
