@@ -34,8 +34,9 @@ const researchPanels = [...document.querySelectorAll('.research-panel')];
 researchPanels.forEach(panel => {
   const control = panel.querySelector('button');
   control.addEventListener('click', () => {
+    const expand = control.getAttribute('aria-expanded') !== 'true';
     researchPanels.forEach(item => {
-      const active = item === panel;
+      const active = item === panel && expand;
       item.classList.toggle('is-active', active);
       item.querySelector('button').setAttribute('aria-expanded', String(active));
       item.querySelector('.research-detail').hidden = !active;
