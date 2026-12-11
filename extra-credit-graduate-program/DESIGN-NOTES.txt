@@ -53,3 +53,6 @@ Employment outcomes are labeled as a data placeholder, both visibly and in an HT
 
 Implementation
 One page, plain HTML/CSS/JavaScript. Locally bundled logo and photo. Responsive stacked layouts, horizontally scrollable section navigation, semantic headings, a skip link, visible keyboard focus, keyboard-operated tabs, native details/summary FAQs, a native modal dialog, and reduced-motion support. Application links go directly to WashU; no applicant information is collected by this redesign.
+
+Degree comparison refinement — December 11, 2026
+A persistent comparison above the detailed tabs shows coursework units, capstone units and defense requirements for all three paths. The project column keeps 27/24 course units paired with 3/6 capstone units. Values were checked against the official MSCS page. On narrow screens only the labeled, keyboard-focusable comparison region scrolls horizontally; detailed tabs remain available below.
