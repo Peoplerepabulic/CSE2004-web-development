@@ -30,11 +30,11 @@ Original: https://cse.washu.edu/academics/graduate/MS-in-Computer-Science.html
 
 Peer comparisons: Cornell's CS M.Eng., Stanford's MS specializations, and Carnegie Mellon's MSCS. Their information architecture informed the design; their academic requirements were not reused as WashU facts.
 
-See [DESIGN-NOTES.txt](DESIGN-NOTES.txt) and the page's **Design notes & sources** dialog for links, photo attribution, missing-data notes and design rationale. Program content was checked November 20, 2026; consult official sources for current policies.
+See [DESIGN-NOTES.txt](DESIGN-NOTES.txt) and the page's **Design notes & sources** dialog for links, photo attribution, missing-data notes and design rationale. Program, course, faculty and admissions content was checked December 11, 2026; consult official sources for current policies.
 
 ## Validation and AI assistance
 
-Checked the layout at desktop, 1024px, 390px and 320px widths, including overflow, image loading, keyboard tab selection, research panels, FAQ expansion and source-dialog behavior. JavaScript syntax, HTML nesting and internal anchors were checked. This is not a comprehensive cross-browser accessibility audit.
+Checked the layout at desktop, 1024px, 390px and 320px widths, including overflow, image loading, keyboard tab selection, research panels, FAQ expansion and source-dialog behavior. JavaScript syntax, HTML nesting and internal anchors were checked. This is not a comprehensive cross-browser accessibility audit. For the December 11 refinements, DOM checks cover research-panel collapse/reopen/switching and keyboard tab selection; HTML, local assets and public HTTP access are also checked. The browser preview service timed out and local Chrome could not start in this environment, so the latest additions have not received a fresh rendered desktop/mobile review.
 
 OpenAI Codex assisted with research, implementation, visual review and deployment. The user chose the MSCS program, requested the gpt-taste redesign and directed the final numeral and tab alignment corrections. The requested skill is documented at https://github.com/Leonxlnx/taste-skill-classics/tree/main/skills/gpt-tasteskill. Assignment requirements for real content and WashU branding took priority over randomized font and stock-image suggestions.
 

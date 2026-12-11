@@ -54,3 +54,11 @@
 .research-bottom>p{max-width:750px}
 .research-bottom>.text-link{flex-shrink:0}
 @media(max-width:760px){.course-examples{margin-top:40px;padding-top:30px}.course-heading{display:block}.course-heading h3{font-size:1.8rem;margin-bottom:18px}.course-list li{grid-template-columns:1fr;gap:14px}.research-bottom>.text-link{display:inline-block}}
+
+.deadline h3{font:600 1rem/1.4 var(--sans);letter-spacing:0}
+.deadline .deadline-verified{font-size:.875rem;margin:10px 0 24px}
+.deadline-dates{margin-bottom:20px}
+.deadline-dates>div{padding:20px 0;align-items:baseline;gap:15px;border-bottom:0;border-top:1px solid #b9c2b5}
+.deadline-dates dt{font-size:1rem}
+.deadline-dates dd{font:400 clamp(1.5rem,2.2vw,2rem)/1.2 var(--serif);color:var(--red);letter-spacing:-.035em}
+@media(max-width:380px){.deadline-dates>div{align-items:flex-start;flex-direction:column;gap:8px}}

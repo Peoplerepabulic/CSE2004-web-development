@@ -1,5 +1,5 @@
 WashU MS in Computer Science — Graduate Program Redesign
-Research and content checked November 20, 2026
+Initial peer research: November 20, 2026. Program, course, faculty and admissions content rechecked December 11, 2026.
 
 Original page
 https://cse.washu.edu/academics/graduate/MS-in-Computer-Science.html
@@ -65,3 +65,8 @@ https://engineering.washu.edu/faculty/Roman-Garnett.html — Bayesian active lea
 https://engineering.washu.edu/faculty/Alvitta-Ottley.html — personalized visualization and visual analytics.
 https://engineering.washu.edu/faculty/Umar-Iqbal.html — web privacy, AI security and technology policy.
 Examples illustrate departmental work and do not claim that these faculty are accepting MS students. The three area links and all-research route remain available.
+
+Admissions refinement — December 11, 2026
+Added the official full-time fall Early Decision deadline (December 31) beside regular fall (March 1) and spring (October 1). The page includes the complete-materials requirement, Eastern Time closing time, nearby verification date and a link to the full schedule. These are the dates in the university's published recurring schedule; the redesign does not infer an entry year or claim that an application is currently open. Part-time deadlines remain linked separately. The application checklist and funding links were rechecked.
+Validation of the December refinements
+DOM interaction checks passed for research collapse/reopen/switching and tab arrow/Home/End focus behavior. The new comparison is a labeled, keyboard-focusable horizontal scroll region on narrow screens. Browser preview timed out and the local Chrome process could not launch; rendered mobile/desktop review of these additions remains outstanding.
