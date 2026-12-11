@@ -17,8 +17,8 @@ Open http://localhost:4173. No installation or build step is required. The `dist
 ## Project
 
 - One responsive page covering program fit, coursework/project/thesis options, research, costs, campus life and application planning.
-- Keyboard-accessible degree tabs, research accordions, native FAQ disclosures, a source-notes dialog and a pausable decorative research strip.
-- GSAP and ScrollTrigger are bundled locally. Desktop scroll effects respect reduced-motion preferences; phone layouts use static imagery.
+- Keyboard-accessible degree tabs, research accordions, native FAQ disclosures, a source-notes dialog.
+- Content remains fully visible while scrolling. Brief CSS hover and accordion transitions respect reduced-motion preferences; no animation library is required.
 - WashU's colors, official logo, real university photographs and documented system-font alternatives preserve brand recognition.
 - Large quantities use aligned lining numerals. Degree tab labels are centered above their selection underline.
 

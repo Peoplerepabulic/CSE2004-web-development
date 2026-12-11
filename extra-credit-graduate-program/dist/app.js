@@ -42,39 +42,5 @@ researchPanels.forEach(panel => {
       item.querySelector('.research-detail').hidden = !active;
       item.querySelector('.expand-mark').textContent = active ? '−' : '+';
     });
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
   });
 });
-const motionToggle = document.getElementById('motion-toggle');
-motionToggle.addEventListener('click', () => {
-  const paused = motionToggle.getAttribute('aria-pressed') !== 'true';
-  motionToggle.setAttribute('aria-pressed', String(paused));
-  motionToggle.textContent = paused ? 'Resume motion' : 'Pause motion';
-  motionToggle.closest('.field-strip').classList.toggle('is-paused', paused);
-});
-
-// Motion progressively enhances the fully visible static page.
-if (window.gsap && window.ScrollTrigger) {
-  gsap.registerPlugin(ScrollTrigger);
-  const media = gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference)', () => {
-    gsap.from('.hero-copy', {y:16, opacity:0, duration:.8, ease:'power2.out'});
-  });
-  media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
-    const paragraph = document.querySelector('.research-intro');
-    const original = paragraph.textContent;
-    const words = original.trim().split(/\s+/);
-    paragraph.textContent = '';
-    words.forEach((word, index) => {
-      const span = document.createElement('span');
-      span.textContent = word;
-      paragraph.append(span);
-      if (index < words.length - 1) paragraph.append(' ');
-    });
-    gsap.fromTo(paragraph.children, {opacity:.1}, {opacity:1, stagger:.12, ease:'none', scrollTrigger:{trigger:paragraph,start:'top 94%',end:'top 66%',scrub:true}});
-    gsap.fromTo('.campus-photo', {scale:.8}, {scale:1,ease:'none',scrollTrigger:{trigger:'.place-layout',start:'top 95%',end:'top 45%',scrub:true}});
-    gsap.fromTo('.campus-photo > img', {opacity:1}, {opacity:.2,immediateRender:false,ease:'none',scrollTrigger:{trigger:'.place-layout',start:'bottom 20%',end:'bottom top',scrub:true}});
-    return () => { paragraph.textContent = original; };
-  });
-  window.addEventListener('load', () => ScrollTrigger.refresh(), {once:true});
-}

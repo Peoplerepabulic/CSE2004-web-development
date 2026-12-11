@@ -28,7 +28,7 @@ A wide centered program title and documentary classroom photograph replace the e
 
 WashU's official red (#BA0C2F), green (#215732), and dark green (#13322B) establish identity. Georgia and Calibri remain the documented system-font alternatives. The assignment's brand and factual-content rules take priority over the skill's randomized font and stock-photo suggestions.
 
-GSAP and ScrollTrigger add progressive word reveal and image movement on desktop. The research strip can be paused. Reduced-motion preferences disable the animations, and phone layouts use static imagery. No synthetic campus pictures or invented student quotes are used.
+December 11 refinement: removed the decorative research ticker, progressive word reveal and scroll-based image scaling/fading. Removed GSAP and ScrollTrigger assets (117,014 bytes combined). Copy and photographs remain fully visible. Brief CSS hover and accordion transitions respect reduced-motion preferences. This user-requested refinement supersedes the earlier gpt-taste motion prescriptions. No synthetic campus pictures or invented student quotes are used.
 
 Brand and asset sources:
 https://marcomm.washu.edu/brand-color-palette/
