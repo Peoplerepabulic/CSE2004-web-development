@@ -1,6 +1,5 @@
 import type { GardenModel } from "../../../data/gardenData";
 import ModelSlot from "../ModelSlot";
-import NightOwl from "../NightOwl";
 import { Beam, Leaf } from "../GardenPrimitives";
 
 function WelcomeMarker() {
@@ -13,7 +12,6 @@ function WelcomeMarker() {
         color="#a78b68"
       />
       <group position={[0.43, 0.95, 0]} rotation={[0, -0.15, -0.025]}>
-        <NightOwl />
         <mesh castShadow>
           <boxGeometry args={[0.98, 0.42, 0.09]} />
           <meshStandardMaterial color="#deb28a" roughness={0.94} />

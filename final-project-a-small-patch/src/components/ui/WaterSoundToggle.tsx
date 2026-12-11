@@ -78,7 +78,7 @@ export function WaterSoundToggle() {
           : night
             ? raining
               ? "Soft rain, a fuller waterfall and an occasional owl hoot. Watering chimes are on."
-              : "A quiet waterfall and occasional owl hoots from the entrance. Watering chimes are on."
+              : "A quiet waterfall and occasional distant owl hoots. Watering chimes are on."
             : raining
               ? "Soft rain and a fuller waterfall. Watering adds a gentle chime."
               : daylight
