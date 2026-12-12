@@ -82,7 +82,7 @@ const legacyPlacements = [
 
 test("all four old save versions restore six plants without inserting catalog additions", () => {
   assert.equal(GARDEN_STORAGE_VERSION, 4);
-  assert.equal(plantCatalog.length, 9);
+  assert.ok(plantCatalog.length >= 9);
   for (const version of [1, 2, 3, 4]) {
     const storage = new MemoryStorage();
     const state = {

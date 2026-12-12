@@ -191,10 +191,14 @@ function PlantDetails({
             {plant.kind === "tree"
               ? plant.id === "mist-willow"
                 ? "Weeping tree"
-                : "Blossom tree"
+                : plant.id === "mist-pine"
+                  ? "Pine tree"
+                  : "Blossom tree"
               : plant.kind === "flower"
                 ? "Flowering cluster"
-                : "Potted seedling"}
+                : plant.id === "splitleaf"
+                  ? "Potted foliage"
+                  : "Potted seedling"}
           </dd>
         </div>
         <div>

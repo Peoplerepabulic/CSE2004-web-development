@@ -34,6 +34,9 @@ export function getPlantVisualHeight(
             "mist-willow": 2.85,
             "ivory-bells": 1.6,
             "feather-fern": 1.35,
+            "mist-pine": 2.9,
+            "dusk-hydrangea": 1.65,
+            splitleaf: 1.5,
           }[plant.id];
   return height * getPlantRenderScale(plant);
 }

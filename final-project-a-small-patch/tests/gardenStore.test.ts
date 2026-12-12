@@ -14,16 +14,16 @@ import { getGroundHeight } from "../src/data/gardenEditing.ts";
 
 const overview = () => ({ position: [12, 11, 16], target: [0, 0, 0] });
 
-test("garden nodes have unique stable IDs, valid zone ownership and usable focus positions", () => {
+test("twelve-variety garden nodes have unique stable IDs, valid zone ownership and usable focus positions", () => {
   const nodes = [...gardenZones, ...gardenPlants];
   assert.deepEqual(
     gardenZones.map((zone) => zone.id),
     ["greenhouse", "flowerbeds", "nursery", "welcome"],
   );
-  assert.equal(gardenPlants.length, 9);
+  assert.equal(gardenPlants.length, 12);
   assert.equal(
     gardenPlants.filter((plant) => plant.kind === "seedling").length,
-    4,
+    5,
   );
   assert.equal(new Set(nodes.map((node) => node.id)).size, nodes.length);
   for (const plant of gardenPlants) {

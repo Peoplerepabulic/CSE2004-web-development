@@ -18,6 +18,7 @@ import {
   type Pieces,
 } from "./plantGeometryPrimitives";
 import { mistWillow, ivoryBells, featherFern } from "./newPlantGeometry";
+import { mistPine, duskHydrangea, splitleaf } from "./secondPlantGeometry";
 export { makeLeaf } from "./plantGeometryPrimitives";
 
 function canopy(
@@ -257,6 +258,15 @@ export function buildOrganicPlant(
 ): BufferGeometry {
   const pieces: Pieces = [];
   switch (id) {
+    case "mist-pine":
+      mistPine(pieces, flowering);
+      break;
+    case "dusk-hydrangea":
+      duskHydrangea(pieces, flowering);
+      break;
+    case "splitleaf":
+      splitleaf(pieces, flowering);
+      break;
     case "mist-willow":
       mistWillow(pieces, flowering);
       break;

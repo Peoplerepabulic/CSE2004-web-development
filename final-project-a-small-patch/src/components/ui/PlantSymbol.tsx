@@ -9,7 +9,136 @@ export function PlantSymbol({ plant }: { plant: GardenPlant }) {
       fill="none"
     >
       <ellipse cx="32" cy="64" rx="20" ry="4" fill="#426d5c" opacity="0.09" />
-      {plant.id === "mist-willow" ? (
+      {plant.id === "mist-pine" ? (
+        <>
+          <path
+            d="m28 64 5-14-3-10 5-12-2-13m-2 33L13 42m20-6 15-5M33 26 20 21m14-1 9-7"
+            stroke="#9b8a73"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          {[
+            [13, 43, -13, 1.05],
+            [44, 33, 15, 1],
+            [21, 24, -20, 0.85],
+            [40, 17, 22, 0.72],
+            [33, 12, 0, 0.7],
+          ].map(([x, y, angle, size], i) => (
+            <g
+              key={y}
+              transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`}
+            >
+              <path
+                d="M0 2-12-4l9 2-6-10 10 8L0-15l4 12 6-10-3 12 8-6-6 9Z"
+                fill={i % 2 ? "#78968e" : "#8ca68b"}
+              />
+              <path
+                d="M0 2-6-8 2-2 1-13 5-1 11-7 7 2Z"
+                fill="#a3b39a"
+              />
+              <path d="M0 2 4-5 3 2Z" fill="#617f76" />
+            </g>
+          ))}
+        </>
+      ) : plant.id === "dusk-hydrangea" ? (
+        <>
+          <path
+            d="M31 64 25 40 18 29m13 35 8-27 6-13M30 55l19-10"
+            stroke="#819270"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M29 58 15 59 7 48l12 1Zm3-4 10-8 15 4-10 11Zm-5-9L12 42 8 33l13 3Zm9-6 8-7 13 3-12 9Z"
+            fill="#8ca68b"
+          />
+          <path
+            d="m7 48 22 10-11-3Zm25 6 25-4-16 6ZM8 33l19 12-12-6Z"
+            fill="#71917b"
+          />
+          {[
+            [16, 29, 1],
+            [39, 18, 1.1],
+            [46, 42, 0.97],
+            [28, 42, 0.55],
+          ].map(([x, y, size], i) => (
+            <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+              {[
+                [-6, -2],
+                [0, -6],
+                [6, -2],
+                [-4, 5],
+                [4, 5],
+              ].map(([px, py], j) => (
+                <g
+                  key={j}
+                  transform={`translate(${px} ${py}) rotate(${j * 23})`}
+                >
+                  <path
+                    d="M0 0Q-7 1-5-4q3-4 5 3 1-7 5-4 4 4-3 5 7 1 4 5-4 4-6-3-1 7-5 4-4-4 5-6Z"
+                    fill={
+                      i % 2
+                        ? j % 2
+                          ? "#b9afd0"
+                          : "#a49acb"
+                        : j % 2
+                          ? "#b8c3cf"
+                          : "#9cabbc"
+                    }
+                    stroke={i % 2 ? "#948db5" : "#91a1b3"}
+                    strokeWidth="0.4"
+                  />
+                  <circle r="0.8" fill="#e8e4cd" />
+                </g>
+              ))}
+            </g>
+          ))}
+        </>
+      ) : plant.id === "splitleaf" ? (
+        <>
+          <path
+            d="M31 51Q24 28 18 19m14 32q5-28 13-32M31 50 15 35m17 15 17-15M32 50V28"
+            stroke="#71917b"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          {[
+            [18, 18, -27, 0.95],
+            [45, 19, 30, 0.86],
+            [15, 36, -35, 0.72],
+            [48, 36, 35, 0.7],
+            [34, 42, 0, 0.67],
+          ].map(([x, y, angle, size], i) => (
+            <g
+              key={i}
+              transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`}
+            >
+              <path
+                d="M0-6Q-8-15-13-6L-4-3l-9 1 1 6 9-3-7 6 4 5 4-8-1 12L0 20l4-7-1-9 5 8 4-6-8-5 10 2V-3L4-4l9-3Q8-15 0-6Z"
+                fill={i % 2 ? "#8ca68b" : "#71917b"}
+              />
+              <path
+                d="M0-6 1 19 4 13 3 4 8 12 12 6 4 1 14 3V-3L4-4l9-3Q8-15 0-6Z"
+                fill="#9ab198"
+              />
+              <path d="M0-5 1 16" stroke="#63876d" strokeWidth="0.75" />
+            </g>
+          ))}
+          <path d="M32 37q-8-8-4-13 9 0 4 13Z" fill="#b1be91" />
+          <path d="m20 51 4 14h16l4-14Z" fill="#b78d7c" />
+          <path d="m32 51 1 14h7l4-14Z" fill="#a77e6e" />
+          <ellipse
+            cx="32"
+            cy="50"
+            rx="13"
+            ry="3.5"
+            fill="#826d59"
+            stroke="#c79c88"
+            strokeWidth="3.5"
+          />
+        </>
+      ) : plant.id === "mist-willow" ? (
         <>
           <path
             d="M31 64q-5-19 2-39m-2 23L18 31m14 6 15-12"

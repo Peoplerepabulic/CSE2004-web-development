@@ -9,7 +9,10 @@ export type PlantId =
   | "nursery-gold"
   | "mist-willow"
   | "ivory-bells"
-  | "feather-fern";
+  | "feather-fern"
+  | "mist-pine"
+  | "dusk-hydrangea"
+  | "splitleaf";
 export type PlantVisualKind = "tree" | "flower" | "seedling";
 export type GrowthStageId = "seed" | "sprout" | "mature" | "bloom";
 
@@ -184,6 +187,50 @@ export const plantCatalog: PlantDefinition[] = [
     starter: false,
     finalStageLabel: "Flourish",
     growth: growthConfig(80),
+  },
+  {
+    id: "mist-pine",
+    zoneId: "flowerbeds",
+    label: "Mist pine",
+    description:
+      "A gently bending trunk carries staggered sprays of blue-green needles. Open spaces between the branches give this little pine a quiet, sculptural silhouette.",
+    position: [-0.8, 0, 0.8],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "tree",
+    color: "#78968e",
+    scale: 0.95,
+    starter: false,
+    finalStageLabel: "Flourish",
+    growth: growthConfig(180),
+  },
+  {
+    id: "dusk-hydrangea",
+    zoneId: "flowerbeds",
+    label: "Dusk hydrangea",
+    description:
+      "Rounded clusters of dusty blue and lilac florets sit at different heights above broad, folded sage leaves. A soft, full shape for the edge of a garden path.",
+    position: [1.1, 0, 0.6],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "flower",
+    color: "#9cabbc",
+    scale: 0.95,
+    starter: false,
+    growth: growthConfig(110),
+  },
+  {
+    id: "splitleaf",
+    zoneId: "nursery",
+    label: "Splitleaf",
+    description:
+      "Broad heart-shaped leaves open into sculpted splits on gently curved stems. A small emerging leaf and a warm terracotta pot complete this leafy companion.",
+    position: [-0.4, 0, 1.2],
+    cameraOffset: [6.2, 5.5, 7.2],
+    kind: "seedling",
+    color: "#71917b",
+    scale: 0.58,
+    starter: false,
+    finalStageLabel: "Flourish",
+    growth: growthConfig(85),
   },
 ];
 

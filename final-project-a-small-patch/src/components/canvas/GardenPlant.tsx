@@ -13,7 +13,7 @@ import { useGardenMotion } from "./GardenMotion";
 import { getPlantPersonality } from "../../data/plantPersonality";
 
 function potColor(plant: PlantData) {
-  return plant.id === "feather-fern"
+  return plant.id === "feather-fern" || plant.id === "splitleaf"
     ? "#b78d7c"
     : plant.id === "nursery-coral"
       ? "#cf947c"
@@ -55,7 +55,13 @@ function PlantForm({
       <group ref={foliage} position={[0, potted ? 0.5 : 0, 0]}>
         <mesh geometry={geometry} castShadow receiveShadow>
           <GardenMaterial
-            role={plant.id === "coral-flowers" ? "cypress" : "plant"}
+            role={
+              plant.id === "coral-flowers"
+                ? "cypress"
+                : plant.id === "mist-pine"
+                  ? "foliage"
+                  : "plant"
+            }
             vertexColors
             roughness={0.88}
             metalness={0}
@@ -73,7 +79,11 @@ function SeedMound({ plant }: { plant: PlantData }) {
     <group>
       {potted && (
         <Pot
-          color={plant.id === "feather-fern" ? potColor(plant) : "#d6b49a"}
+          color={
+            plant.id === "feather-fern" || plant.id === "splitleaf"
+              ? potColor(plant)
+              : "#d6b49a"
+          }
         />
       )}
       <mesh

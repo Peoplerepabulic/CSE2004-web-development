@@ -40,7 +40,9 @@ test("all organic forms have finite, bounded geometry and stay within the existi
             ? 0.65
             : plant.id === "feather-fern"
               ? 0.78
-              : 0.48;
+              : plant.id === "splitleaf"
+                ? 0.61
+                : 0.48;
       assert.ok(
         bounds.max.y < maxHeight && bounds.min.y > -0.12,
         `${plant.id}: height envelope`,
