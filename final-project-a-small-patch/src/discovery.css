@@ -1,0 +1,99 @@
+/* A single quiet line beside the tools, never a modal or a scene-sized card. */
+.first-plant-guide {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  min-height: 44px;
+  padding: 0 2px 0 14px;
+  border: 1px solid #ffffffb3;
+  border-radius: 16px;
+  color: #294d3d;
+  background: #f0f6ebf2;
+  box-shadow: 0 4px 18px #25463814;
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+.first-plant-guide p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  padding-block: 8px;
+}
+.guide-step {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #426d5c;
+}
+.first-plant-guide button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-left: 4px;
+  border-radius: 12px;
+}
+.first-plant-guide button:hover { background: #dce8d5; }
+.first-plant-guide button:focus-visible {
+  outline: 2px solid #426d5c;
+  outline-offset: -4px;
+}
+.immersive-garden:has(.first-plant-guide) .scene-instructions { visibility: hidden; }
+.garden-app.immersive-garden:has(.first-plant-guide) .garden-stage .garden-status { bottom: 165px; }
+.immersive-garden:has(.first-plant-guide[data-step="choose"]) [data-guide-tool="seeds"],
+.immersive-garden:has(.first-plant-guide[data-step="water"]) [data-guide-tool="water"] {
+  box-shadow: inset 0 0 0 2px #426d5c;
+}
+.input-hint-touch { display: none; }
+@media (pointer: coarse) {
+  .input-hint-touch { display: inline; }
+  .input-hint-pointer { display: none; }
+}
+@media (max-width: 700px) {
+  .first-plant-guide { bottom: 90px; width: max-content; }
+  .first-plant-guide p { gap: 8px; }
+  .immersive-garden:has(.first-plant-guide) .save-badge { bottom: 154px; }
+  .garden-app.immersive-garden:has(.first-plant-guide) { --floating-bottom: 192px; }
+  .garden-app.immersive-garden:has(.first-plant-guide) .garden-stage .garden-status { bottom: 192px; }
+}
+/* Intermediate widths need the same compact menu as a phone, without shrinking
+   the desktop canvas or colliding with the brand at 800–1100px. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .garden-app.immersive-garden .garden-more { display: block; }
+  .garden-app.immersive-garden .garden-more-trigger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .garden-app.immersive-garden .garden-more-panel {
+    position: fixed;
+    top: var(--floating-top);
+    right: var(--floating-edge);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 340px;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #ffffffad;
+    border-radius: 22px;
+    background: #f0f6ebfa;
+    box-shadow: 0 14px 40px #294f4d26;
+  }
+  .garden-app.immersive-garden .garden-more[data-open="false"] .garden-more-panel { display: none; }
+  .garden-app.immersive-garden .garden-more-panel .quick-weather { justify-content: center; }
+  .garden-app.immersive-garden .garden-more-panel .reset-view {
+    position: static;
+    width: 100%;
+  }
+}

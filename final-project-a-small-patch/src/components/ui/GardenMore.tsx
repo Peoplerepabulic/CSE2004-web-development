@@ -20,6 +20,10 @@ export function GardenMore({ children }: { children: ReactNode }) {
       className="garden-more"
       ref={root}
       data-open={open}
+      onClick={(event) => {
+        if (event.target instanceof Element &&
+            event.target.closest("[data-close-garden-options]")) setOpen(false);
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open && !event.defaultPrevented) {
           event.preventDefault();

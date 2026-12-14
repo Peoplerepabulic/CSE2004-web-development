@@ -2,6 +2,7 @@ import { WaterAllButton } from "./WaterAllButton";
 import { gardenPlants } from "../../data/gardenData";
 import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden } from "./gardenFocus";
+import { InputHint } from "./InputHint";
 
 export function PlacementBar() {
   const mode = useGardenStore((s) => s.editingMode);
@@ -33,9 +34,11 @@ export function PlacementBar() {
           {mode.type === "water"
             ? graphicsAvailable === false
               ? "Use Water all, or open Plants to water one at a time."
-              : "Click a plant to water. Observe or Escape to finish."
+              : <InputHint pointer="Click a plant to water. Observe or Escape to finish." touch="Tap a plant to water. Choose Observe to finish." />
             : mode.type === "plant"
-              ? "Click the grass to keep planting. Observe or Escape to finish."
+              ? graphicsAvailable === false
+                ? "Use Find an open spot to plant. Choose Cancel to finish."
+                : <InputHint pointer="Click the grass to keep planting. Observe or Escape to finish." touch="Tap the grass to keep planting. Choose Observe to finish." />
               : "Choose a new spot. A green preview marks a clear patch."}
         </p>
       </div>

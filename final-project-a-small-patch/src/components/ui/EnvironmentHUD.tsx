@@ -1,4 +1,5 @@
 import { GardenIcon } from "./GardenIcon";
+import { WeatherShortcut } from "./WeatherShortcut";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
@@ -164,7 +165,7 @@ export function EnvironmentHUD({
 
   return (
     <div
-      className="environment-hud"
+      className="environment-hud weather-entry-hud"
       ref={root}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
@@ -177,17 +178,27 @@ export function EnvironmentHUD({
     >
       <button
         type="button"
-        ref={trigger}
-        className="extras-button"
+        className="extras-button atmosphere-trigger"
         aria-expanded={open}
         aria-controls="environment-panel"
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          trigger.current = event.currentTarget;
+          setOpen(!open);
+        }}
       >
         <span className="atmosphere-symbol" aria-hidden="true">
           <GardenIcon name={time} />
         </span>
         Atmosphere
       </button>
+      <WeatherShortcut
+        realWeather={realWeather}
+        open={open}
+        onToggle={(button) => {
+          trigger.current = button;
+          setOpen(!open);
+        }}
+      />
       {open && (
         <section
           className="environment-panel"

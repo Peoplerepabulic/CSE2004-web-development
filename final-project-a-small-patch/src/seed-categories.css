@@ -1,0 +1,48 @@
+/* Local tray filters leave the garden data and placement controls unchanged. */
+.seed-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 14px;
+}
+.seed-category {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 4px;
+  border: 1px solid #426d5c30;
+  border-radius: 12px;
+  color: #345747;
+  background: #f7fbf3;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.seed-category-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.seed-category:hover {
+  border-color: #668f75;
+  background: #e4eddc;
+}
+.seed-category[aria-pressed="true"] {
+  color: var(--active-tool-ink, #ffffff);
+  background: var(--active-tool-bg, #426d5c);
+  border-color: #315444;
+}
+.seed-category:active {
+  box-shadow: inset 0 0 0 1px #315444;
+}
+.seed-category:focus-visible {
+  outline: 2px solid #426d5c;
+  outline-offset: 3px;
+}
+@media (max-width: 360px) {
+  .seed-category-count {
+    display: none;
+  }
+}

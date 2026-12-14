@@ -1,36 +1,68 @@
-# A Small Patch — ZenGarden
+# A Small Patch — A little garden in the sky
 
-A quiet, standalone 3D garden for planting, arrangement, and gentle plant care. **Real weather from Open-Meteo** shapes its light, moving clouds, and rain. Visitors can keep their own atmosphere or follow a chosen city, with optional rain audio, a plant almanac, and local PNG postcards.
+A quiet, interactive 3D garden: plant something, give it water, and make a small place your own. A floating island, gentle soundscape and optional real-world weather turn a planting sandbox into a place to spend a few unhurried minutes.
 
-## Current scope
+**[Visit the garden](https://a-small-patch-qw.liqiwei152.chatgpt.site/)** · **[GitHub source](https://github.com/Peoplerepabulic/CSE2004-web-development/tree/main/final-project-a-small-patch)**
 
-- One Three.js island with a greenhouse, flowerbeds, nursery, and entrance; six decorative plant forms and up to 24 placed instances.
-- Manual Daylight, Sunset, Night, Clear skies, and Gentle rain, plus an optional Real weather mode. St. Louis is the initial city; a city search can change it without requesting GPS.
-- Real weather shows the provider condition, Celsius temperature, cloud cover, and location-local sample time. Daylight and sunset determine lighting; cloud cover softens it without inventing rain. Unsupported snow/fog/hail are labelled honestly. Failed or expired requests restore the retained manual atmosphere.
-- A searchable almanac with all six varieties available, form filters, live garden/stage counts, and Plant this variety. It uses illustrated forms and explicitly simulated growth times.
-- Postcard mode hides editing UI while retaining camera orbit/zoom; Save PNG captures the rendered garden locally, with a readiness/error state and a repeat-download link.
-- A floating Observe, Seeds, Water, Plants, Undo, and Redo dock. Seeds enables continuous canvas planting; Water lets visitors click a plant to water it.
-- A translucent placement preview, spatial validation, selection/camera transitions, and a nonmodal details drawer.
-- A keyboard-accessible Water this plant button, labelled growth progress, Seed/Sprout/Mature/Bloom timeline, and moisture text. The plant list also shows each stage.
-- Move, numeric positioning, 45° rotation, removal, and up to 30 layout-history snapshots. Find an open spot provides one-shot planting without raycasting.
-- Guarded local autosave for position, rotation, growth, and moisture; malformed saves remain untouched until explicit replacement.
-- Slowly drifting cloud formations, falling rain, and small ground ripples. Live cloud cover changes cloud density; manual weather remains available. Smaller screens use fewer effects, and reduced-motion mode keeps clouds still and omits rain particles.
-- Optional locally synthesized rain and watering sounds, muted by default and enabled through a user gesture. Rain audio follows the effective weather and has a volume control. No audio downloads or microphone access.
-- Reduced-motion handling for visual growth effects, camera travel, drawer transitions, and focus scrolling. The growth state still progresses while watered.
+No account, email address or GPS permission is required. The interface is in English.
 
-These forms and timings are illustrative, not identified species or biological gardening advice. There is no plant death or penalty for returning later. The app requires no application account and collects no email.
+## Try it in a minute
 
-## Watering and growth rules
+1. Open **Seeds**. Browse **All**, **Trees**, **Flowers** or **Foliage**, then choose a plant.
+2. Select a clear patch of grass, or use **Find an open spot**. A translucent preview shows where planting is allowed.
+3. Choose **Water** and select your new seed. Its first watering turns it into a sprout; moist plants keep growing while the garden is open.
+4. Use the weather shortcut to open **Atmosphere**, then choose **Real weather** to follow a city. Opening the panel alone does not change your atmosphere.
+5. Explore **Plants** for precise editing and JSON export/import, or **Postcard** to frame and download a PNG.
 
-Initial plants and migrated v1 saves start at growth **1** and moisture **0**; newly planted instances start at **0/0**. Stages change at growth **0.2** (Sprout), **0.55** (Mature), and **1** (Bloom). Watering adds **0.22** growth, capped at 1, fills moisture, and has a **1.5-second cooldown per plant**. The first watering therefore moves a new seed into Sprout.
+A small, dismissible first-use guide sits near the tool dock and keeps the center of the scene clear. Reopen it with **Planting tips** (inside **Garden options** on smaller screens). Its local preference is separate from garden saves; existing saved gardens are not reset or automatically taken through a tutorial.
 
-Moist plants also grow gradually at catalog rates based on **60–180 seconds of active watered time**. In clear weather, full moisture drains over 60 active seconds and dry plants pause without dying. Gentle rain adds moisture at 1/45 per active second and allows gradual growth; it does not apply the manual 0.22 boost or trigger watering sounds. One shared one-second clock runs while any plant has moisture, or while rain is selected and the garden contains plants. Hidden tabs pause it, and returning/reloading does not apply time spent away. Each tick is capped at two seconds.
+## What you can make
 
-Individual watering and automatic growth are separate from layout undo. Undoing a move or rotation preserves surviving plants' current growth/moisture; undoing removal restores the removed snapshot. Growth updates do not clear redo history. Water all is a single undoable moisture change; importing a garden is a single undoable layout, care and saved-settings change. The workbench provides local JSON export/import with validation. See [UX interaction polish](docs/UX-INTERACTION-POLISH.md) for the seven improvements, changed files and verification steps.
+The garden supports up to **24 placed plants**, chosen from **12 decorative varieties**:
 
-## Development
+| Trees | Flowers | Potted foliage |
+| --- | --- | --- |
+| Coral blossom tree | Golden flower cluster | Sage coinleaf |
+| Mist willow | Violet flower spires | Copper sprig |
+| Mist pine | Ivory bells | Golden rosette |
+| | Dusk hydrangea | Feather fern |
+| | | Splitleaf |
 
-Use a Node version supported by Vite 7: Node 20.19+ or 22.12+; this workspace currently uses Node 26.
+- Plant continuously, inspect a plant with a smooth camera focus, move it, rotate it, or remove it. The workbench offers numeric position fields; the separate almanac supports search and form filters.
+- Follow four growth stages: **Seed → Sprout → Mature → Bloom** (or **Flourish** for the newer non-flowering forms). Water individual plants or use **Water all**.
+- Undo and Redo layout changes, including a single reversible **Water all** or garden import. Up to 30 history snapshots are kept during the session.
+- Choose Daylight, Sunset or Night, with Clear skies or Gentle rain. Clouds drift, rain falls, the waterfall swells in rain, and the greenhouse glows after dark.
+- Enable sound for waterfall ambience, occasional daytime birds, night owl calls, rain and watering effects. All are synthesized locally with Web Audio, controlled by the same mute/volume controls, and paused in hidden tabs. Sound starts muted and requires a user gesture.
+- Try **Magic Mode** for a cobalt-and-gold garden beneath a gently flowing, credited *Starry Night* sky. Turn it off to return to the normal low-saturation palette.
+- Make a named landscape or square postcard. Preview the actual generated image before downloading; UI controls are omitted from the PNG.
+
+Plant shapes and growth times are illustrative, not botanical identifications or gardening advice. Plants never die, and there is no penalty for returning later.
+
+## External API: weather that changes the garden
+
+The app calls **Open-Meteo's current-weather and geocoding APIs**. A selected city's daylight and sunset, cloud cover and precipitation drive the scene's lighting, clouds and rain. Rain gradually replenishes plant moisture. This integration changes the garden itself rather than merely displaying a weather widget.
+
+St. Louis is the initial city; visitors can search for another city without sharing a device location. The panel displays provider conditions, Celsius temperature, cloud cover, location-local sample time, and Open-Meteo/GeoNames attribution. Snow, fog and hail are labelled without claiming a matching simulation.
+
+Requests have timeout and cancellation handling, a short refresh cooldown, and automatic refresh every 15 minutes while the page is visible. Failed, offline or expired results fall back to the retained manual atmosphere; manual controls remain available. Live reports are not persisted as current weather. See [the API contract and failure handling](docs/REAL-WEATHER.md).
+
+The garden layout, plant simulation, audio and PNG generation run locally. Only city searches and weather requests require the external data services; neither garden files nor postcards are uploaded.
+
+## Saving, compatibility and accessibility
+
+Garden state uses the unchanged `a-small-patch:zen-garden:v1` LocalStorage key and **version 4** envelope. Versions 1–3 are validated and migrated in memory. Newly added varieties do not get inserted into existing saves, and the original six-plant starter is unchanged.
+
+Saved fields include placements, rotation, growth, moisture, selected seed, manual time/weather, atmosphere mode and chosen city. Reload starts in Observe with fresh Undo/Redo history; camera position, transient panels, live reports, Magic Mode and audio preferences are not restored. The first-use guide preference is stored separately and does not modify this schema.
+
+Use **Export garden** for a portable JSON backup. **Import garden** validates the file and creates one undoable change. Storage failures leave editing available with an unsaved/recovery notice; malformed saves remain untouched until explicit replacement. Saves belong to this browser origin and device, so another browser or clearing browser data does not retain them.
+
+The workbench supports keyboard planting, watering and arrangement. If WebGL or the 3D bundle is unavailable, it remains usable with **Find an open spot**, numeric positions and **Water all**, plus a preview retry action. PNG postcards require a working renderer. Reduced-motion preferences stop continuous scenery effects and shorten camera/UI transitions; the care simulation still progresses. Smaller viewports use fewer visual effects, and renderer DPR is capped at 1.5.
+
+Watering adds 0.22 growth and fills moisture, with a 1.5-second per-plant cooldown. Moist plants also grow over 60–180 active seconds depending on the variety. Dry plants pause; hidden tabs and time away do not advance growth. Layout Undo preserves surviving plants' current care state. See [growth and persistence details](docs/ISLAND-GARDEN.md) and [interaction guarantees](docs/UX-INTERACTION-POLISH.md).
+
+## Run locally
+
+Use Node 20.19+ or 22.12+ with npm.
 
 ```sh
 npm ci
@@ -40,34 +72,18 @@ npm run build
 npm run preview
 ```
 
-The build runs TypeScript then Vite. Production output is `dist/`, with relative asset paths (`base: "./"`). Verify the actual hosted URL and access before classroom submission.
+The build runs TypeScript and Vite, producing `dist/` with relative asset paths. The stack is React 19, TypeScript, Vite 7, Three.js, React Three Fiber 9, Drei 10, Zustand 5, Tailwind CSS 4, Framer Motion and React Spring for Three.js.
 
-The stack includes React 19, TypeScript, Vite 7, Three.js, React Three Fiber 9, Drei 10, Zustand 5, Tailwind CSS 4, Framer Motion, and React Spring for Three.js visual transitions. DM Sans is locally bundled; its [license](public/licenses/dm-sans.txt) is retained locally.
+Plant and island meshes are procedural. The current UI uses locally bundled [DM Sans](public/licenses/dm-sans.txt). The painted sky's public-domain source, crop and attribution are documented in [its license note](public/licenses/starry-night.md). The approved plant concept study and geometry budgets are recorded in [the latest plant revision](docs/SECOND-PLANT-VARIETIES.md).
 
-## Source and saved data
+## Verification
 
-[`docs/ISLAND-GARDEN.md`](docs/ISLAND-GARDEN.md) describes component boundaries, growth math, clock/audio lifecycle, layout history, model references, and persistence. [`docs/REAL-WEATHER.md`](docs/REAL-WEATHER.md) records the API contract, attribution, refresh/failure rules, and current verification scope.
+The **2026-12-13 discovery polish** passes the production TypeScript/Vite build and **241 automated tests**. Eleven new guide tests cover existing/blocked storage, save isolation, successful planting and watering, Water all, Undo/removal and false progression from rain, import or Redo. The existing suite covers legacy-save migration, mixed-variety import/export, growth, history, weather lifecycle, placement validation and geometry budgets.
 
-The storage key remains `a-small-patch:zen-garden:v1`, while the saved envelope is now **version 4**. Versions 1–3 are validated and upgraded in memory without rewriting their raw save on read. The next genuine persisted change writes v4. The payload retains placements with growth/moisture, chosen catalog seed, manual time/weather, atmosphere source, and an explicitly copied city record. Live reports and effective live lighting/weather are transient; reload must obtain fresh data. Camera, inspected instance, drawer, editing mode, watering events, almanac/postcard UI, audio preference, and history are not persisted. Reload starts in Observe with fresh history and no time-away growth.
+Browser checks covered 1440×900, 1024×768, 390×844 and 320×640 layouts, all category counts, the complete guide, dismiss/replay/reload, Undo/Redo, a real St. Louis weather response, focus restoration and postcard UI hiding. A temporary local harness verified the unavailable-weather label and no-WebGL planting/Water all; it was removed before the final build. The final production preview had no console errors or warnings. See [discovery behavior and validation](docs/DISCOVERY-POLISH.md).
 
-Saves belong to this browser origin on this device. Clearing browser data removes them; another browser or preview port has separate storage. Save failures leave editing available with an explicit unsaved/recovery notice. The new store does not read or overwrite the earlier planner's `small-patch:plan:v1` key.
+Earlier [plant validation](docs/SECOND-PLANT-VARIETIES.md#rendering-budget-and-validation), [weather tests](docs/REAL-WEATHER.md#verification--2026-12-06) and [painted-sky/postcard checks](docs/FLOWING-STARRY-NIGHT.md#validation-evidence) remain historical evidence. Mobile dimensions here mean browser viewport checks, not a physical-phone frame-rate benchmark. Physical touch and listening checks on every audio device have not been performed.
 
-## Scope and course requirement
+## Project history
 
-The island rendering, almanac, weather effects, rain/watering audio, and PNG postcard generation run locally. There is no full ambient audio mixer, night soundscape, or alternate 2D/list mode. PNG creation does not upload the garden or call an external API.
-
-The active app now calls the Open-Meteo geocoding and current-weather APIs when the visitor uses Real weather or searches for a city. This is the implemented external-API feature; its current verification is recorded separately below. The retained GBIF module remains unimported, and decorative forms are not presented as scientifically identified species.
-
-## Verification status
-
-The dynamic cloud/rain and garden-audio extension passes **162 automated tests** and the production TypeScript/Vite build. Desktop/mobile browser checks covered weather switching, real London data, audio enable/mute/zero-volume states, 320px/390px panel layout, retained garden editing, and PNG-blob readiness. Physical listening and native PNG delivery remain unverified. See [DYNAMIC-WEATHER.md](docs/DYNAMIC-WEATHER.md) for implementation boundaries and exact evidence.
-
-For the real-weather revision dated **2026-12-06**, **140 automated tests pass**: 17 weather-client, 16 lifecycle-controller, and 12 live-weather store/persistence cases alongside the existing 95 tests. The final production build, including the attribution text adjustment, passed strict TypeScript and Vite compilation. Localhost browser QA verified real St. Louis, Tokyo, and London responses, city search and empty results, manual restoration, v3 garden restoration, live-city persistence on reload, ongoing plant care/editing, and 390px/320px layouts. The current browser console had no errors or warnings. See [the precise verification record and screenshots](docs/REAL-WEATHER.md#verification--2026-12-06).
-
-The postcard flow displayed readiness and a generated blob download link; this revision did not inspect the PNG image or verify native file delivery. Offline/stale/request-race coverage uses simulated tests, not real-browser failure injection. Publication status is confirmed separately by the Sites deployment result.
-
-The previous v3 Phase 3 revision passed its production build and 95 automated tests, plus the separately described component harnesses and localhost browser flows. Its almanac, rain-growth, mobile framing, and actual PNG evidence remain [historical Phase 3 evidence](docs/ISLAND-GARDEN.md#historical-zengarden-phase-3-evidence-v3). They do not establish the new real-weather UI, v4 migration, or current deployment behavior. Real OS reduced motion, physical touch, and deployed-origin persistence are not claimed for this revision.
-
-## Earlier implementations
-
-The earlier apothecary/native-plant planner remains unimported, with no legacy route. Its features and checks are archived in [`docs/LEGACY-GARDEN.md`](docs/LEGACY-GARDEN.md), with visual history in [`docs/VISUAL-DIRECTION.md`](docs/VISUAL-DIRECTION.md). Commit `daffee1b6e65c5fe24d8e133ae7ec35aa7bcfe83` is the apothecary rollback reference; its phase numbers refer to that older implementation.
+This repository also retains the earlier native-plant/apothecary experiment as unimported source, with no active legacy route. Its GBIF integration is not the current app's external-API feature. [Legacy notes](docs/LEGACY-GARDEN.md) and [visual direction history](docs/VISUAL-DIRECTION.md) preserve that development process.

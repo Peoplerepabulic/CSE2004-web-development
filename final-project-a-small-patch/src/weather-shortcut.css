@@ -1,0 +1,99 @@
+/* A single compact entry in the header's status row, outside the mobile menu. */
+.garden-app.immersive-garden .weather-shortcut {
+  position: fixed;
+  top: max(80px, calc(env(safe-area-inset-top) + 66px));
+  right: 28px;
+  z-index: 27;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(520px, calc(100vw - 56px));
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #c2d2c5;
+  border-radius: 18px;
+  color: #284d3c;
+  background: #f0f6ebf2;
+  box-shadow: 0 4px 16px #294f4d10;
+  backdrop-filter: blur(14px);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+.weather-shortcut svg {
+  flex-shrink: 0;
+}
+.weather-shortcut-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.weather-shortcut-detail {
+  flex-shrink: 0;
+  padding-left: 7px;
+  border-left: 1px solid #426d5c40;
+  font-size: 0.8125rem;
+}
+.weather-shortcut-live {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #355b46;
+}
+.garden-app.immersive-garden .weather-shortcut:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+}
+.garden-app.immersive-garden .weather-shortcut[aria-expanded="true"] {
+  color: #ffffff;
+  background: #426d5c;
+  border-color: #315444;
+}
+.weather-shortcut[aria-expanded="true"] .weather-shortcut-live {
+  color: inherit;
+}
+.weather-shortcut[aria-expanded="true"] .weather-shortcut-detail {
+  border-color: #ffffff66;
+}
+.weather-shortcut:focus-visible {
+  outline: 2px solid #284d3c;
+  outline-offset: 3px;
+}
+.garden-app.immersive-garden .weather-shortcut[data-weather-error="true"]:not([aria-expanded="true"]) {
+  border-color: #b58164;
+  color: #76472f;
+  background: #fbf4ec;
+}
+.weather-entry-hud .environment-panel {
+  z-index: 40;
+}
+@media (max-width: 700px) {
+  .garden-app.immersive-garden.zen-garden {
+    --floating-top: max(108px, calc(env(safe-area-inset-top) + 92px));
+  }
+  .garden-app.immersive-garden .weather-entry-hud {
+    display: contents;
+  }
+  .garden-app.immersive-garden .weather-entry-hud > .atmosphere-trigger {
+    display: none;
+  }
+  .garden-app.immersive-garden .weather-shortcut {
+    top: max(64px, calc(env(safe-area-inset-top) + 50px));
+    right: 14px;
+    max-width: calc(100vw - 28px);
+    min-height: 36px;
+  }
+  .weather-shortcut-detail {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-app.immersive-garden .weather-shortcut {
+    transition: none;
+  }
+  .garden-app.immersive-garden .weather-shortcut:hover {
+    transform: none;
+  }
+}

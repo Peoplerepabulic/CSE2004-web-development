@@ -5,6 +5,16 @@ import { MAX_PLANTS } from "../../data/gardenEditing";
 import { useGardenStore } from "../../store/useGardenStore";
 import { focusGarden, focusPlantLibrary } from "./gardenFocus";
 import { PlantSymbol } from "./PlantSymbol";
+import type { PlantVisualKind } from "../../data/plantCatalog";
+import "../../seed-categories.css";
+
+type SeedCategory = PlantVisualKind | "all";
+const seedCategories: { id: SeedCategory; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "tree", label: "Trees" },
+  { id: "flower", label: "Flowers" },
+  { id: "seedling", label: "Foliage" },
+];
 
 type ToolIconName = "observe" | "seeds" | "water" | "plants" | "undo" | "redo";
 function ToolIcon({ name }: { name: ToolIconName }) {
@@ -41,10 +51,12 @@ function ToolIcon({ name }: { name: ToolIconName }) {
 
 export function ToolDock() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [category, setCategory] = useState<SeedCategory>("all");
   const root = useRef<HTMLDivElement>(null);
   const seedButton = useRef<HTMLButtonElement>(null);
   const mode = useGardenStore((state) => state.editingMode);
   const placements = useGardenStore((state) => state.placements);
+  const graphicsAvailable = useGardenStore((state) => state.graphicsAvailable);
   const beginPlanting = useGardenStore((state) => state.beginPlanting);
   const beginWatering = useGardenStore((state) => state.beginWatering);
   const resetOverview = useGardenStore((state) => state.resetOverview);
@@ -53,6 +65,9 @@ export function ToolDock() {
   const undo = useGardenStore((state) => state.undo);
   const redo = useGardenStore((state) => state.redo);
   const full = placements.length >= MAX_PLANTS;
+  const filteredPlants = gardenPlants.filter(
+    (plant) => category === "all" || plant.kind === category,
+  );
 
   useEffect(() => {
     if (!paletteOpen) return;
@@ -105,7 +120,9 @@ export function ToolDock() {
               <p>
                 {full
                   ? "Your garden is full. Remove a plant to make room."
-                  : "Choose a plant, then click the grass."}
+                  : graphicsAvailable === false
+                    ? "Choose a plant, then use Find an open spot."
+                    : "Choose a plant, then select a patch of grass."}
               </p>
             </div>
             <button
@@ -120,8 +137,38 @@ export function ToolDock() {
               <GardenIcon name="close" />
             </button>
           </div>
-          <ul className="seed-tray-grid">
-            {gardenPlants.map((plant) => (
+          <div
+            className="seed-categories"
+            role="group"
+            aria-label="Plant categories"
+          >
+            {seedCategories.map(({ id, label }) => {
+              const count = gardenPlants.filter(
+                (plant) => id === "all" || plant.kind === id,
+              ).length;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className="seed-category"
+                  aria-pressed={category === id}
+                  aria-controls="seed-tray-plants"
+                  aria-label={`${label}, ${count} varieties`}
+                  onClick={() => setCategory(id)}
+                >
+                  <span>{label}</span>
+                  <span className="seed-category-count" aria-hidden="true">
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="sr-only" role="status" aria-live="polite">
+            {filteredPlants.length} plant varieties shown.
+          </p>
+          <ul className="seed-tray-grid" id="seed-tray-plants">
+            {filteredPlants.map((plant) => (
               <li key={plant.id}>
                 <button
                   type="button"
@@ -163,6 +210,7 @@ export function ToolDock() {
           type="button"
           ref={seedButton}
           className="dock-tool"
+          data-guide-tool="seeds"
           aria-expanded={paletteOpen}
           aria-controls="seed-tray"
           aria-pressed={mode.type === "plant" || paletteOpen}
@@ -177,6 +225,7 @@ export function ToolDock() {
         <button
           type="button"
           className="dock-tool"
+          data-guide-tool="water"
           aria-pressed={mode.type === "water" && !paletteOpen}
           onClick={() => {
             setPaletteOpen(false);

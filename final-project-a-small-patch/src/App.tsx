@@ -31,10 +31,15 @@ import { PostcardControls } from "./components/ui/PostcardControls";
 import type { CaptureGarden } from "./components/canvas/PostcardCapture";
 import { useRealWeather } from "./hooks/useRealWeather";
 import { getScenePalette } from "./components/canvas/scenePalettes";
+import { useFirstPlantGuide } from "./hooks/useFirstPlantGuide";
+import { FirstPlantGuide } from "./components/ui/FirstPlantGuide";
+import { InputHint } from "./components/ui/InputHint";
+import "./discovery.css";
 
 const makeScene = () => lazy(() => import("./components/canvas/Scene"));
 
 export default function App() {
+  const guide = useFirstPlantGuide();
   useGardenStatusExpiry();
   const [Scene, setScene] = useState(makeScene);
   const [sceneRevision, setSceneRevision] = useState(0);
@@ -46,9 +51,7 @@ export default function App() {
   const magic = useGardenStore((s) => s.magicMode);
   const timeOfDay = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
-  const atmosphereMode = useGardenStore((state) => state.atmosphereMode);
   const cloudCover = useGardenStore((state) => state.liveCloudCover);
-  const weatherLocation = useGardenStore((state) => state.weatherLocation);
   const realWeather = useRealWeather();
   const postcard = useGardenStore((state) => state.isPostcardMode);
   const enterPostcard = useGardenStore((state) => state.enterPostcard);
@@ -140,31 +143,11 @@ export default function App() {
             className="garden-extras"
             aria-label="Garden atmosphere and collection"
           >
-            <span className="atmosphere-summary">
-              {atmosphereMode === "live" ? (
-                realWeather.report ? (
-                  `${weatherLocation.name} · ${realWeather.report.condition} · ${Math.round(realWeather.report.temperatureC)}°C`
-                ) : realWeather.status === "error" ? (
-                  "Weather unavailable · Manual scene"
-                ) : (
-                  "Connecting to real weather…"
-                )
-              ) : (
-                <>
-                  {timeOfDay === "day"
-                    ? "Daylight"
-                    : timeOfDay === "dusk"
-                      ? "Sunset"
-                      : "Night"}{" "}
-                  · {weather === "rain" ? "Gentle rain" : "Clear skies"}
-                </>
-              )}
-            </span>
             <MagicModeButton />
             <WaterSoundToggle />
+            <EnvironmentHUD realWeather={realWeather} />
             <GardenMore>
               <QuickWeather />
-              <EnvironmentHUD realWeather={realWeather} />
               <button
                 type="button"
                 className="extras-button"
@@ -214,6 +197,21 @@ export default function App() {
                 Postcard
               </button>
               <GardenResetButton />
+              <button
+                type="button"
+                className="extras-button planting-tips-trigger"
+                data-close-garden-options
+                onClick={() => {
+                  guide.restart();
+                  focusGarden();
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 3m0 3h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                <span>Planting tips</span>
+              </button>
             </GardenMore>
           </nav>
         </div>
@@ -236,6 +234,7 @@ export default function App() {
               <PlantDrawer />
               <PlacementBar />
               <ToolDock />
+              {guide.active && <FirstPlantGuide guide={guide} />}
             </div>
 
             <div className="scene-viewport">
@@ -276,10 +275,10 @@ export default function App() {
                 </svg>
                 <p>
                   {editingMode.type === "water"
-                    ? "Click a plant to water · Escape to finish"
+                    ? <InputHint pointer="Click a plant to water · Observe to finish" touch="Tap a plant to water · Observe to finish" />
                     : editing
-                      ? "Click to place · Escape to cancel"
-                      : "Select a plant · Drag to explore · Scroll to zoom"}
+                      ? <InputHint pointer="Click to place · Cancel to finish" touch="Tap to place · Cancel to finish" />
+                      : <InputHint pointer="Select a plant · Drag · Scroll to zoom" touch="Tap a plant · Drag · Pinch to zoom" />}
                 </p>
               </div>
               <p
