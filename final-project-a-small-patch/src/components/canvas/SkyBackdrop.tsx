@@ -1,14 +1,14 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Color, MathUtils, Object3D, Vector4 } from "three";
-import type { InstancedMesh, ShaderMaterial } from "three";
+import { MathUtils, Vector4 } from "three";
+import type { ShaderMaterial } from "three";
 import { useGardenStore } from "../../store/useGardenStore";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useSceneActive } from "../../hooks/useSceneActive";
-import { getScenePalette } from "./scenePalettes";
+import SkyIslands from "./SkyIslands";
 import { NIGHT_MOON_UV, createNightStars } from "../../data/skyLife";
 
-/** Backdrop only: one Points field, one moon, two batched distant silhouettes. */
+/** Backdrop only: one Points field, one moon, one distant island mesh. */
 export default function SkyBackdrop() {
   const magic = useGardenStore((s) => s.magicMode);
   const time = useGardenStore((s) => s.timeOfDay),
@@ -29,9 +29,6 @@ export default function SkyBackdrop() {
     moonMaterial = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(() => ({ uOpacity: { value: 0 }, uAspect: { value: 1 }, uDpr: { value: 1 } }), []);
   const viewport = useMemo(() => new Vector4(), []);
-  const palette = getScenePalette(time, weather, cover, magic);
-  const islands = useRef<InstancedMesh>(null),
-    caps = useRef<InstancedMesh>(null);
   const starPositions = useMemo(() => createNightStars(compact ? 110 : 230), [compact]);
   useLayoutEffect(() => {
     if (reduced) {
@@ -52,36 +49,6 @@ export default function SkyBackdrop() {
     }
     if (!settled) invalidate();
   });
-  useLayoutEffect(() => {
-    if (!islands.current || !caps.current) return;
-    const stamp = new Object3D();
-    [
-      [-17, -3, -9, 1.1],
-      [1, -3, -18, 0.72],
-    ].forEach(([x, y, z, size], i) => {
-      // In the painted sky, lower distant silhouettes below the painted moon.
-      const depthOffset = magic ? 4.2 : 0;
-      stamp.position.set(x, y - size * 0.7 - depthOffset, z);
-      stamp.rotation.set(0.03, i * 0.6, 0.02);
-      stamp.scale.set(size, size * 0.8, size * 0.68);
-      stamp.updateMatrix();
-      islands.current!.setMatrixAt(i, stamp.matrix);
-      stamp.position.y = y + size * 0.64 - depthOffset;
-      stamp.scale.set(size, size * 0.13, size * 0.68);
-      stamp.updateMatrix();
-      caps.current!.setMatrixAt(i, stamp.matrix);
-    });
-    islands.current.instanceMatrix.needsUpdate = true;
-    caps.current.instanceMatrix.needsUpdate = true;
-  }, [magic]);
-  const rockTint = new Color(palette.background).lerp(
-    new Color(magic ? "#0E2A33" : time === "night" ? "#3c5055" : "#82988d"),
-    weather === "rain" ? 0.16 : 0.27,
-  );
-  const grassTint = new Color(palette.background).lerp(
-    new Color(magic ? "#1D3A8F" : "#7d967c"),
-    weather === "rain" ? 0.18 : 0.32,
-  );
   return (
     <>
       <points
@@ -137,28 +104,14 @@ export default function SkyBackdrop() {
               gl_FragColor=vec4(.96,.93,.78,a);
             }`} />
       </mesh>
-      <instancedMesh
-        ref={islands}
-        args={[undefined, undefined, 2]}
-        frustumCulled={false}
-        raycast={() => null}
-      >
-        <cylinderGeometry args={[2.5, 0.12, 3.35, 7]} />
-        <meshStandardMaterial color={rockTint} roughness={1} flatShading fog
-          transparent={magic} opacity={magic ? .16 : 1} depthWrite={!magic}
-          emissive={magic ? "#23405c" : "#000000"} emissiveIntensity={magic ? .5 : 0} />
-      </instancedMesh>
-      <instancedMesh
-        ref={caps}
-        args={[undefined, undefined, 2]}
-        frustumCulled={false}
-        raycast={() => null}
-      >
-        <cylinderGeometry args={[2.25, 2.5, 1, 7]} />
-        <meshStandardMaterial color={grassTint} roughness={1} flatShading fog
-          transparent={magic} opacity={magic ? .12 : 1} depthWrite={!magic}
-          emissive={magic ? "#23405c" : "#000000"} emissiveIntensity={magic ? .5 : 0} />
-      </instancedMesh>
+      <SkyIslands
+        active={active}
+        reduced={reduced}
+        magic={magic}
+        time={time}
+        rain={weather === "rain"}
+        cloudCover={cover ?? 0}
+      />
     </>
   );
 }

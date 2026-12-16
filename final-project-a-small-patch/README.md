@@ -82,6 +82,10 @@ Plant and island meshes are procedural. The current UI uses locally bundled [DM 
 
 The overview fits the greenhouse and floating rock around the controls. Portrait phones retain the original horizontal field of view. Postcards use their own projection, independent of the dock. The seed tray adapts to short screens with compact horizontal cards and hides the first-use prompt while open. The changes use the existing save format.
 
+Two small floating gardens flank the overview. A pine, stones, rosettes and trailing leaves share one 384-triangle mesh, with no added lights, textures or shadows. They follow the sky color and drift on separate 19- and 27-second cycles. Reduced motion stops the drift. They are scenery only and never accept plants or intercept taps.
+
+All **250 tests** passed after the framing changes. The scenery update adds four checks for the geometry budget, independent movement, moon clearance and framing inside the landscape and square postcard borders. Both passes use the same storage keys and plant identifiers.
+
 ### December 14, 2026 · Pre-submission checks
 
 The production build and **247 tests** pass. Six new tests cover touch release order, interrupted taps, pinches, drags, non-primary input, and losing the 3D preview during postcard mode. To run the same suite without the tsx command-line server, use `node --import tsx --test tests/*.test.ts`.
