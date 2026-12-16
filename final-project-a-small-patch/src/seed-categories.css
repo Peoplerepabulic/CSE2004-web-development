@@ -50,3 +50,126 @@
     clip-path: inset(50%);
   }
 }
+
+/* Equal-height choices keep the illustrations on the same baseline even
+   when one name wraps. Size the grid from its longest label, never crop it. */
+.immersive-garden .seed-tray {
+  scrollbar-width: thin;
+  scrollbar-color: #829f8b transparent;
+}
+.seed-tray::-webkit-scrollbar {
+  width: 6px;
+}
+.seed-tray::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: #829f8b;
+}
+.seed-title-short {
+  display: none;
+}
+.immersive-garden .seed-tray-grid {
+  grid-auto-rows: 1fr;
+}
+.immersive-garden .seed-choice {
+  height: 100%;
+  min-height: 116px;
+  padding: 9px 6px;
+  gap: 6px;
+  border-radius: 14px;
+  border-color: #426d5c24;
+  background: #ffffff6b;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.immersive-garden .seed-choice .plant-symbol {
+  width: 46px;
+  height: 52px;
+}
+.seed-choice > span {
+  display: grid;
+  align-items: center;
+  min-height: 2.6em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.seed-choice:focus-visible {
+  outline: 2px solid #315444;
+  outline-offset: 2px;
+}
+.immersive-garden .seed-choice[aria-pressed="true"] {
+  border-color: #426d5c;
+  background: #e0edd9;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .seed-choice,
+  .seed-choice .plant-symbol {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .seed-choice:hover:enabled {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px #32574613;
+  }
+  .seed-choice:hover:enabled .plant-symbol {
+    transform: translateY(-2px);
+  }
+}
+
+/* Keep a complete first row above the dock, even at 568 × 320. */
+@media (max-width: 370px), (max-height: 540px) {
+  .immersive-garden .seed-tray {
+    padding: 10px;
+  }
+  .seed-title-full,
+  .seed-tray-heading .seed-intro {
+    display: none;
+  }
+  .seed-title-short {
+    display: inline;
+  }
+  .seed-tray .seed-tray-heading {
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .seed-tray-heading h2 {
+    font-size: 1.0625rem;
+  }
+  .seed-tray-heading p {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .seed-tray-heading .tray-close {
+    margin: -4px -4px -4px 0;
+  }
+  .seed-tray .seed-categories {
+    margin-bottom: 8px;
+  }
+  .immersive-garden .seed-tray-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .immersive-garden .seed-choice {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 64px;
+    gap: 5px;
+    padding: 6px;
+    font-size: 0.8125rem;
+    text-align: left;
+  }
+  .immersive-garden .seed-choice .plant-symbol {
+    width: 36px;
+    height: 41px;
+  }
+}
+
+@media (max-width: 370px) {
+  .immersive-garden .seed-choice {
+    font-size: 0.75rem;
+  }
+  .immersive-garden .seed-choice .plant-symbol {
+    width: 32px;
+    height: 36px;
+  }
+}

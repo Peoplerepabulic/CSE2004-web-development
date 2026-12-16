@@ -95,13 +95,18 @@ export function ToolDock() {
           className="seed-tray"
           id="seed-tray"
           aria-labelledby="seed-tray-title"
+          aria-describedby="seed-tray-help"
         >
           <div className="seed-tray-heading">
             <div>
               <h2 id="seed-tray-title" tabIndex={-1}>
-                A little room to grow.
+                <span className="seed-title-full">A little room to grow.</span>
+                <span className="seed-title-short">Seeds</span>
               </h2>
-              <p>
+              <p
+                id="seed-tray-help"
+                className={!full && graphicsAvailable !== false ? "seed-intro" : undefined}
+              >
                 {full
                   ? "Your garden is full. Remove a plant to make room."
                   : graphicsAvailable === false
@@ -141,7 +146,8 @@ export function ToolDock() {
                 >
                   <span>{label}</span>
                   <span className="seed-category-count">
-                    {count}<span className="sr-only"> varieties</span>
+                    {count}
+                    <span className="sr-only"> varieties</span>
                   </span>
                 </button>
               );

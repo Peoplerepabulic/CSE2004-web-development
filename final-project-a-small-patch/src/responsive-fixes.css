@@ -4,30 +4,11 @@
 }
 
 @media (max-width: 1100px) {
-  .garden-app.immersive-garden .garden-more-panel {
-    max-height: var(--floating-height);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .garden-app.immersive-garden .garden-more-panel .reset-view {
-    visibility: visible;
-    font-size: 0.875rem;
-    gap: 8px;
-  }
   .weather-reading {
     flex-wrap: wrap;
   }
   .weather-results, .weather-place-detail {
     overflow-wrap: anywhere;
-  }
-}
-
-@media (min-width: 1101px) and (max-width: 1200px) {
-  .immersive-garden .garden-extras {
-    gap: 6px;
-  }
-  .immersive-garden .garden-extras .extras-button {
-    padding-inline: 10px;
   }
 }
 
@@ -59,10 +40,6 @@
   }
   .immersive-garden .sound-options-toggle {
     width: 28px;
-  }
-  .immersive-garden .garden-more-panel .quick-weather button {
-    width: 44px;
-    height: 44px;
   }
 }
 
@@ -100,15 +77,6 @@
     top: max(8px, env(safe-area-inset-top));
     right: var(--floating-edge);
     gap: 5px;
-  }
-  .garden-app.immersive-garden .weather-entry-hud > .atmosphere-trigger,
-  .weather-shortcut-detail {
-    display: none;
-  }
-  .garden-app.immersive-garden .weather-shortcut {
-    position: static;
-    max-width: clamp(94px, 100vw - 400px, 166px);
-    min-height: 44px;
   }
   .immersive-garden .tool-dock-wrap {
     bottom: var(--dock-offset);

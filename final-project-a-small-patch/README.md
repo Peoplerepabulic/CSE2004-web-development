@@ -11,10 +11,10 @@ No account, email address or GPS permission is required. The interface is in Eng
 1. Open **Seeds**. Browse **All**, **Trees**, **Flowers** or **Foliage**, then choose a plant.
 2. Select a clear patch of grass, or use **Find an open spot**. A translucent preview shows where planting is allowed.
 3. Choose **Water** and select your new seed. Its first watering turns it into a sprout; moist plants keep growing while the garden is open.
-4. Use the weather shortcut to open **Atmosphere**, then choose **Real weather** to follow a city. Opening the panel alone does not change your atmosphere.
+4. Use the time-and-weather button to open **Atmosphere**, then choose **Real weather** to follow a city. The adjacent rain button toggles manual rain without opening the panel.
 5. Explore **Plants** for precise editing and JSON export/import, or **Postcard** to frame and download a PNG.
 
-A small, dismissible first-use guide sits near the tool dock and keeps the center of the scene clear. Reopen it with **Planting tips** (inside **Garden options** on smaller screens). Its local preference is separate from garden saves; existing saved gardens are not reset or automatically taken through a tutorial.
+A small, dismissible first-use guide sits near the tool dock and keeps the center of the scene clear. Reopen it with **Garden options → Planting tips**. The same menu contains **Reset view** and, on smaller screens, **Almanac** and **Postcard**. Its local preference is separate from garden saves; existing saved gardens are not reset or automatically taken through a tutorial.
 
 ## What you can make
 
@@ -77,6 +77,10 @@ The build runs TypeScript and Vite, producing `dist/` with relative asset paths.
 Plant and island meshes are procedural. The current UI uses locally bundled [DM Sans](public/licenses/dm-sans.txt). The painted sky's public-domain source, crop and attribution are documented in [its license note](public/licenses/starry-night.md). The approved plant concept study and geometry budgets are recorded in [the latest plant revision](docs/SECOND-PLANT-VARIETIES.md).
 
 ## Verification
+
+### December 15, 2026 · Framing and tools
+
+The overview fits the greenhouse and floating rock around the controls. Portrait phones retain the original horizontal field of view. Postcards use their own projection, independent of the dock. The seed tray adapts to short screens with compact horizontal cards and hides the first-use prompt while open. The changes use the existing save format.
 
 ### December 14, 2026 · Pre-submission checks
 

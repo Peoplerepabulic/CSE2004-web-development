@@ -12,6 +12,8 @@ import "./atmosphere.css";
 import "./almanac.css";
 import "./immersive.css";
 import "./responsive-fixes.css";
+import "./weather-shortcut.css";
+import "./dock-polish.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

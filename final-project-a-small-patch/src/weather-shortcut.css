@@ -1,99 +1,172 @@
-/* A single compact entry in the header's status row, outside the mobile menu. */
-.garden-app.immersive-garden .weather-shortcut {
-  position: fixed;
-  top: max(80px, calc(env(safe-area-inset-top) + 66px));
-  right: 28px;
-  z-index: 27;
-  display: inline-flex;
+/* A single weather control. Its two targets have separate keyboard focus. */
+.weather-control {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  max-width: min(520px, calc(100vw - 56px));
-  min-height: 36px;
-  padding: 5px 10px;
-  border: 1px solid #c2d2c5;
-  border-radius: 18px;
-  color: #284d3c;
+  height: 46px;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid #ffffffad;
+  border-radius: 17px;
   background: #f0f6ebf2;
-  box-shadow: 0 4px 16px #294f4d10;
-  backdrop-filter: blur(14px);
-  font-size: 0.875rem;
-  line-height: 1.3;
-  text-align: left;
+  color: #284d3c;
+  box-shadow: 0 4px 16px #294f4d0c;
+  backdrop-filter: blur(18px);
+}
+.weather-shortcut,
+.rain-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 2px 8px;
+  border-radius: 13px;
   cursor: pointer;
-  transition: transform 180ms ease, background-color 180ms ease;
 }
-.weather-shortcut svg {
-  flex-shrink: 0;
+.weather-shortcut {
+  text-align: left;
 }
-.weather-shortcut-label {
-  overflow: hidden;
+.weather-summary {
+  display: grid;
+  max-width: 136px;
+  gap: 1px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.weather-summary > span {
   white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 .weather-shortcut-detail {
-  flex-shrink: 0;
-  padding-left: 7px;
-  border-left: 1px solid #426d5c40;
-  font-size: 0.8125rem;
-}
-.weather-shortcut-live {
-  flex-shrink: 0;
   font-size: 0.75rem;
-  font-weight: 600;
-  color: #355b46;
+  font-weight: 500;
+  color: #436450;
 }
-.garden-app.immersive-garden .weather-shortcut:hover {
-  transform: translateY(-1px);
-  background: #ffffff;
+.rain-toggle {
+  min-width: 40px;
+  background: #dce9da;
 }
-.garden-app.immersive-garden .weather-shortcut[aria-expanded="true"] {
-  color: #ffffff;
-  background: #426d5c;
-  border-color: #315444;
+.weather-control button:hover {
+  background: #d2e5cf;
 }
-.weather-shortcut[aria-expanded="true"] .weather-shortcut-live {
-  color: inherit;
+.weather-shortcut[aria-expanded="true"],
+.rain-toggle[aria-pressed="true"] {
+  color: var(--active-tool-ink);
+  background: var(--active-tool-bg);
 }
 .weather-shortcut[aria-expanded="true"] .weather-shortcut-detail {
-  border-color: #ffffff66;
+  color: inherit;
 }
-.weather-shortcut:focus-visible {
-  outline: 2px solid #284d3c;
-  outline-offset: 3px;
+.weather-control :is([aria-expanded="true"], [aria-pressed="true"]):hover {
+  background: #325746;
 }
-.garden-app.immersive-garden .weather-shortcut[data-weather-error="true"]:not([aria-expanded="true"]) {
-  border-color: #b58164;
+.weather-shortcut[data-weather-error="true"]:not([aria-expanded="true"]) {
   color: #76472f;
   background: #fbf4ec;
+}
+.weather-control button:focus-visible,
+.garden-more button:focus-visible {
+  outline: 2px solid #284d3c;
+  outline-offset: 2px;
 }
 .weather-entry-hud .environment-panel {
   z-index: 40;
 }
-@media (max-width: 700px) {
-  .garden-app.immersive-garden.zen-garden {
-    --floating-top: max(108px, calc(env(safe-area-inset-top) + 92px));
+
+.immersive-garden .garden-more-trigger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.garden-more-panel:not([hidden]) {
+  position: fixed;
+  top: var(--floating-top);
+  right: var(--floating-edge);
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  min-width: 182px;
+  max-height: var(--floating-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #ffffffd9;
+  border-radius: 20px;
+  background: #f0f6ebfa;
+  box-shadow: 0 14px 40px #294f4d26;
+}
+.immersive-garden .garden-more-panel > .extras-button {
+  justify-content: flex-start;
+  gap: 10px;
+  border-radius: 12px;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  padding: 9px 12px;
+  font-size: 0.875rem;
+}
+.immersive-garden .garden-more-panel > .extras-button:hover:not(:disabled) {
+  background: #dfecda;
+  transform: none;
+}
+@media (max-width: 1100px), (max-height: 540px) {
+  .garden-more-panel:not([hidden]) {
+    grid-template-columns: 1fr 1fr;
+    width: min(340px, calc(100% - 2 * var(--floating-edge)));
   }
-  .garden-app.immersive-garden .weather-entry-hud {
-    display: contents;
-  }
-  .garden-app.immersive-garden .weather-entry-hud > .atmosphere-trigger {
-    display: none;
-  }
-  .garden-app.immersive-garden .weather-shortcut {
-    top: max(64px, calc(env(safe-area-inset-top) + 50px));
-    right: 14px;
-    max-width: calc(100vw - 28px);
-    min-height: 36px;
-  }
-  .weather-shortcut-detail {
-    display: none;
+  .immersive-garden .garden-more-panel > .extras-button {
+    border-color: #426d5c29;
+    background: #ffffff7a;
+    padding-inline: 8px;
+    gap: 6px;
+    justify-content: center;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .garden-app.immersive-garden .weather-shortcut {
-    transition: none;
+@media (max-width: 360px) {
+  .immersive-garden .garden-more-panel > .extras-button {
+    font-size: 0.8125rem;
+    padding-inline: 4px;
   }
-  .garden-app.immersive-garden .weather-shortcut:hover {
-    transform: none;
+}
+/* Preserve the top row's hit boxes on phones. The scene has its own inset. */
+@media (max-width: 700px) {
+  .immersive-garden .weather-entry-hud {
+    display: contents;
+  }
+  .weather-control {
+    position: fixed;
+    top: max(63px, calc(env(safe-area-inset-top) + 50px));
+    right: 14px;
+    height: 40px;
+  }
+  .weather-shortcut,
+  .rain-toggle {
+    min-height: 36px;
+  }
+  .weather-summary {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 480px) and (max-height: 540px) and (orientation: landscape) {
+  .weather-control {
+    position: static;
+    height: 44px;
+  }
+  .weather-shortcut {
+    gap: 5px;
+  }
+  .weather-summary {
+    max-width: clamp(67px, 100vw - 450px, 125px);
+  }
+}
+@media (min-width: 480px) and (max-width: 550px) and (orientation: landscape) {
+  .weather-shortcut > .garden-icon {
+    display: none;
+  }
+  .weather-shortcut {
+    padding-inline: 4px;
   }
 }

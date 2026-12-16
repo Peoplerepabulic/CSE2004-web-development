@@ -47,7 +47,7 @@ export function GardenResetButton() {
       type="button"
       data-close-garden-options
       onClick={resetOverview}
-      className="reset-view flex min-h-11 items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-4 text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-moss"
+      className="extras-button reset-view"
     >
       <svg
         width="16"

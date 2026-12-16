@@ -6,18 +6,56 @@ const clamp = (value: number, min: number, max: number) =>
 const distance = (a: Vec3, b: Vec3) =>
   Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-/** Full-height portrait views retain the island's horizontal span. */
-export function getCameraFov(aspect: number, _postcard: boolean) {
+const halfSpan = (degrees: number) => Math.tan((degrees * Math.PI) / 360);
+const degreesForSpan = (span: number) => (Math.atan(span) * 360) / Math.PI;
+const referenceWidth = halfSpan(38) * 0.85;
+
+/** Keep one horizontal field of view as the window narrows. Postcards keep
+ * their original preset projections, independent of any garden controls. */
+export function getCameraFov(aspect: number, postcard: boolean) {
   const ratio = Number.isFinite(aspect) ? Math.max(0.001, aspect) : 1.5;
-  if (ratio < 0.85) {
-    const referenceHalfAngle = (38 * Math.PI) / 360;
-    return Math.min(
-      100,
-      (Math.atan((Math.tan(referenceHalfAngle) * 0.85) / ratio) * 360) /
-        Math.PI,
-    );
-  }
-  return ratio < 0.85 ? 38 : ratio < 1.15 ? 34 : 28;
+  if (postcard && ratio >= 0.85) return ratio < 1.15 ? 34 : 28;
+  return clamp(degreesForSpan(referenceWidth / ratio), 28, 100);
+}
+
+export interface GardenProjection {
+  fov: number;
+  offsetY: number;
+}
+
+/** Fit the opening silhouette without changing the saved camera target, zoom
+ * limits or angle. The phone canvas can already sit entirely inside the HUD. */
+export function getOverviewProjection(
+  canvas: { width: number; height: number; top: number },
+  viewportWidth: number,
+  viewportHeight: number,
+): GardenProjection {
+  const h = Math.max(1, canvas.height);
+  const insetBelow = Math.max(0, viewportHeight - canvas.top - h);
+  const short = viewportHeight <= 540 && viewportWidth > viewportHeight;
+  // On landscape phones the roof sits between the left/right button groups.
+  const top = Math.max(6, (short ? 12 : 94) - canvas.top);
+  const bottom = Math.max(0, (short ? 124 : 184) - insetBelow);
+
+  // At the original 28° lens the crown reaches 44% of the canvas height above
+  // the target and the rock tip reaches 37% below. Leave the waterfall free
+  // to continue past this box. Limit the retreat on very short viewports.
+  const crown = 0.44;
+  const rock = 0.37;
+  const available = Math.max(0.48 * h, h - top - bottom);
+  const scale = Math.min(0.93, available / ((crown + rock) * h));
+  const fov = Math.max(
+    getCameraFov(canvas.width / h, false),
+    degreesForSpan(halfSpan(28) / scale),
+  );
+  const span = (h * halfSpan(28)) / halfSpan(fov);
+  const minCenter = top + crown * span;
+  const maxCenter = h - bottom - rock * span;
+  const center =
+    minCenter > maxCenter
+      ? (minCenter + maxCenter) / 2
+      : clamp(h / 2, minCenter, maxCenter);
+  return { fov, offsetY: h / 2 - center };
 }
 
 /** Camera and controls share bounds, including intermediate animation frames. */

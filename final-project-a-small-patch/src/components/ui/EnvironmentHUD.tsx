@@ -176,21 +176,6 @@ export function EnvironmentHUD({
         }
       }}
     >
-      <button
-        type="button"
-        className="extras-button atmosphere-trigger"
-        aria-expanded={open}
-        aria-controls={open ? "environment-panel" : undefined}
-        onClick={(event) => {
-          trigger.current = event.currentTarget;
-          setOpen(!open);
-        }}
-      >
-        <span className="atmosphere-symbol" aria-hidden="true">
-          <GardenIcon name={time} />
-        </span>
-        Atmosphere
-      </button>
       <WeatherShortcut
         realWeather={realWeather}
         open={open}

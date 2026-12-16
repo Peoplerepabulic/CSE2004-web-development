@@ -1,6 +1,9 @@
 import { useGardenStore } from "../../store/useGardenStore";
 import type { useRealWeather } from "../../hooks/useRealWeather";
-import "../../weather-shortcut.css";
+import { GardenIcon } from "./GardenIcon";
+import { QuickWeather } from "./QuickWeather";
+
+const timeLabel = { day: "Daylight", dusk: "Sunset", night: "Night" };
 
 /** Opening the settings is separate from choosing to send a city to the API. */
 export function WeatherShortcut({
@@ -17,71 +20,56 @@ export function WeatherShortcut({
   const time = useGardenStore((state) => state.timeOfDay);
   const weather = useGardenStore((state) => state.weather);
   const { report, status } = realWeather;
-  const manualScene = `${time === "day" ? "Daylight" : time === "dusk" ? "Sunset" : "Night"} · ${weather === "rain" ? "Gentle rain" : "Clear skies"}`;
   const failed = live && status === "error";
-  const label = !live
-    ? "Real weather"
-    : failed
-      ? "Weather unavailable"
-      : report
-        ? `${location.name} · ${Math.round(report.temperatureC)}°C`
-        : "Connecting to weather…";
-  const detail = !live
-    ? manualScene
-    : failed
-      ? "Manual scene"
-      : status === "loading" && report
-        ? "Updating…"
-        : report?.condition ?? "Manual scene until connected";
-  const liveBadge = live && !failed && Boolean(report);
-  const tooltip = `${live ? "Real weather: " : ""}${label}${liveBadge ? " Live" : ""} ${detail}. Open atmosphere settings.`;
+  const scene = timeLabel[time];
+  const conditions = weather === "rain" ? "Gentle rain" : "Clear skies";
+  const current = live && !failed && report;
+  let label = scene;
+  let detail = "Real weather";
+  if (failed) {
+    label = "Weather unavailable";
+    detail = "Using manual settings";
+  } else if (current) {
+    label = `${location.name} · ${Math.round(current.temperatureC)}°C`;
+    detail = status === "loading" ? "Updating…" : `Live · ${current.condition}`;
+  } else if (live) {
+    label = "Real weather";
+    detail = "Connecting…";
+  }
+  const description = `${live ? scene + " · " : ""}${conditions}. Open atmosphere settings.`;
 
   return (
-    <button
-      type="button"
-      className="weather-shortcut"
-      data-live={liveBadge}
-      data-weather-error={failed}
-      title={tooltip}
-      aria-expanded={open}
-      aria-controls={open ? "environment-panel" : undefined}
-      onClick={(event) => onToggle(event.currentTarget)}
-    >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
+    <div className="weather-control">
+      <button
+        type="button"
+        className="weather-shortcut"
+        data-live={Boolean(current)}
+        data-weather-error={failed}
+        title={`${label} · ${detail}. ${description}`}
+        aria-expanded={open}
+        aria-controls={open ? "environment-panel" : undefined}
+        onClick={(event) => onToggle(event.currentTarget)}
       >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z" />
-      </svg>
-      {live && <span className="sr-only">Real weather </span>}
-      <span className="weather-shortcut-label">{label}</span>
-      {liveBadge && (
-        <span className="weather-shortcut-live">Live</span>
-      )}
-      <span className="weather-shortcut-detail" aria-hidden="true">{detail}</span>
-      <span className="sr-only"> {detail}. Open atmosphere settings</span>
-      <svg
-        className="weather-shortcut-chevron"
-        width="14"
-        height="14"
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="m6 8 4 4 4-4" />
-      </svg>
-    </button>
+        <GardenIcon name={time} />
+        <span className="weather-summary">
+          <span className="weather-shortcut-label">{label}</span>
+          <span className="weather-shortcut-detail">{detail}</span>
+        </span>
+        <span className="sr-only"> {description}</span>
+        <svg
+          className="weather-shortcut-chevron"
+          width="14"
+          height="14"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="m6 8 4 4 4-4" />
+        </svg>
+      </button>
+      {!live && <QuickWeather />}
+    </div>
   );
 }

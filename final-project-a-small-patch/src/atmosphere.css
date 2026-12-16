@@ -26,8 +26,7 @@
     .brand-name,
     .header-note,
     .scene-instructions,
-    .garden-status,
-    .atmosphere-summary
+    .garden-status
   ) {
   color: #e8f1ec;
 }
@@ -43,15 +42,6 @@
   justify-content: flex-end;
   gap: 9px;
   padding: 4px 44px 10px;
-}
-.atmosphere-summary {
-  max-width: min(42vw, 500px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-right: 8px;
-  font-size: 0.8125rem;
-  color: #526b70;
 }
 .extras-button {
   display: inline-flex;
@@ -80,10 +70,6 @@
 }
 .extras-button svg {
   flex-shrink: 0;
-}
-.atmosphere-symbol {
-  font-size: 1.25rem;
-  line-height: 1;
 }
 .environment-hud {
   position: relative;
@@ -417,9 +403,6 @@
     justify-content: center;
     padding: 4px 14px 10px;
     gap: 6px;
-  }
-  .atmosphere-summary {
-    display: none;
   }
   .extras-button {
     gap: 5px;

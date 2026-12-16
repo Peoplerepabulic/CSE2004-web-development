@@ -1,9 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { dismissOnOutside } from "./gardenFocus";
 
-/** The same controls stay inline on desktop and become a compact mobile menu. */
-export function GardenMore({ children }: { children: ReactNode }) {
+const wideScreen = "(min-width: 1101px) and (min-height: 541px)";
+
+function subscribeWidth(update: () => void) {
+  const query = window.matchMedia(wideScreen);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}
+
+/** One copy of the collection controls moves into the menu on narrow screens. */
+export function GardenMore({
+  collection,
+  children,
+}: {
+  collection: ReactNode;
+  children: ReactNode;
+}) {
+  const wide = useSyncExternalStore(
+    subscribeWidth,
+    () => window.matchMedia(wideScreen).matches,
+    () => false,
+  );
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -12,56 +31,50 @@ export function GardenMore({ children }: { children: ReactNode }) {
     return dismissOnOutside(root.current, () => setOpen(false));
   }, [open]);
   return (
-    <div
-      className="garden-more"
-      ref={root}
-      data-open={open}
-      onClick={(event) => {
-        if (
-          event.target instanceof Element &&
-          event.target.closest("[data-close-garden-options]")
-        ) {
+    <>
+      {wide && collection}
+      <div
+        className="garden-more"
+        ref={root}
+        onClick={(event) => {
+          if (!(event.target instanceof Element)) return;
+          const action = event.target.closest("[data-close-garden-options]");
+          if (!action) return;
           setOpen(false);
-          if (open && event.target.closest(".reset-view"))
+          if (action.matches(".reset-view"))
             trigger.current?.focus({ preventScroll: true });
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open && !event.defaultPrevented) {
-          event.preventDefault();
-          event.stopPropagation();
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
-      <button
-        type="button"
-        className="extras-button garden-more-trigger"
-        ref={trigger}
-        aria-label="Garden options"
-        aria-expanded={open}
-        aria-controls="garden-more-panel"
-        onClick={() => setOpen(!open)}
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open && !event.defaultPrevented) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            trigger.current?.focus();
+          }
+        }}
+        data-open={open}
       >
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
+        <button
+          type="button"
+          className="extras-button garden-more-trigger"
+          ref={trigger}
+          title="Garden options"
+          aria-label="Garden options"
+          aria-expanded={open}
+          aria-controls="garden-more-panel"
+          onClick={() => setOpen(!open)}
         >
-          <path
-            d="M5 6h14M5 12h14M5 18h14"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-      <div className="garden-more-panel" id="garden-more-panel">
-        {children}
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.75" />
+            <circle cx="12" cy="12" r="1.75" />
+            <circle cx="19" cy="12" r="1.75" />
+          </svg>
+        </button>
+        <div className="garden-more-panel" id="garden-more-panel" hidden={!open}>
+          {!wide && collection}
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

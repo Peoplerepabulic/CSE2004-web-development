@@ -22,7 +22,9 @@ import { useGardenStore } from "../../store/useGardenStore";
 import {
   boundCameraView,
   getCameraFov,
+  getOverviewProjection,
   stepCameraTransition,
+  type GardenProjection,
 } from "./cameraTransition";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -49,6 +51,8 @@ export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
   const destination = useGardenStore((state) => state.cameraView);
   const revision = useGardenStore((state) => state.overviewRevision);
   const postcard = useGardenStore((state) => state.isPostcardMode);
+  const inspecting = useGardenStore((state) => state.selectedNodeId !== null);
+  const projection = useRef<GardenProjection | null>(null);
   const reduced = useSyncExternalStore(
     subscribeMotion,
     () => window.matchMedia(motionQuery).matches,
@@ -66,13 +70,50 @@ export default function CameraRig({ keyboard }: { keyboard: CameraKeyboard }) {
   const cancelRef = useRef(cancelTransition);
   cancelRef.current = cancelTransition;
 
+  const applyProjection = useCallback(
+    (fov: number, offsetY: number) => {
+      if (!(camera instanceof PerspectiveCamera)) return;
+      const { width, height } = size;
+      camera.fov = fov;
+      if (offsetY === 0) camera.clearViewOffset();
+      else camera.setViewOffset(width, height, 0, offsetY, width, height);
+    },
+    [camera, size],
+  );
+
   useLayoutEffect(() => {
-    if (!(camera instanceof PerspectiveCamera)) return;
-    const aspect = size.width / Math.max(1, size.height);
-    camera.fov = getCameraFov(aspect, postcard);
-    camera.updateProjectionMatrix();
+    if (!size.width || !size.height) return;
+    const frame =
+      postcard || inspecting
+        ? { fov: getCameraFov(size.width / size.height, postcard), offsetY: 0 }
+        : getOverviewProjection(size, window.innerWidth, window.innerHeight);
+    // The postcard capture clones this camera. Clear any HUD offset before
+    // capture becomes available, including when switching mid-transition.
+    if (!projection.current || reduced || postcard)
+      applyProjection(frame.fov, frame.offsetY);
+    projection.current = frame;
     invalidate();
-  }, [camera, size.width, size.height, postcard, invalidate]);
+  }, [size, postcard, inspecting, reduced, applyProjection, invalidate]);
+
+  useFrame((_, delta) => {
+    const frame = projection.current;
+    if (!frame || !(camera instanceof PerspectiveCamera)) return;
+    const y = camera.view?.enabled ? camera.view.offsetY : 0;
+    if (camera.fov === frame.fov && y === frame.offsetY) return;
+    if (
+      Math.abs(y - frame.offsetY) < 0.1 &&
+      Math.abs(camera.fov - frame.fov) < 0.01
+    ) {
+      applyProjection(frame.fov, frame.offsetY);
+      return;
+    }
+    const dt = Math.min(delta, 0.1);
+    applyProjection(
+      MathUtils.damp(camera.fov, frame.fov, 10, dt),
+      MathUtils.damp(y, frame.offsetY, 10, dt),
+    );
+    invalidate();
+  });
 
   useLayoutEffect(() => {
     const orbit = controls.current;

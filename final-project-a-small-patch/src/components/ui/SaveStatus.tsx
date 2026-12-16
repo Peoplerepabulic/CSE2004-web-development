@@ -20,6 +20,8 @@ export function SaveStatus({ compact = false }: { compact?: boolean }) {
       <a
         className={`save-badge${problem ? " needs-attention" : ""}`}
         href="#editing-note"
+        data-save-state={status}
+        title={label}
         onClick={(event) => {
           event.preventDefault();
           focusPlantLibrary("editing-note");
@@ -46,7 +48,7 @@ export function SaveStatus({ compact = false }: { compact?: boolean }) {
             strokeLinejoin="round"
           />
         </svg>
-        {label}
+        <span>{label}</span>
       </a>
     );
   }

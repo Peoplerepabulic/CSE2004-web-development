@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PerspectiveCamera, Vector3 } from "three";
+import { getLawnHeight } from "../src/data/gardenTerrain.ts";
+import { createRockGeometry } from "../src/components/canvas/islandGeometry.ts";
 import { cameraDefaults } from "../src/data/gardenData.ts";
 import type { CameraView } from "../src/data/gardenData.ts";
 import {
   boundCameraView,
   getCameraFov,
+  getOverviewProjection,
   stepCameraTransition,
 } from "../src/components/canvas/cameraTransition.ts";
 
@@ -31,20 +35,77 @@ test("portrait fullscreen and postcard projections preserve the reference horizo
   assert.equal(getCameraFov(390 / 844, false), getCameraFov(390 / 844, true));
 });
 
-test("wide screens retain their framing and extreme ratios stay bounded", () => {
+test("postcards retain their original framing and extreme ratios stay bounded", () => {
   for (const [aspect, expected] of [
     [0.85, 34],
     [1, 34],
     [1.15, 28],
     [2, 28],
   ]) {
-    assert.equal(getCameraFov(aspect, false), expected);
-    if (aspect >= 0.85) assert.equal(getCameraFov(aspect, true), expected);
+    assert.equal(getCameraFov(aspect, true), expected);
   }
   for (const aspect of [0, 0.01, -1, NaN, Infinity]) {
     const fov = getCameraFov(aspect, true);
     assert.ok(Number.isFinite(fov) && fov >= 28 && fov <= 100);
   }
+});
+
+test("live camera projection is continuous across the old aspect thresholds", () => {
+  for (const ratio of [0.85, 1.15]) {
+    const left = getCameraFov(ratio - 0.0001, false);
+    const right = getCameraFov(ratio + 0.0001, false);
+    assert.ok(Math.abs(left - right) < 0.01);
+  }
+  assert.equal(getCameraFov(2, false), 28);
+});
+
+test("portrait canvas insets do not count the header or dock twice", () => {
+  const canvas = { width: 390, height: 586, top: 108 };
+  const frame = getOverviewProjection(canvas, 390, 844);
+  assert.equal(frame.fov, getCameraFov(390 / 586, true));
+  assert.equal(frame.offsetY, 0);
+});
+
+test("default roof and rock stay clear of the controls across screen sizes", () => {
+  const rock = createRockGeometry();
+  const points = rock.getAttribute("position");
+  const p = new Vector3();
+  for (const [width, height, inset] of [
+    [1440, 900, 0],
+    [1101, 667, 0],
+    [1101, 541, 0],
+    [1280, 720, 0],
+    [844, 390, 0],
+    [667, 375, 66],
+    [568, 320, 66],
+  ]) {
+    const h = height - 2 * inset;
+    const { fov, offsetY } = getOverviewProjection(
+      { width, height: h, top: inset },
+      width,
+      height,
+    );
+    const camera = new PerspectiveCamera(fov, width / h, 0.1, 70);
+    camera.position.set(...cameraDefaults.position);
+    camera.lookAt(...cameraDefaults.target);
+    camera.updateMatrixWorld();
+    camera.setViewOffset(width, h, 0, offsetY, width, h);
+    const screenY = () => inset + ((1 - p.project(camera).y) * h) / 2;
+
+    // Back ridge of GreenhouseZone, including its beam and float amplitude.
+    p.set(-1.2, getLawnHeight(-1.2, -1.1) + 2.7 + 0.09, -2.37);
+    const short = height <= 540;
+    assert.ok(screenY() >= (short ? inset + 6 : 95));
+    let lowest = 0;
+    for (let i = 0; i < points.count; i++) {
+      p.fromBufferAttribute(points, i);
+      p.y -= 0.045;
+      lowest = Math.max(lowest, screenY());
+    }
+    assert.ok(height - lowest >= (short ? 120 : 180));
+    assert.ok(lowest > height * 0.5);
+  }
+  rock.dispose();
 });
 
 test("camera approach is frame-rate independent and converges to the bounded destination", () => {
