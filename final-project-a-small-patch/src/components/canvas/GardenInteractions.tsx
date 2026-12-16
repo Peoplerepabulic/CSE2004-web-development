@@ -16,6 +16,7 @@ import {
 } from "../../data/gardenEditing";
 import { useGardenStore } from "../../store/useGardenStore";
 import PlantInstance, { PlantGhost, SelectableNode } from "./PlantInstance";
+import { useTapGesture } from "./useTapGesture";
 
 export function SelectableZone({
   zone,
@@ -68,11 +69,7 @@ export function PlacementGround() {
   const fillMaterial = useRef<MeshBasicMaterial>(null);
   const [placementHint, setPlacementHint] = useState("Plant here");
   const [previewShown, setPreviewShown] = useState(false);
-  const downPoint = useRef<{ x: number; y: number; pointerId: number } | null>(
-    null,
-  );
-  const pointers = useRef(new Set<number>());
-  const multitouch = useRef(false);
+  const consumeTap = useTapGesture(gl.domElement);
   const active = mode.type === "plant" || mode.type === "move";
   const moving =
     mode.type === "move"
@@ -137,38 +134,18 @@ export function PlacementGround() {
     if (preview.current) preview.current.visible = false;
     setPreviewShown(false);
     lastPoint.current = null;
-    downPoint.current = null;
-    pointers.current.clear();
-    multitouch.current = false;
-    const pointerDown = (event: PointerEvent) => {
-      if (!pointers.current.size) multitouch.current = false;
-      pointers.current.add(event.pointerId);
-      if (pointers.current.size > 1) {
-        multitouch.current = true;
-        downPoint.current = null;
-      }
-    };
-    const pointerUp = (event: PointerEvent) => {
-      pointers.current.delete(event.pointerId);
-    };
-    const clear = () => {
-      downPoint.current = null;
-      pointers.current.clear();
+    const clearPreview = () => {
       lastPoint.current = null;
       if (preview.current) preview.current.visible = false;
       setPreviewShown(false);
       invalidate();
     };
-    element.addEventListener("pointerdown", pointerDown, true);
-    window.addEventListener("pointerup", pointerUp);
-    element.addEventListener("pointerleave", clear);
-    element.addEventListener("pointercancel", clear);
+    element.addEventListener("pointerleave", clearPreview);
+    element.addEventListener("pointercancel", clearPreview);
     invalidate();
     return () => {
-      element.removeEventListener("pointerleave", clear);
-      element.removeEventListener("pointercancel", clear);
-      element.removeEventListener("pointerdown", pointerDown, true);
-      window.removeEventListener("pointerup", pointerUp);
+      element.removeEventListener("pointerleave", clearPreview);
+      element.removeEventListener("pointercancel", clearPreview);
       element.style.cursor = "";
       if (preview.current) preview.current.visible = false;
       lastPoint.current = null;
@@ -199,26 +176,9 @@ export function PlacementGround() {
       <mesh
         geometry={terrain}
         onPointerMove={showPreview}
-        onPointerDown={(event) => {
-          if (event.button !== 0 || !event.isPrimary || multitouch.current)
-            return;
-          downPoint.current = {
-            x: event.clientX,
-            y: event.clientY,
-            pointerId: event.pointerId,
-          };
-        }}
         onClick={(event) => {
           event.stopPropagation();
-          const down = downPoint.current;
-          downPoint.current = null;
-          if (
-            !down ||
-            multitouch.current ||
-            event.delta > 5 ||
-            Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5
-          )
-            return;
+          if (!consumeTap(event)) return;
           lastPoint.current = null;
           if (preview.current) preview.current.visible = false;
           setPreviewShown(false);

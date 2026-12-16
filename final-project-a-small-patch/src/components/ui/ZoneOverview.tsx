@@ -39,13 +39,15 @@ export function ZoneOverview() {
                 className={`zone-symbol zone-symbol--${zone.id}`}
                 aria-hidden="true"
               />
-              <div>
-                <h3 className="text-sm font-semibold">{zone.label}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate">
+              <span>
+                <strong className="block text-sm font-semibold">
+                  {zone.label}
+                </strong>
+                <span className="zone-description mt-1 block text-sm leading-relaxed text-slate">
                   {zone.description}
-                </p>
+                </span>
                 <span className="zone-explore">Explore area</span>
-              </div>
+              </span>
             </button>
           </li>
         ))}

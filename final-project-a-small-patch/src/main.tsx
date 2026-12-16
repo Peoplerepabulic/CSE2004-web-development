@@ -11,6 +11,7 @@ import "./water-sound.css";
 import "./atmosphere.css";
 import "./almanac.css";
 import "./immersive.css";
+import "./responsive-fixes.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

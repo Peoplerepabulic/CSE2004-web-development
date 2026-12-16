@@ -54,7 +54,7 @@
   min-height: 62px;
   padding: 8px 12px;
   border-radius: 15px;
-  color: #526b70;
+  color: #2e4a42;
   font-size: 0.875rem;
   transition:
     background-color 160ms ease,
@@ -168,7 +168,7 @@
   border-radius: 20px;
   background: #f8fbf0b3;
   font-size: 0.8125rem;
-  color: #426d5c;
+  color: #2e4a42;
   text-decoration: none;
 }
 .has-drawer .save-badge {

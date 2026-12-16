@@ -43,6 +43,10 @@
 }
 @media (max-width: 360px) {
   .seed-category-count {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { gardenPlants } from "../../data/gardenData";
 import { MAX_PLANTS } from "../../data/gardenEditing";
 import { useGardenStore } from "../../store/useGardenStore";
-import { focusGarden, focusPlantLibrary } from "./gardenFocus";
+import { dismissOnOutside, focusGarden, focusPlantLibrary } from "./gardenFocus";
 import { PlantSymbol } from "./PlantSymbol";
 import type { PlantVisualKind } from "../../data/plantCatalog";
 import "../../seed-categories.css";
@@ -74,23 +74,7 @@ export function ToolDock() {
     root.current
       ?.querySelector<HTMLElement>("#seed-tray-title")
       ?.focus({ preventScroll: true });
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target))
-        setPaletteOpen(false);
-    };
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      setPaletteOpen(false);
-      seedButton.current?.focus();
-    };
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("keydown", onEscape, true);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("keydown", onEscape, true);
-    };
+    return dismissOnOutside(root.current, () => setPaletteOpen(false));
   }, [paletteOpen]);
 
   return (
@@ -153,12 +137,11 @@ export function ToolDock() {
                   className="seed-category"
                   aria-pressed={category === id}
                   aria-controls="seed-tray-plants"
-                  aria-label={`${label}, ${count} varieties`}
                   onClick={() => setCategory(id)}
                 >
                   <span>{label}</span>
-                  <span className="seed-category-count" aria-hidden="true">
-                    {count}
+                  <span className="seed-category-count">
+                    {count}<span className="sr-only"> varieties</span>
                   </span>
                 </button>
               );
@@ -212,7 +195,7 @@ export function ToolDock() {
           className="dock-tool"
           data-guide-tool="seeds"
           aria-expanded={paletteOpen}
-          aria-controls="seed-tray"
+          aria-controls={paletteOpen ? "seed-tray" : undefined}
           aria-pressed={mode.type === "plant" || paletteOpen}
           onClick={() => {
             if (!paletteOpen) focusGarden();

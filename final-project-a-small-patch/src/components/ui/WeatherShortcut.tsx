@@ -33,18 +33,18 @@ export function WeatherShortcut({
       : status === "loading" && report
         ? "Updating…"
         : report?.condition ?? "Manual scene until connected";
-  const accessibleLabel = `${live ? "Real weather: " : ""}${label}. ${detail}. Open atmosphere settings.`;
+  const liveBadge = live && !failed && Boolean(report);
+  const tooltip = `${live ? "Real weather: " : ""}${label}${liveBadge ? " Live" : ""} ${detail}. Open atmosphere settings.`;
 
   return (
     <button
       type="button"
       className="weather-shortcut"
-      data-live={live && !failed && Boolean(report)}
+      data-live={liveBadge}
       data-weather-error={failed}
-      aria-label={accessibleLabel}
-      title={accessibleLabel}
+      title={tooltip}
       aria-expanded={open}
-      aria-controls="environment-panel"
+      aria-controls={open ? "environment-panel" : undefined}
       onClick={(event) => onToggle(event.currentTarget)}
     >
       <svg
@@ -62,11 +62,13 @@ export function WeatherShortcut({
         <circle cx="12" cy="12" r="9" />
         <path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z" />
       </svg>
+      {live && <span className="sr-only">Real weather </span>}
       <span className="weather-shortcut-label">{label}</span>
-      {live && !failed && report && (
+      {liveBadge && (
         <span className="weather-shortcut-live">Live</span>
       )}
-      <span className="weather-shortcut-detail">{detail}</span>
+      <span className="weather-shortcut-detail" aria-hidden="true">{detail}</span>
+      <span className="sr-only"> {detail}. Open atmosphere settings</span>
       <svg
         className="weather-shortcut-chevron"
         width="14"

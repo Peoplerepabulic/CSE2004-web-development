@@ -344,7 +344,10 @@ export function createGardenStore(storage: GardenStorage | null = null) {
         plantingEvent: null,
         graphicsAvailable: null,
         setGraphicsAvailable: (available) =>
-          set({ graphicsAvailable: available }),
+          set({
+            graphicsAvailable: available,
+            ...(available === false && { isPostcardMode: false }),
+          }),
         visitZone: (id) => {
           const zone = gardenZones.find((item) => item.id === id);
           if (!zone || get().isPostcardMode) return;
@@ -525,7 +528,7 @@ export function createGardenStore(storage: GardenStorage | null = null) {
           });
         },
         enterPostcard: () => {
-          if (get().isPostcardMode) return;
+          if (get().isPostcardMode || get().graphicsAvailable === false) return;
           set({ ...overviewState(), isPostcardMode: true, statusMessage: "" });
         },
         exitPostcard: () => {

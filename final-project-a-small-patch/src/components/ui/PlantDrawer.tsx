@@ -6,7 +6,11 @@ import { gardenPlants, gardenZones } from "../../data/gardenData";
 import type { GardenPlant, GardenPlacement } from "../../data/gardenData";
 import { getGrowthStage, getGrowthStageLabel } from "../../data/plantGrowth";
 import { useGardenStore } from "../../store/useGardenStore";
-import { focusGarden, focusPlantLibrary } from "./gardenFocus";
+import {
+  focusGarden,
+  focusPlantLibrary,
+  restoreGardenFocus,
+} from "./gardenFocus";
 import { PlantSymbol } from "./PlantSymbol";
 
 const growthStages = ["seed", "sprout", "mature", "bloom"] as const;
@@ -346,13 +350,7 @@ export function PlantDrawer() {
         active === document.body ||
         (active instanceof HTMLElement && active.closest(".plant-drawer"))
       ) {
-        const target = returnFocus.current;
-        if (target?.isConnected && !target.matches(":disabled")) {
-          target.focus({ preventScroll: true });
-          target.scrollIntoView({ block: "nearest", behavior: "instant" });
-        } else {
-          focusGarden();
-        }
+        restoreGardenFocus(returnFocus.current);
       }
     }
     wasOpen.current = open;

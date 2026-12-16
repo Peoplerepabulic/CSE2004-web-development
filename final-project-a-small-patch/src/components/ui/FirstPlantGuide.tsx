@@ -10,6 +10,7 @@ export function FirstPlantGuide({ guide }: {
   const graphics = useGardenStore((state) => state.graphicsAvailable);
   const step = guide.complete ? "done" : guide.plantedId ? "water" :
     mode.type === "plant" ? "place" : "choose";
+  const stepNumber = step === "choose" ? 1 : step === "place" ? 2 : 3;
   const text = step === "done" ? "A little life, planted by you. Keep growing."
     : step === "choose" ? "Open Seeds. Choose something you like."
     : step === "place" ? graphics === false
@@ -21,10 +22,11 @@ export function FirstPlantGuide({ guide }: {
   return (
     <aside className="first-plant-guide" aria-label="First planting tips" data-step={step}>
       <p role="status" aria-live="polite" aria-atomic="true">
-        <span className="guide-step" aria-label={step === "done" ? "Complete" :
-          `Step ${step === "choose" ? 1 : step === "place" ? 2 : 3} of 3`}>
-          {step === "done" ? <GardenIcon name="water" /> :
-            `${step === "choose" ? 1 : step === "place" ? 2 : 3} / 3`}
+        <span className="sr-only">
+          {step === "done" ? "Complete. " : `Step ${stepNumber} of 3. `}
+        </span>
+        <span className="guide-step" aria-hidden="true">
+          {step === "done" ? <GardenIcon name="water" /> : `${stepNumber} / 3`}
         </span>
         <span>{text}</span>
       </p>

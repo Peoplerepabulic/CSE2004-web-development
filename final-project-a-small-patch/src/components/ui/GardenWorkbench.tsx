@@ -34,7 +34,11 @@ export function GardenWorkbench() {
           </h2>
           <p>Choose a plant, then find it a spot on the island.</p>
         </div>
-        <div className="history-controls" aria-label="Garden care and history">
+        <div
+          className="history-controls"
+          role="group"
+          aria-label="Garden care and history"
+        >
           <WaterAllButton />
           <button
             className="garden-button secondary"
@@ -71,7 +75,6 @@ export function GardenWorkbench() {
                     type="button"
                     className="palette-option"
                     aria-pressed={active}
-                    aria-label={`Plant ${plant.label}`}
                     disabled={placements.length >= MAX_PLANTS}
                     onClick={() => {
                       beginPlanting(plant.id);
@@ -126,7 +129,6 @@ export function GardenWorkbench() {
                       type="button"
                       className="placed-plant"
                       aria-pressed={selectedNodeId === placement.id}
-                      aria-label={`Inspect ${plant.label}, plant ${index + 1}, ${stageLabel} stage`}
                       onClick={() => {
                         selectNode(placement.id);
                         focusGarden();

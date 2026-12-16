@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { dismissOnOutside } from "./gardenFocus";
 
 /** The same controls stay inline on desktop and become a compact mobile menu. */
 export function GardenMore({ children }: { children: ReactNode }) {
@@ -8,12 +9,7 @@ export function GardenMore({ children }: { children: ReactNode }) {
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target))
-        setOpen(false);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    return dismissOnOutside(root.current, () => setOpen(false));
   }, [open]);
   return (
     <div
@@ -21,8 +17,14 @@ export function GardenMore({ children }: { children: ReactNode }) {
       ref={root}
       data-open={open}
       onClick={(event) => {
-        if (event.target instanceof Element &&
-            event.target.closest("[data-close-garden-options]")) setOpen(false);
+        if (
+          event.target instanceof Element &&
+          event.target.closest("[data-close-garden-options]")
+        ) {
+          setOpen(false);
+          if (open && event.target.closest(".reset-view"))
+            trigger.current?.focus({ preventScroll: true });
+        }
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open && !event.defaultPrevented) {

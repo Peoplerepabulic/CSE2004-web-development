@@ -1,5 +1,6 @@
 import { WATER_IMPACT_SECONDS } from "../../data/interactionTiming";
 import { GardenIcon } from "./GardenIcon";
+import { dismissOnOutside } from "./gardenFocus";
 import { useEffect, useId, useRef, useState } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
 import {
@@ -54,12 +55,7 @@ export function WaterSoundToggle() {
   useEffect(() => {
     if (!open) return;
     toggleButton.current?.focus({ preventScroll: true });
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target))
-        setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
+    return dismissOnOutside(root.current, () => setOpen(false));
   }, [open]);
   const close = () => {
     setOpen(false);
@@ -147,7 +143,7 @@ export function WaterSoundToggle() {
         aria-label="Sound settings"
         title="Sound settings"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         onClick={() => setOpen(!open)}
       >
         <svg

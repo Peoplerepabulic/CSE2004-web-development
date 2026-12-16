@@ -13,7 +13,7 @@ import type { PlantId, PlantVisualKind } from "../../data/plantCatalog";
 import { getGrowthStage, getGrowthStageLabel } from "../../data/plantGrowth";
 import { MAX_PLANTS } from "../../data/gardenEditing";
 import { useGardenStore } from "../../store/useGardenStore";
-import { focusGarden } from "./gardenFocus";
+import { focusGarden, restoreGardenFocus } from "./gardenFocus";
 import { PlantSymbol } from "./PlantSymbol";
 
 const formLabels: Record<PlantVisualKind, string> = {
@@ -105,17 +105,7 @@ export function PlantAlmanac({
         focusGarden();
         return;
       }
-      const target = returnFocus.current;
-      if (
-        target?.isConnected &&
-        !target.matches(":disabled") &&
-        !target.closest("[inert]")
-      ) {
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: "nearest", behavior: "instant" });
-      } else {
-        focusGarden();
-      }
+      restoreGardenFocus(returnFocus.current);
     });
   };
 
@@ -163,7 +153,7 @@ export function PlantAlmanac({
         if (dismiss) close();
       }}
     >
-      <header className="almanac-header">
+      <div className="almanac-header">
         <div>
           <p className="almanac-eyebrow">THE GARDEN COLLECTION</p>
           <h2 id={titleId}>Plant almanac</h2>
@@ -180,7 +170,7 @@ export function PlantAlmanac({
         >
           <GardenIcon name="close" />
         </button>
-      </header>
+      </div>
 
       <div className="almanac-toolbar">
         <label className="almanac-search">

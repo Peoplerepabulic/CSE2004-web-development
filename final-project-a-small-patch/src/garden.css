@@ -303,7 +303,7 @@
     height: 14px;
     margin-top: 3px;
   }
-  .zone-summary p {
+  .zone-summary .zone-description {
     font-size: 0.8125rem;
   }
 }

@@ -130,7 +130,7 @@
   gap: 6px;
   border-radius: 26px;
   border-color: #ffffffc7;
-  background: #f4faf0b8;
+  background: #f4faf0ce;
   box-shadow:
     0 10px 40px #25463826,
     inset 0 1px 0 #fff8;
@@ -150,7 +150,7 @@
   left: 28px;
   bottom: 30px;
   min-height: 40px;
-  background: #f7fbf3b8;
+  background: #f7fbf3ce;
   backdrop-filter: blur(14px);
 }
 .immersive-garden .garden-stage .scene-instructions {
@@ -171,7 +171,7 @@
   max-height: calc(100dvh - 255px);
 }
 .immersive-garden .placement-bar {
-  top: 110px;
+  top: var(--floating-top);
 }
 .immersive-garden[data-time="night"]
   :is(.brand-link, .atmosphere-summary) {

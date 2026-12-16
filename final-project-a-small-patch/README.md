@@ -78,6 +78,17 @@ Plant and island meshes are procedural. The current UI uses locally bundled [DM 
 
 ## Verification
 
+### December 14, 2026 · Pre-submission checks
+
+The production build and **247 tests** pass. Six new tests cover touch release order, interrupted taps, pinches, drags, non-primary input, and losing the 3D preview during postcard mode. To run the same suite without the tsx command-line server, use `node --import tsx --test tests/*.test.ts`.
+
+- **Mobile editing** • Short landscape screens place the controls beside the garden. At 568 × 320 the planting canvas now measures 374 × 188 pixels. The seed tray, weather and workbench scroll within their available space. Keyboard focus returns to a visible control when panels close.
+- **Compatibility** • An isolated Chromium session loaded a seven-plant garden created by the previous release. Plant IDs, varieties, positions and rotations matched. Undo and Redo worked with WebGL enabled and disabled. The storage key, schema and migration code are unchanged.
+- **Browser checks** • Tested ten viewport sizes from 320 × 568 to 1440 × 900, including three short landscape sizes. Checked HTML with html-validate and ran axe-core against the main interaction states. Verified real weather, simulated a network failure, tested a lost WebGL context and generated a 1200 × 800 postcard preview. No app errors or warnings were captured during the final production-bundle checks.
+- **Scope** • The browser checks used the production assets in a separate local session. The touch sequences were simulated. Physical phones, Firefox and Safari still need independent device checks. Automated accessibility scans cover only part of WCAG.
+
+### Earlier checks
+
 The **2026-12-13 discovery polish** passes the production TypeScript/Vite build and **241 automated tests**. Eleven new guide tests cover existing/blocked storage, save isolation, successful planting and watering, Water all, Undo/removal and false progression from rain, import or Redo. The existing suite covers legacy-save migration, mixed-variety import/export, growth, history, weather lifecycle, placement validation and geometry budgets.
 
 Browser checks covered 1440×900, 1024×768, 390×844 and 320×640 layouts, all category counts, the complete guide, dismiss/replay/reload, Undo/Redo, a real St. Louis weather response, focus restoration and postcard UI hiding. A temporary local harness verified the unavailable-weather label and no-WebGL planting/Water all; it was removed before the final build. The final production preview had no console errors or warnings. See [discovery behavior and validation](docs/DISCOVERY-POLISH.md).

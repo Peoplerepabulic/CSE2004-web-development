@@ -19,9 +19,8 @@ export function PlacementBar() {
         : undefined;
   const plant = gardenPlants.find((p) => p.id === plantId);
   return (
-    <div
+    <section
       className="placement-bar"
-      role="region"
       aria-label={mode.type === "water" ? "Watering" : "Plant placement"}
     >
       <div>
@@ -64,6 +63,6 @@ export function PlacementBar() {
           {mode.type === "water" ? "Finish watering" : "Cancel"}
         </button>
       </div>
-    </div>
+    </section>
   );
 }

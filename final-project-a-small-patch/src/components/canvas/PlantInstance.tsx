@@ -15,6 +15,7 @@ import { getGrowthStage } from "../../data/plantGrowth";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { useGardenStore } from "../../store/useGardenStore";
 import SeedMarker from "./SeedMarker";
+import { useTapGesture } from "./useTapGesture";
 import GardenPlant from "./GardenPlant";
 import { buildOrganicPlant } from "./organicPlantGeometry";
 import {
@@ -26,86 +27,6 @@ import {
   WATER_IMPACT_SECONDS,
   FEEDBACK_COOLDOWN_MS,
 } from "../../data/interactionTiming";
-
-interface TapGesture {
-  users: number;
-  pointers: Set<number>;
-  start: { x: number; y: number } | null;
-  blocked: boolean;
-  detach: (() => void) | null;
-}
-const tapGestures = new WeakMap<HTMLCanvasElement, TapGesture>();
-
-/** One native gesture guard per Canvas, shared by every selectable node. */
-function useTapGesture(element: HTMLCanvasElement) {
-  const gesture = useMemo(() => {
-    let record = tapGestures.get(element);
-    if (!record) {
-      record = {
-        users: 0,
-        pointers: new Set(),
-        start: null,
-        blocked: false,
-        detach: null,
-      };
-      tapGestures.set(element, record);
-    }
-    return record;
-  }, [element]);
-  useEffect(() => {
-    gesture.users++;
-    if (gesture.users === 1) {
-      const down = (event: PointerEvent) => {
-        if (!gesture.pointers.size) {
-          gesture.start = { x: event.clientX, y: event.clientY };
-          gesture.blocked = event.button !== 0;
-        }
-        gesture.pointers.add(event.pointerId);
-        if (gesture.pointers.size > 1) gesture.blocked = true;
-      };
-      const move = (event: PointerEvent) => {
-        if (
-          gesture.pointers.size &&
-          gesture.start &&
-          Math.hypot(
-            event.clientX - gesture.start.x,
-            event.clientY - gesture.start.y,
-          ) > 5
-        )
-          gesture.blocked = true;
-      };
-      const up = (event: PointerEvent) => {
-        gesture.pointers.delete(event.pointerId);
-      };
-      const cancel = () => {
-        gesture.blocked = true;
-        gesture.pointers.clear();
-        gesture.start = null;
-      };
-      element.addEventListener("pointerdown", down, true);
-      element.addEventListener("pointermove", move, true);
-      element.addEventListener("pointercancel", cancel);
-      element.addEventListener("pointerleave", cancel);
-      window.addEventListener("pointerup", up);
-      gesture.detach = () => {
-        element.removeEventListener("pointerdown", down, true);
-        element.removeEventListener("pointermove", move, true);
-        element.removeEventListener("pointercancel", cancel);
-        element.removeEventListener("pointerleave", cancel);
-        window.removeEventListener("pointerup", up);
-        cancel();
-      };
-    }
-    return () => {
-      gesture.users--;
-      if (!gesture.users) {
-        gesture.detach?.();
-        gesture.detach = null;
-      }
-    };
-  }, [element, gesture]);
-  return gesture;
-}
 
 function GroundRing({
   radius,
@@ -167,7 +88,7 @@ export function SelectableNode({
   const interactive =
     !postcard && (mode === "browse" || (isPlant && mode === "water"));
   const gl = useThree((state) => state.gl);
-  const gesture = useTapGesture(gl.domElement);
+  const consumeTap = useTapGesture(gl.domElement);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     if (!interactive) {
@@ -196,14 +117,14 @@ export function SelectableNode({
       (state.editingMode.type === "plant" || state.editingMode.type === "move")
     ) {
       event.stopPropagation();
-      if (event.delta <= 5 && !gesture.blocked && gesture.start)
+      if (consumeTap(event))
         state.announceStatus("Leave a little space around the garden props.");
       return;
     }
     const water = isPlant && state.editingMode.type === "water";
     if (state.editingMode.type !== "browse" && !water) return;
     event.stopPropagation();
-    if (event.delta > 5 || gesture.blocked || !gesture.start) return;
+    if (!consumeTap(event)) return;
     if (water) state.waterPlant(id);
     else {
       state.selectNode(id);

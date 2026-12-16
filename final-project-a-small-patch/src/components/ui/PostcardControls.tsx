@@ -1,3 +1,4 @@
+import { InputHint } from "./InputHint";
 import { composePostcard } from "./composePostcard";
 import { getPostcardLayout, postcardTitle } from "../../data/postcardLayout";
 import type { PostcardFormat } from "../../data/postcardLayout";
@@ -109,7 +110,11 @@ export function PostcardControls({
           {download ? "A little moment to keep." : "Find your favorite angle."}
         </p>
         <small>
-          Drag to turn · Scroll to zoom · These controls stay out of the image.
+          <InputHint
+            pointer="Drag to turn · Scroll to zoom"
+            touch="Drag to turn · Pinch to zoom"
+          />{" "}
+          · These controls stay out of the image.
         </small>
       </div>
       <div className="postcard-fields">

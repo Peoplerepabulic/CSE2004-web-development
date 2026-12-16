@@ -23,7 +23,7 @@ import { PlacementBar } from "./components/ui/PlacementBar";
 import { ToolDock } from "./components/ui/ToolDock";
 import { SaveStatus } from "./components/ui/SaveStatus";
 import { useGardenStore } from "./store/useGardenStore";
-import { focusGarden, focusPlantLibrary } from "./components/ui/gardenFocus";
+import { focusGarden, focusPlantLibrary, restoreGardenFocus } from "./components/ui/gardenFocus";
 import { GrowthClock } from "./components/GrowthClock";
 import { EnvironmentHUD } from "./components/ui/EnvironmentHUD";
 import { PlantAlmanac } from "./components/ui/PlantAlmanac";
@@ -83,7 +83,7 @@ export default function App() {
   }, [graphicsAvailable]);
   useEffect(() => {
     if (!postcard && wasPostcard.current)
-      postcardTrigger.current?.focus({ preventScroll: true });
+      restoreGardenFocus(postcardTrigger.current);
     wasPostcard.current = postcard;
   }, [postcard]);
   const editing = editingMode.type !== "browse";
@@ -174,6 +174,15 @@ export default function App() {
                 type="button"
                 ref={postcardTrigger}
                 className="extras-button postcard-trigger"
+                data-close-garden-options
+                disabled={!captureReady || graphicsAvailable !== true}
+                title={
+                  graphicsAvailable === false
+                    ? "Postcard needs the 3D preview."
+                    : !captureReady
+                      ? "Preparing the 3D preview…"
+                      : "Make a garden postcard"
+                }
                 onClick={() => {
                   setAlmanacOpen(false);
                   enterPostcard();

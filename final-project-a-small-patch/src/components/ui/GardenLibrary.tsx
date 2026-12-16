@@ -2,7 +2,11 @@ import { GardenIcon } from "./GardenIcon";
 import { useEffect, useRef } from "react";
 import { GardenWorkbench } from "./GardenWorkbench";
 import { ZoneOverview } from "./ZoneOverview";
-import { LIBRARY_CLOSE_EVENT, LIBRARY_OPEN_EVENT } from "./gardenFocus";
+import {
+  LIBRARY_CLOSE_EVENT,
+  LIBRARY_OPEN_EVENT,
+  restoreGardenFocus,
+} from "./gardenFocus";
 
 /** Native modal keeps the full keyboard editor without a second page to scroll. */
 export function GardenLibrary() {
@@ -12,8 +16,7 @@ export function GardenLibrary() {
   const close = (restore = true) => {
     if (!dialog.current?.open) return;
     dialog.current.close();
-    if (restore && returnFocus.current?.isConnected)
-      returnFocus.current.focus({ preventScroll: true });
+    if (restore) restoreGardenFocus(returnFocus.current);
   };
 
   useEffect(() => {
@@ -28,7 +31,9 @@ export function GardenLibrary() {
         element.showModal();
       }
       const id = event instanceof CustomEvent ? event.detail : "planting-title";
-      const target = document.getElementById(id);
+      const target = document.getElementById(
+        id === "garden-workbench" ? "planting-title" : id,
+      );
       target?.focus({ preventScroll: true });
       const body = element.querySelector<HTMLElement>(
         ".garden-library-content",
@@ -94,7 +99,6 @@ export function GardenLibrary() {
             type="button"
             className="garden-button secondary"
             onClick={() => close()}
-            aria-label="Close plant library"
           >
             Back to garden{" "}
             <span aria-hidden="true">

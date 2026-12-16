@@ -1,5 +1,6 @@
 import { GardenIcon } from "./GardenIcon";
 import { WeatherShortcut } from "./WeatherShortcut";
+import { dismissOnOutside, restoreGardenFocus } from "./gardenFocus";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useGardenStore } from "../../store/useGardenStore";
@@ -155,13 +156,13 @@ export function EnvironmentHUD({
 
   useEffect(() => {
     if (!open) return;
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target))
-        setOpen(false);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    return dismissOnOutside(root.current, () => setOpen(false));
   }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    restoreGardenFocus(trigger.current);
+  };
 
   return (
     <div
@@ -171,8 +172,7 @@ export function EnvironmentHUD({
         if (event.key === "Escape" && open) {
           event.preventDefault();
           event.stopPropagation();
-          setOpen(false);
-          trigger.current?.focus();
+          close();
         }
       }}
     >
@@ -180,7 +180,7 @@ export function EnvironmentHUD({
         type="button"
         className="extras-button atmosphere-trigger"
         aria-expanded={open}
-        aria-controls="environment-panel"
+        aria-controls={open ? "environment-panel" : undefined}
         onClick={(event) => {
           trigger.current = event.currentTarget;
           setOpen(!open);
@@ -214,10 +214,7 @@ export function EnvironmentHUD({
               type="button"
               className="panel-close"
               aria-label="Close atmosphere"
-              onClick={() => {
-                setOpen(false);
-                trigger.current?.focus();
-              }}
+              onClick={close}
             >
               <GardenIcon name="close" />
             </button>

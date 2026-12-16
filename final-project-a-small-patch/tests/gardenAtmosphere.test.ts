@@ -155,6 +155,26 @@ test("postcard entry cancels only transient work and exit preserves camera and h
   assert.equal(store.getState(), after);
 });
 
+test("losing the 3D preview exits postcard mode and preserves undo history", () => {
+  const store = createGardenStore();
+  store.getState().setGraphicsAvailable(true);
+  store.getState().rotatePlant("coral-flowers", 0.3);
+  const before = store.getState();
+  store.getState().enterPostcard();
+  assert.equal(store.getState().isPostcardMode, true);
+  store.getState().setGraphicsAvailable(false);
+  assert.equal(store.getState().isPostcardMode, false);
+  store.getState().enterPostcard();
+  assert.equal(store.getState().isPostcardMode, false);
+  assert.equal(store.getState().placements, before.placements);
+  assert.equal(store.getState().past, before.past);
+  store.getState().undo();
+  assert.equal(store.getState().canRedo, true);
+  store.getState().setGraphicsAvailable(true);
+  store.getState().enterPostcard();
+  assert.equal(store.getState().isPostcardMode, true);
+});
+
 test("postcard rejects stale selection and manual editing callbacks while rain keeps growing", () => {
   const store = createGardenStore();
   store.getState().addToOpenSpot("golden-flowers");
